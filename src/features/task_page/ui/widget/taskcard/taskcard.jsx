@@ -9,6 +9,7 @@ import clockIcon from "/assets/home/clock.svg";
 import jadwalIcon from "/assets/home/jadwal.svg";
 import editIcon from "/assets/task/edit.svg";
 import deleteIcon from "/assets/task/delete.svg";
+import moreIcon from "/assets/home/more.svg";
 
 function TaskCard({
   provided, // dari Draggable atau renderClone
@@ -17,6 +18,7 @@ function TaskCard({
   onEditTask,
   onDeleteTask,
   onDeleteSuccess,
+  onShowDetail, // Tambah prop untuk show detail
   className = "",
   showCheck = false, // Tambah prop showCheck
   onToggleStatus, // Tambah prop untuk toggle status
@@ -47,6 +49,15 @@ function TaskCard({
     e.preventDefault(); // Prevent default behavior
     if (onEditTask) {
       onEditTask(task);
+    }
+  };
+
+  // Handle more button click (show detail)
+  const handleMoreClick = (e) => {
+    e.stopPropagation(); // Prevent drag event
+    e.preventDefault(); // Prevent default behavior
+    if (onShowDetail) {
+      onShowDetail(task);
     }
   };
 
@@ -405,6 +416,24 @@ function TaskCard({
               className={styles.inlineActionButtons}
               data-no-drag="true" // Attribute to identify non-draggable area
             >
+              {onShowDetail && (
+                <button
+                  onClick={handleMoreClick}
+                  onPointerDown={(e) => e.stopPropagation()} // Prevent drag on pointer down
+                  onMouseDown={(e) => e.stopPropagation()} // Prevent drag on mouse down
+                  onTouchStart={(e) => e.stopPropagation()} // Prevent drag on touch start
+                  className={styles.moreButton}
+                  type="button"
+                  title="Lihat Detail Tugas"
+                  data-no-drag="true"
+                >
+                  <img
+                    src={moreIcon}
+                    alt="Detail"
+                    className={styles.actionIcon}
+                  />
+                </button>
+              )}
               {onEditTask && (
                 <button
                   onClick={handleEditClick}

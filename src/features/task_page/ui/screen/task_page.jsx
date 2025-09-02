@@ -10,6 +10,7 @@ import AddEditForm from "../../../crudtask/screen/addeditform.jsx";
 import Toast from "../../../../core/widgets/toast/toast.jsx";
 import List from "../widget/list/list.jsx";
 import UpperSection from "../widget/uppersection/uppersection.jsx";
+import Detail from "../../../detail_task_and_activity/detail";
 
 function TaskPage() {
   const [searchQuery, setSearchQuery] = useState("");
@@ -18,6 +19,8 @@ function TaskPage() {
   const [isAddEditFormOpen, setIsAddEditFormOpen] = useState(false);
   const [taskToEdit, setTaskToEdit] = useState(null);
   const [showToastNotification, setShowToastNotification] = useState(false);
+  const [showDetailModal, setShowDetailModal] = useState(false);
+  const [selectedTaskForDetail, setSelectedTaskForDetail] = useState(null);
   const [toastConfig, setToastConfig] = useState({
     type: "success",
     title: "",
@@ -133,6 +136,22 @@ function TaskPage() {
       throw error;
     }
   };
+  const handleShowDetail = (task) => {
+    setSelectedTaskForDetail(task);
+    setShowDetailModal(true);
+  };
+  const handleCloseDetailModal = () => {
+    setShowDetailModal(false);
+    setSelectedTaskForDetail(null);
+  };
+  const handleEditFromDetail = (task) => {
+    // Tutup detail modal
+    setShowDetailModal(false);
+    setSelectedTaskForDetail(null);
+    // Buka edit form
+    setTaskToEdit(task);
+    setIsAddEditFormOpen(true);
+  };
   const handleCloseAddEditForm = () => {
     setIsAddEditFormOpen(false);
     setTaskToEdit(null);
@@ -230,6 +249,7 @@ function TaskPage() {
               onEditTask={handleEditTask}
               onDeleteTask={handleDeleteTask}
               onDeleteSuccess={displayToast}
+              onShowDetail={handleShowDetail}
             />
           </div>
         </DragDropContext>
@@ -248,6 +268,13 @@ function TaskPage() {
         message={toastConfig.message}
         onClose={() => setShowToastNotification(false)}
         duration={3000}
+      />
+      <Detail
+        isOpen={showDetailModal}
+        onClose={handleCloseDetailModal}
+        data={selectedTaskForDetail}
+        type="task"
+        onEdit={handleEditFromDetail}
       />
     </div>
   );

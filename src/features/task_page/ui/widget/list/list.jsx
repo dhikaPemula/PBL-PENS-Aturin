@@ -13,7 +13,8 @@ function List({
   currentCategory = "",
   onEditTask,
   onDeleteTask,
-  onDeleteSuccess
+  onDeleteSuccess,
+  onShowDetail // Tambah prop untuk show detail
 }) {
   const [filteredTasks, setFilteredTasks] = useState([]);
   const [draggedTask, setDraggedTask] = useState(null);
@@ -129,6 +130,7 @@ function List({
             onEditTask={onEditTask}
             onDeleteTask={onDeleteTask}
             onDeleteSuccess={onDeleteSuccess}
+            onShowDetail={onShowDetail}
             gap={8}
             draggingCardId={draggingCardId}
             setDraggingCardId={setDraggingCardId}

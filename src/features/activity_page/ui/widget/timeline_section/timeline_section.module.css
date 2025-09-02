@@ -155,7 +155,8 @@
 }
 
 .editButton,
-.deleteButton {
+.deleteButton,
+.moreButton {
   @apply p-1.5 rounded-md transition-colors cursor-pointer;
 }
 
@@ -165,6 +166,10 @@
 
 .deleteButton {
   @apply hover:bg-red-50;
+}
+
+.moreButton {
+  @apply hover:bg-blue-50;
 }
 
 .actionIcon {
@@ -251,7 +256,8 @@
   }
 
   .editButton,
-  .deleteButton {
+  .deleteButton,
+  .moreButton {
     @apply p-1;
   }
 

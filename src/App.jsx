@@ -3,7 +3,7 @@ import LandingPage from "./features/landing_page/ui/LandingPage.jsx";
 import AuthPage from "./features/auth/AuthPage.jsx";
 import HomePage from "./features/home_page/ui/screen/home_page.jsx";
 import TaskPage from "./features/task_page/ui/screen/task_page.jsx";
-import ActivityPage from "./features/activity/ui/screen/activity_page.jsx";
+import ActivityPage from "./features/activity_page/ui/screen/activity_page.jsx";
 import Header from "./core/widgets/header/header.jsx";
 import ProtectedRoute from "./core/auth/ProtectedRoute.jsx";
 import { AuthProvider, useAuth } from "./core/auth/AuthContext.jsx";
