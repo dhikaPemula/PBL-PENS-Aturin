@@ -6,7 +6,7 @@
 }
 
 .modal {
-  @apply bg-white rounded-2xl w-full max-w-md max-h-[90vh] overflow-y-auto pb-4 px-4 mx-4;
+  @apply bg-white rounded-2xl w-full max-w-md max-h-[90vh] overflow-y-auto pb-6 px-6 mx-4;
   z-index: 10000;
 }
 
@@ -17,7 +17,7 @@
 }
 
 .header {
-  @apply flex items-start justify-between py-2 md:py-4;
+  @apply flex items-start justify-between py-4 md:py-6;
   position: sticky;
   top: 0;
   background: white;
@@ -45,24 +45,27 @@
 }
 
 .field {
-  @apply flex flex-col gap-2 mb-4;
+  @apply mb-4; /* Match crudtask fieldGroup spacing */
   min-height: unset;
   padding-top: 0;
 }
 
+/* Field Groups - same as crudtask */
+.fieldGroup {
+  @apply mb-4;
+}
+
+/* Remove specific field spacing overrides for cleaner layout */
 .field:nth-child(1) {
-  min-height: 120px;
-  padding-top: 8px;
+  margin-bottom: 1rem; /* 16px - consistent with crudtask */
 }
 
 .field:nth-child(2) {
-  min-height: 110px;
-  padding-top: 8px;
+  margin-bottom: 1rem; /* 16px - consistent with crudtask */
 }
 
 .field:nth-child(4) {
-  min-height: 110px;
-  padding-top: 8px;
+  margin-bottom: 1rem; /* 16px - consistent with crudtask */
 }
 
 .label {
@@ -72,11 +75,8 @@
   font-weight: 500;
 }
 
-/* Style untuk asterisk merah */
-.label::after {
-  content: " *";
-  color: #ef4444; /* red-500 */
-  font-weight: normal;
+.required {
+  color: #dc2626;
 }
 
 .input,
@@ -100,6 +100,29 @@
   font-family: "Poppins", ui-sans-serif, system-ui, sans-serif;
 }
 
+/* Input with counter styles */
+.inputWithCounter {
+  @apply relative;
+}
+
+.inputWithCounterField {
+  @apply pr-16; /* Add right padding to make space for counter */
+}
+
+.charCountInline {
+  @apply absolute right-3 top-1/2 transform -translate-y-1/2 text-xs pointer-events-none;
+  margin-top: 0; /* Override the mt-1 from .characterCount */
+  font-weight: 500; /* Make text slightly bolder for better visibility */
+}
+
+.charCountWarning {
+  @apply text-yellow-500; /* Yellow when approaching limit */
+}
+
+.charCountLimit {
+  @apply text-red-500; /* Red when at limit */
+}
+
 .errorText {
   @apply text-sm text-red-500 mt-1;
   font-family: "Poppins", ui-sans-serif, system-ui, sans-serif;
@@ -112,15 +135,17 @@
 }
 
 .timeFields {
-  @apply flex flex-row gap-4;
+  @apply flex flex-row gap-4; /* Reduce gap to match crudtask styling */
   min-height: unset;
+  margin-bottom: 1rem; /* 16px - consistent with crudtask fieldGroup */
 }
 
-.timeFields .field {
+.timeFields .fieldGroup {
   width: 100%;
   min-width: 0;
   min-height: unset;
   padding-top: 0;
+  margin-bottom: 0; /* Remove margin since parent timeFields has margin */
 }
 
 .buttons {

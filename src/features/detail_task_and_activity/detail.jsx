@@ -52,7 +52,7 @@ const Detail = ({ isOpen, onClose, data, type = "activity", onEdit }) => {
   // Format durasi menjadi format yang sama dengan TaskCard
   const formatDuration = (durationString) => {
     if (!durationString) return "Tidak ada durasi estimasi";
-    
+
     // Handle HH:MM:SS atau HH:MM format
     if (durationString.includes(":")) {
       const parts = durationString.split(":");
@@ -151,7 +151,9 @@ const Detail = ({ isOpen, onClose, data, type = "activity", onEdit }) => {
       <div className={styles.modal}>
         {/* Header */}
         <div className={styles.header}>
-          <h2 className={styles.title}>{getTitle()}</h2>
+          <h2 className={styles.title}>
+            {type === "activity" ? "Detail Aktivitas" : "Detail Tugas"}
+          </h2>
           <div className={styles.headerButtons}>
             {/* Tombol Edit */}
             {onEdit && (
@@ -229,7 +231,9 @@ const Detail = ({ isOpen, onClose, data, type = "activity", onEdit }) => {
                       alt="Clock"
                       className={styles.clockIcon}
                     />
-                    {formatDuration(getDuration()) || "-"}
+                    <div className={styles.readOnlyField}>
+                      {formatDuration(getDuration()) || "-"}
+                    </div>
                   </div>
                 </div>
               )}
@@ -245,7 +249,9 @@ const Detail = ({ isOpen, onClose, data, type = "activity", onEdit }) => {
                     alt="Calendar"
                     className={styles.clockIcon}
                   />
-                  {formatDate(getDate()) || "-"}
+                  <div className={styles.readOnlyField}>
+                    {formatDate(getDate()) || "-"}
+                  </div>
                 </div>
               </div>
             </div>
@@ -270,7 +276,9 @@ const Detail = ({ isOpen, onClose, data, type = "activity", onEdit }) => {
                             alt="Clock"
                             className={styles.clockIcon}
                           />
-                          {formatTime(timeData.start)}
+                          <div className={styles.readOnlyField}>
+                            {formatTime(timeData.start)}
+                          </div>
                         </div>
                       </div>
                     )}
@@ -283,7 +291,9 @@ const Detail = ({ isOpen, onClose, data, type = "activity", onEdit }) => {
                             alt="Clock"
                             className={styles.clockIcon}
                           />
-                          {formatTime(timeData.end)}
+                          <div className={styles.readOnlyField}>
+                            {formatTime(timeData.end)}
+                          </div>
                         </div>
                       </div>
                     )}

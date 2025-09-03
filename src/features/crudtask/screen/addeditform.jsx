@@ -436,18 +436,20 @@ function AddEditForm({
             <label className={styles.label}>
               Judul <span className={styles.required}>*</span>
             </label>
-            <input
-              type="text"
-              name="title"
-              value={formData.title}
-              onChange={handleChange}
-              placeholder="Masukan judul tugas"
-              maxLength={20}
-              className={`${styles.input} ${errors.title ? styles.inputError : ''}`}
-              disabled={isSubmitting}
-            />
-            <div className={`${styles.charCount} ${formData.title.length >= 18 ? styles.charCountWarning : ''} ${formData.title.length === 20 ? styles.charCountLimit : ''}`}>
-              {formData.title.length}/20 karakter
+            <div className={styles.inputWithCounter}>
+              <input
+                type="text"
+                name="title"
+                value={formData.title}
+                onChange={handleChange}
+                placeholder="Masukan judul tugas"
+                maxLength={20}
+                className={`${styles.input} ${styles.inputWithCounterField} ${errors.title ? styles.inputError : ''}`}
+                disabled={isSubmitting}
+              />
+              <div className={`${styles.charCount} ${styles.charCountInline} ${formData.title.length >= 18 ? styles.charCountWarning : ''} ${formData.title.length === 20 ? styles.charCountLimit : ''}`}>
+                {formData.title.length}/20
+              </div>
             </div>
             {errors.title && <div className={styles.errorText}>{errors.title}</div>}
           </div>
@@ -457,18 +459,20 @@ function AddEditForm({
             <label className={styles.label}>
               Deskripsi
             </label>
-            <textarea
-              name="description"
-              value={formData.description}
-              onChange={handleChange}
-              placeholder="Masukan deskripsi tugas"
-              maxLength={50}
-              className={`${styles.textarea} ${errors.description ? styles.inputError : ''}`}
-              rows="2"
-              disabled={isSubmitting}
-            />
-            <div className={`${styles.charCount} ${formData.description.length >= 45 ? styles.charCountWarning : ''} ${formData.description.length === 50 ? styles.charCountLimit : ''}`}>
-              {formData.description.length}/50 karakter
+            <div className={styles.inputWithCounter}>
+              <textarea
+                name="description"
+                value={formData.description}
+                onChange={handleChange}
+                placeholder="Masukan deskripsi tugas"
+                maxLength={50}
+                className={`${styles.textarea} ${styles.inputWithCounterField} ${errors.description ? styles.inputError : ''}`}
+                rows="2"
+                disabled={isSubmitting}
+              />
+              <div className={`${styles.charCount} ${styles.charCountInline} ${formData.description.length >= 45 ? styles.charCountWarning : ''} ${formData.description.length === 50 ? styles.charCountLimit : ''}`}>
+                {formData.description.length}/50
+              </div>
             </div>
             {errors.description && <div className={styles.errorText}>{errors.description}</div>}
           </div>
