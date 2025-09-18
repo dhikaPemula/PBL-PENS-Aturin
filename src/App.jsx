@@ -32,6 +32,8 @@ function TokenHandler() {
 function AppContent() {
   const location = useLocation();
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [deferredPrompt, setDeferredPrompt] = useState(null);
+  const [showInstallPrompt, setShowInstallPrompt] = useState(false);
 
   const routeToIndex = {
     "/home": 0,
@@ -43,6 +45,68 @@ function AppContent() {
     const newIndex = routeToIndex[location.pathname] ?? 0;
     setCurrentIndex(newIndex);
   }, [location.pathname]);
+
+  useEffect(() => {
+    console.log('Setting up PWA event listeners...');
+    
+    const handleBeforeInstallPrompt = (e) => {
+      console.log('beforeinstallprompt event triggered!', e);
+      // Prevent the mini-infobar from appearing on mobile
+      e.preventDefault();
+      // Stash the event so it can be triggered later
+      setDeferredPrompt(e);
+      setShowInstallPrompt(true);
+    };
+
+    const handleAppInstalled = () => {
+      console.log('PWA was installed');
+      setShowInstallPrompt(false);
+      setDeferredPrompt(null);
+    };
+
+    window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+    window.addEventListener('appinstalled', handleAppInstalled);
+
+    // Debug: Check if already installed
+    if (window.matchMedia('(display-mode: standalone)').matches) {
+      console.log('PWA is already installed');
+    } else {
+      console.log('PWA is not installed yet');
+    }
+
+    return () => {
+      window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+      window.removeEventListener('appinstalled', handleAppInstalled);
+    };
+  }, []);
+
+  const handleInstallClick = async () => {
+    if (!deferredPrompt) {
+      console.log('No deferred prompt available');
+      alert('Install prompt tidak tersedia. Coba refresh halaman atau gunakan menu browser untuk install PWA.');
+      return;
+    }
+    
+    // Show the install prompt
+    deferredPrompt.prompt();
+    
+    // Wait for the user to respond to the prompt
+    const { outcome } = await deferredPrompt.userChoice;
+    
+    if (outcome === 'accepted') {
+      console.log('User accepted the install prompt');
+    } else {
+      console.log('User dismissed the install prompt');
+    }
+    
+    setDeferredPrompt(null);
+    setShowInstallPrompt(false);
+  };
+
+  const handleTestPrompt = () => {
+    console.log('Testing install prompt...');
+    setShowInstallPrompt(true);
+  };
 
   const isAuthPage =
     location.pathname.startsWith("/auth") || location.pathname === "/";

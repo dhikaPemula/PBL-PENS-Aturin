@@ -14,6 +14,8 @@ import { avatarMap, defaultAvatar } from "../avatars/avatars";
 import Menu from "../menu/menu";
 import NotificationList from "../notificationlist/notification_list";
 import Alert from "../alert/alert";
+import UserPreference from "../../../features/user_preference/screen/user-preference";
+import Toast from "../../widgets/toast/toast";
 import { logoutUser } from "../../../features/auth/services/authService";
 
 function Header({
@@ -26,6 +28,9 @@ function Header({
   const [menuOpen, setMenuOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [showLogoutAlert, setShowLogoutAlert] = useState(false);
+  const [isUserPreferenceOpen, setIsUserPreferenceOpen] = useState(false);
+  const [showToast, setShowToast] = useState(false);
+  const [toastConfig, setToastConfig] = useState({ title: '', message: '' });
   const [currentIndex, setCurrentIndex] = useState(propCurrentIndex || 0);
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 1280);
   const [showMobileNav, setShowMobileNav] = useState(false);
@@ -157,6 +162,42 @@ function Header({
     }
   };
 
+  // Handle user preference
+  const handleUserPreferenceClick = () => {
+    setIsUserPreferenceOpen(true);
+  };
+
+  // Handle user preference save
+  const handleUserPreferenceSave = async (preferenceData) => {
+    try {
+      // TODO: Implement API call to save user preferences
+      console.log('Saving user preferences:', preferenceData);
+      setIsUserPreferenceOpen(false);
+      
+      // Show success toast
+      setToastConfig({
+        title: 'Berhasil',
+        message: 'Preferensi pengguna berhasil disimpan'
+      });
+      setShowToast(true);
+    } catch (error) {
+      console.error('Failed to save user preferences:', error);
+      setIsUserPreferenceOpen(false);
+      
+      // Show error toast
+      setToastConfig({
+        title: 'Gagal',
+        message: error.message || 'Gagal menyimpan preferensi pengguna'
+      });
+      setShowToast(true);
+    }
+  };
+
+  // Handle toast close
+  const handleToastClose = () => {
+    setShowToast(false);
+  };
+
   // Tentukan avatar dan nama dari banner jika ada
   let bannerAvatar = defaultAvatar;
   let bannerName = "";
@@ -220,7 +261,11 @@ function Header({
               maxHeight: 64,
             }}
           />
-          <span className={styles.aturinText} style={{ fontSize }}>
+          <span 
+            className={styles.aturinText} 
+            style={{ fontSize, cursor: 'pointer' }}
+            onClick={() => navigate("/")}
+          >
             Aturin
           </span>
         </div>
@@ -352,8 +397,14 @@ function Header({
           src={logoAturin}
           alt="logo aturin"
           className={`${styles.logoAturin}`}
+          onClick={() => navigate("/")}
         />
-        <span className={`${styles.aturinText}`}>Aturin</span>
+        <span 
+          className={`${styles.aturinText}`}
+          onClick={() => navigate("/")}
+        >
+          Aturin
+        </span>
       </div>
       <nav className={`${styles.menuNav}`} ref={menuNavRef}>
         <ul className={`${styles.menuList}`}>
@@ -454,6 +505,7 @@ function Header({
           onClose={() => setMenuOpen(false)}
           anchorRef={arrowRef}
           onLogout={() => setShowLogoutAlert(true)}
+          onPreferenceClick={handleUserPreferenceClick}
         />
       </div>
       <Alert
@@ -464,6 +516,22 @@ function Header({
         message="Yakin, kamu mau keluar dari aturin? Jangan lupa untuk login."
         submitLabel="Keluar"
         cancelText="Batal"
+      />
+      
+      {/* User Preference Modal */}
+      <UserPreference
+        isOpen={isUserPreferenceOpen}
+        onClose={() => setIsUserPreferenceOpen(false)}
+        onSave={handleUserPreferenceSave}
+      />
+      
+      {/* Toast Notification */}
+      <Toast
+        isOpen={showToast}
+        title={toastConfig.title}
+        message={toastConfig.message}
+        onClose={handleToastClose}
+        duration={3000}
       />
     </header>
   );

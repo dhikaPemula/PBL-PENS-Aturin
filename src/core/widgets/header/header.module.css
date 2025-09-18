@@ -16,11 +16,18 @@
 }
 
 .logoAturin {
-  @apply h-12.5;
+  @apply h-12.5 cursor-pointer;
+}
+
+/* Hide logo on mobile (<=md) */
+@media (max-width: 768px) {
+  .logoAturin {
+    @apply hidden;
+  }
 }
 
 .aturinText {
-  @apply font-semibold text-[32px] text-[#5263F3];
+  @apply font-semibold text-[32px] text-[#5263F3] cursor-pointer;
 }
 
 .menuNav {
