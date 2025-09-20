@@ -5,7 +5,7 @@ import User from '/assets/home/user.svg';
 import logoutIcon from '/assets/home/log-out.svg';
 import styles from './menu.module.css';
 
-function Menu({ open, onClose, anchorRef, onLogout, onPreferenceClick }) {
+function Menu({ open, onClose, anchorRef, onLogout, onPreferenceClick, isPreferenceLoading }) {
   const { profile, loading, error } = useProfile();
   const popupRef = useRef(null);
 
@@ -55,12 +55,17 @@ function Menu({ open, onClose, anchorRef, onLogout, onPreferenceClick }) {
           tabIndex={0} 
           role="button"
           onClick={() => {
-            onClose();
-            onPreferenceClick && onPreferenceClick();
+            if (!isPreferenceLoading) {
+              onClose();
+              onPreferenceClick && onPreferenceClick();
+            }
           }}
+          style={{ opacity: isPreferenceLoading ? 0.6 : 1, cursor: isPreferenceLoading ? 'not-allowed' : 'pointer' }}
         >
           <img src={User} alt="settings" className={styles.menuActionIcon} />
-          <span className={styles.menuActionTextSettings}>Preferensi</span>
+          <span className={styles.menuActionTextSettings}>
+            {isPreferenceLoading ? 'Memuat...' : 'Preferensi'}
+          </span>
         </div>
         <div 
           className={styles.menuAction} 

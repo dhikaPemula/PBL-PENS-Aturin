@@ -34,6 +34,7 @@ function AppContent() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [deferredPrompt, setDeferredPrompt] = useState(null);
   const [showInstallPrompt, setShowInstallPrompt] = useState(false);
+  const [headerHeight, setHeaderHeight] = useState('16vh');
 
   const routeToIndex = {
     "/home": 0,
@@ -45,6 +46,28 @@ function AppContent() {
     const newIndex = routeToIndex[location.pathname] ?? 0;
     setCurrentIndex(newIndex);
   }, [location.pathname]);
+
+  // Handle responsive header height based on screen height
+  useEffect(() => {
+    const updateHeaderHeight = () => {
+      const screenHeight = window.innerHeight;
+      
+      if (screenHeight < 600) {
+        setHeaderHeight('80px'); // Small screens (phones in landscape)
+      } else if (screenHeight < 800) {
+        setHeaderHeight('18vh'); // Medium screens (tablets, small laptops)
+      } else if (screenHeight < 1024) {
+        setHeaderHeight('18vh'); // Large screens (laptops)
+      } else {
+        setHeaderHeight('20vh'); // Extra large screens (desktops)
+      }
+    };
+
+    updateHeaderHeight();
+    window.addEventListener('resize', updateHeaderHeight);
+    
+    return () => window.removeEventListener('resize', updateHeaderHeight);
+  }, []);
 
   useEffect(() => {
     console.log('Setting up PWA event listeners...');
@@ -127,7 +150,7 @@ function AppContent() {
         <ProtectedRoute>
           <DragDropContext>
             <Header currentIndex={currentIndex} setCurrentIndex={setCurrentIndex} />
-            <div className="h-[16vh] md:h-[20vh]" />
+            <div style={{ height: headerHeight, minHeight: '80px', maxHeight: '120px' }} />
             <div className="overflow-hidden w-full" style={{ margin: 0, padding: 0 }}>
               <div
                 className="flex transition-transform duration-500 ease-in-out"

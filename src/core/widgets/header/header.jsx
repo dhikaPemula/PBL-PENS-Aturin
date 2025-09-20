@@ -164,33 +164,20 @@ function Header({
 
   // Handle user preference
   const handleUserPreferenceClick = () => {
+    console.log('🎯 Opening user preference modal...');
     setIsUserPreferenceOpen(true);
   };
 
-  // Handle user preference save
-  const handleUserPreferenceSave = async (preferenceData) => {
-    try {
-      // TODO: Implement API call to save user preferences
-      console.log('Saving user preferences:', preferenceData);
-      setIsUserPreferenceOpen(false);
-      
-      // Show success toast
-      setToastConfig({
-        title: 'Berhasil',
-        message: 'Preferensi pengguna berhasil disimpan'
-      });
-      setShowToast(true);
-    } catch (error) {
-      console.error('Failed to save user preferences:', error);
-      setIsUserPreferenceOpen(false);
-      
-      // Show error toast
-      setToastConfig({
-        title: 'Gagal',
-        message: error.message || 'Gagal menyimpan preferensi pengguna'
-      });
-      setShowToast(true);
-    }
+  // Handle user preference save callback (optional)
+  const handleUserPreferenceSave = (preferenceData) => {
+    console.log('💾 User preference saved:', preferenceData);
+    
+    // Show success toast
+    setToastConfig({
+      title: 'Berhasil',
+      message: 'Preferensi pengguna berhasil disimpan'
+    });
+    setShowToast(true);
   };
 
   // Handle toast close

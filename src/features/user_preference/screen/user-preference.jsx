@@ -13,6 +13,7 @@ import arrowRightIcon from "/assets/user_preference/arrow-right.svg"
 import checkCircleIcon from "/assets/user_preference/check-circle.svg"
 import { categories } from "../categories/categories.jsx"
 import TimePicker from "../../../core/widgets/TimePicker/TimePicker"
+import * as userPreferenceAPI from "../../../core/services/api/user_preference_api_service"
 
 const UserPreference = ({ isOpen, onClose, onSave }) => {
   // State untuk form data
@@ -50,13 +51,54 @@ const UserPreference = ({ isOpen, onClose, onSave }) => {
   const [errors, setErrors] = useState({})
   const [focusedField, setFocusedField] = useState("")
   const [currentStep, setCurrentStep] = useState(0)
+  const [existingPreferenceId, setExistingPreferenceId] = useState(null)
+  const [isLoading, setIsLoading] = useState(false)
+
+  // Fetch existing user preference data when modal opens
+  useEffect(() => {
+    const fetchUserPreference = async () => {
+      if (!isOpen) return;
+      
+      console.log('🎯 Modal opened, fetching user preference data...');
+      setIsLoading(true);
+      
+      try {
+        const existingPreference = await userPreferenceAPI.getCurrentUserPreference();
+        console.log('📥 API response received:', existingPreference);
+        
+        if (existingPreference) {
+          console.log('✅ Setting user preference data:', existingPreference);
+          console.log('🔍 Checking specific data fields:');
+          console.log('  - targetFrequency:', existingPreference.targetFrequency);
+          console.log('  - sleepPeriods:', existingPreference.sleepPeriods);
+          console.log('  - sleepTimes:', existingPreference.sleepTimes);
+          console.log('  - focusPeriods:', existingPreference.focusPeriods);
+          console.log('  - preferredCategories:', existingPreference.preferredCategories);
+          
+          setFormData(existingPreference);
+          setExistingPreferenceId(existingPreference.id);
+          
+          console.log('📋 FormData after setting:', existingPreference);
+        } else {
+          console.log('📭 No existing preference found, using default values');
+        }
+      } catch (error) {
+        console.error('❌ Failed to load user preferences:', error);
+        // Keep default formData if fetch fails
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchUserPreference();
+  }, [isOpen]);
 
   // Frequency options for case 3
   const frequencyOptions = [
-    { value: "1x", label: "1x seminggu", description: "Santai aja ~" },
-    { value: "2x", label: "2x seminggu", description: "Lumayan nih ~" },
-    { value: "3x", label: "3x seminggu", description: "Keren~" },
-    { value: "4x", label: "4x seminggu", description: "Si paling konsisten ~" }
+    { value: "1", label: "1x seminggu", description: "Santai aja ~" },
+    { value: "2", label: "2x seminggu", description: "Lumayan nih ~" },
+    { value: "3", label: "3x seminggu", description: "Keren~" },
+    { value: "4", label: "4x seminggu", description: "Si paling konsisten ~" }
   ]
 
   // Steps configuration
@@ -225,7 +267,7 @@ const UserPreference = ({ isOpen, onClose, onSave }) => {
       case 0: // Periode Tidur
         // Validasi minimal satu periode tidur harus dipilih
         if (!formData.sleepPeriods.malam && !formData.sleepPeriods.siang) {
-          newErrors.sleepPeriods = "Pilih minimal satu periode tidur";
+          newErrors.sleepPeriods = "Pilih minimal 1 opsi";
         }
         
         // Validasi waktu tidur malam jika dipilih
@@ -259,21 +301,29 @@ const UserPreference = ({ isOpen, onClose, onSave }) => {
         break;
         
       case 1: // Jam Fokus Ideal
-        // Validasi maksimal 2 periode fokus
+        // Validasi minimal satu periode fokus harus dipilih
         const selectedFocusPeriods = Object.values(formData.focusPeriods || {}).filter(Boolean);
-        if (selectedFocusPeriods.length > 2) {
+        if (selectedFocusPeriods.length === 0) {
+          newErrors.focusPeriods = "Pilih minimal 1 opsi";
+        } else if (selectedFocusPeriods.length > 2) {
           newErrors.focusPeriods = "Pilih maksimal 2 periode waktu fokus";
         }
         break;
         
       case 2: // Kategori
-        // Validasi maksimal 4 kategori
-        if (formData.preferredCategories.length > 4) {
+        // Validasi minimal satu kategori harus dipilih
+        if (formData.preferredCategories.length === 0) {
+          newErrors.categories = "Pilih minimal 1 opsi";
+        } else if (formData.preferredCategories.length > 4) {
           newErrors.categories = "Pilih maksimal 4 kategori aktivitas";
         }
         break;
         
-      case 3: // Notifikasi - tidak ada validasi wajib
+      case 3: // Target Frekuensi
+        // Validasi frekuensi harus dipilih
+        if (!formData.targetFrequency) {
+          newErrors.frequency = "Pilih minimal 1 opsi";
+        }
         break;
     }
 
@@ -281,16 +331,82 @@ const UserPreference = ({ isOpen, onClose, onSave }) => {
     return Object.keys(newErrors).length === 0;
   };
 
+  // Check if current step is valid (for button styling)
+  const isCurrentStepValid = () => {
+    switch (currentStep) {
+      case 0: // Periode Tidur
+        return formData.sleepPeriods.malam || formData.sleepPeriods.siang;
+      case 1: // Jam Fokus Ideal
+        const selectedFocusPeriods = Object.values(formData.focusPeriods || {}).filter(Boolean);
+        return selectedFocusPeriods.length > 0 && selectedFocusPeriods.length <= 2;
+      case 2: // Kategori
+        return formData.preferredCategories.length > 0 && formData.preferredCategories.length <= 4;
+      case 3: // Target Frekuensi
+        return !!formData.targetFrequency;
+      default:
+        return true;
+    }
+  };
+
   // Navigate to next step
-  const handleNext = () => {
+  const handleNext = async () => {
     if (validateCurrentStep()) {
       if (currentStep < steps.length - 1) {
         setCurrentStep(currentStep + 1);
       } else {
-        // Last step - save
-        onSave(formData);
-        onClose();
+        // Last step - save data
+        await saveUserPreference();
       }
+    }
+  };
+
+  // Handle click on disabled button to show validation errors
+  const handleDisabledButtonClick = () => {
+    // Force validation to show error messages
+    validateCurrentStep();
+  };
+
+  // Function to save user preference data
+  const saveUserPreference = async () => {
+    console.log('💾 Saving user preference data:', formData);
+    console.log('🔍 Checking data before save:');
+    console.log('  - targetFrequency:', formData.targetFrequency);
+    console.log('  - sleepPeriods:', formData.sleepPeriods);
+    console.log('  - sleepTimes:', formData.sleepTimes);
+    console.log('  - focusPeriods:', formData.focusPeriods);
+    console.log('  - preferredCategories:', formData.preferredCategories);
+    
+    setIsLoading(true);
+    
+    try {
+      if (existingPreferenceId) {
+        console.log('🔄 Updating existing preference with ID:', existingPreferenceId);
+        const result = await userPreferenceAPI.updateUserPreference(existingPreferenceId, formData);
+        console.log('✅ Preference updated successfully:', result);
+      } else {
+        console.log('🆕 Creating new preference for user');
+        const newPreference = await userPreferenceAPI.createUserPreference(formData);
+        console.log('✅ New preference created successfully:', newPreference);
+        setExistingPreferenceId(newPreference.id);
+      }
+      
+      // Call onSave callback if provided (for backward compatibility)
+      if (onSave) {
+        onSave(formData);
+      }
+      
+      onClose();
+      
+      // Show success message (you can add toast here later)
+      console.log('🎉 User preference saved successfully!');
+      
+    } catch (error) {
+      console.error('❌ Failed to save user preferences:', error);
+      console.error('❌ Error details:', error.response?.data);
+      // You can add error toast here later
+      alert('Gagal menyimpan preferensi. Silakan coba lagi.');
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -548,6 +664,7 @@ const UserPreference = ({ isOpen, onClose, onSave }) => {
                 </div>
               ))}
             </div>
+            {errors.frequency && <span className={styles.errorText}>{errors.frequency}</span>}
           </div>
         );
 
@@ -574,6 +691,12 @@ const UserPreference = ({ isOpen, onClose, onSave }) => {
         <div className={styles.progressContainer}>
           <h2 className={styles.progressTitle}>
             Pertanyaan {currentStep + 1} dari {steps.length}
+            {existingPreferenceId && (
+              <span className={styles.statusBadge}>• Memperbarui Preferensi</span>
+            )}
+            {!existingPreferenceId && (
+              <span className={styles.statusBadge}>• Preferensi Baru</span>
+            )}
           </h2>
           <div className={styles.progressBar}>
             <div 
@@ -604,7 +727,7 @@ const UserPreference = ({ isOpen, onClose, onSave }) => {
         </div>
 
         {/* Form */}
-        <form onSubmit={handleSubmit} className={styles.form}>
+        <form onSubmit={handleSubmit} className={`${styles.form} ${currentStep === 2 ? styles.categoriesStep : ''}`}>
           {/* Step Content with animation */}
           <div className={styles.stepContainer}>
             {renderStepContent()}
@@ -625,10 +748,13 @@ const UserPreference = ({ isOpen, onClose, onSave }) => {
           )}
           <button 
             type="button"
-            onClick={handleNext}
-            className={styles.saveButton}
+            onClick={isCurrentStepValid() ? handleNext : handleDisabledButtonClick}
+            className={`${styles.saveButton} ${!isCurrentStepValid() ? styles.disabledButton : ''}`}
           >
-            {currentStep === steps.length - 1 ? 'Selesai' : 'Lanjut'}
+            {currentStep === steps.length - 1 
+              ? (existingPreferenceId ? 'Perbarui Preferensi' : 'Simpan Preferensi')
+              : 'Lanjut'
+            }
             {currentStep < steps.length - 1 && (
               <img src={arrowRightIcon} alt="Arrow Right" className={styles.buttonIcon} />
             )}
