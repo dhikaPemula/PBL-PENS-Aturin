@@ -50,7 +50,8 @@ function Menu({ open, onClose, anchorRef, onLogout, onPreferenceClick, isPrefere
           </div>
         )}
         <div className={styles.menuDivider} />
-        <div 
+        {/* JANGAN DIHAPUS! INI DISABLE USER PREFERENCE */}
+        {/* <div 
           className={styles.menuAction} 
           tabIndex={0} 
           role="button"
@@ -66,7 +67,7 @@ function Menu({ open, onClose, anchorRef, onLogout, onPreferenceClick, isPrefere
           <span className={styles.menuActionTextSettings}>
             {isPreferenceLoading ? 'Memuat...' : 'Preferensi'}
           </span>
-        </div>
+        </div> */}
         <div 
           className={styles.menuAction} 
           tabIndex={0} 
