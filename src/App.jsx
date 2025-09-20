@@ -3,7 +3,7 @@ import LandingPage from "./features/landing_page/ui/LandingPage.jsx";
 import AuthPage from "./features/auth/AuthPage.jsx";
 import HomePage from "./features/home_page/ui/screen/home_page.jsx";
 import TaskPage from "./features/task_page/ui/screen/task_page.jsx";
-import ActivityPage from "./features/activity/ui/screen/activity_page.jsx";
+import ActivityPage from "./features/activity_page/ui/screen/activity_page.jsx";
 import Header from "./core/widgets/header/header.jsx";
 import ProtectedRoute from "./core/auth/ProtectedRoute.jsx";
 import { AuthProvider, useAuth } from "./core/auth/AuthContext.jsx";
@@ -32,6 +32,9 @@ function TokenHandler() {
 function AppContent() {
   const location = useLocation();
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [deferredPrompt, setDeferredPrompt] = useState(null);
+  const [showInstallPrompt, setShowInstallPrompt] = useState(false);
+  const [headerHeight, setHeaderHeight] = useState('16vh');
 
   const routeToIndex = {
     "/home": 0,
@@ -43,6 +46,90 @@ function AppContent() {
     const newIndex = routeToIndex[location.pathname] ?? 0;
     setCurrentIndex(newIndex);
   }, [location.pathname]);
+
+  // Handle responsive header height based on screen height
+  useEffect(() => {
+    const updateHeaderHeight = () => {
+      const screenHeight = window.innerHeight;
+      
+      if (screenHeight < 600) {
+        setHeaderHeight('80px'); // Small screens (phones in landscape)
+      } else if (screenHeight < 800) {
+        setHeaderHeight('18vh'); // Medium screens (tablets, small laptops)
+      } else if (screenHeight < 1024) {
+        setHeaderHeight('18vh'); // Large screens (laptops)
+      } else {
+        setHeaderHeight('20vh'); // Extra large screens (desktops)
+      }
+    };
+
+    updateHeaderHeight();
+    window.addEventListener('resize', updateHeaderHeight);
+    
+    return () => window.removeEventListener('resize', updateHeaderHeight);
+  }, []);
+
+  useEffect(() => {
+    console.log('Setting up PWA event listeners...');
+    
+    const handleBeforeInstallPrompt = (e) => {
+      console.log('beforeinstallprompt event triggered!', e);
+      // Prevent the mini-infobar from appearing on mobile
+      e.preventDefault();
+      // Stash the event so it can be triggered later
+      setDeferredPrompt(e);
+      setShowInstallPrompt(true);
+    };
+
+    const handleAppInstalled = () => {
+      console.log('PWA was installed');
+      setShowInstallPrompt(false);
+      setDeferredPrompt(null);
+    };
+
+    window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+    window.addEventListener('appinstalled', handleAppInstalled);
+
+    // Debug: Check if already installed
+    if (window.matchMedia('(display-mode: standalone)').matches) {
+      console.log('PWA is already installed');
+    } else {
+      console.log('PWA is not installed yet');
+    }
+
+    return () => {
+      window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+      window.removeEventListener('appinstalled', handleAppInstalled);
+    };
+  }, []);
+
+  const handleInstallClick = async () => {
+    if (!deferredPrompt) {
+      console.log('No deferred prompt available');
+      alert('Install prompt tidak tersedia. Coba refresh halaman atau gunakan menu browser untuk install PWA.');
+      return;
+    }
+    
+    // Show the install prompt
+    deferredPrompt.prompt();
+    
+    // Wait for the user to respond to the prompt
+    const { outcome } = await deferredPrompt.userChoice;
+    
+    if (outcome === 'accepted') {
+      console.log('User accepted the install prompt');
+    } else {
+      console.log('User dismissed the install prompt');
+    }
+    
+    setDeferredPrompt(null);
+    setShowInstallPrompt(false);
+  };
+
+  const handleTestPrompt = () => {
+    console.log('Testing install prompt...');
+    setShowInstallPrompt(true);
+  };
 
   const isAuthPage =
     location.pathname.startsWith("/auth") || location.pathname === "/";
@@ -63,7 +150,7 @@ function AppContent() {
         <ProtectedRoute>
           <DragDropContext>
             <Header currentIndex={currentIndex} setCurrentIndex={setCurrentIndex} />
-            <div className="h-[16vh] md:h-[20vh]" />
+            <div style={{ height: headerHeight, minHeight: '80px', maxHeight: '120px' }} />
             <div className="overflow-hidden w-full" style={{ margin: 0, padding: 0 }}>
               <div
                 className="flex transition-transform duration-500 ease-in-out"

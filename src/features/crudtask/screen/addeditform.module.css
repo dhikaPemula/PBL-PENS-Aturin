@@ -56,6 +56,9 @@
 
 .label {
   @apply block text-sm font-medium text-gray-900 mb-1.5;
+  font-family: "Poppins", ui-sans-serif, system-ui, sans-serif;
+  font-size: 1rem;
+  font-weight: 500;
 }
 
 .required {
@@ -257,6 +260,30 @@
 
 .charCountLimit {
   @apply text-red-500; /* Red when at limit */
+}
+
+/* Input with counter container */
+.inputWithCounter {
+  @apply relative;
+}
+
+.inputWithCounterField {
+  @apply pr-16; /* Consistent right padding for both input and textarea */
+}
+
+.charCountInline {
+  @apply absolute right-3 top-1/2 transform -translate-y-1/2 text-xs pointer-events-none;
+  margin-top: 0; /* Override the mt-1 from .charCount */
+  font-weight: 500; /* Make text slightly bolder for better visibility */
+}
+
+/* Special positioning for textarea character counter */
+.textarea.inputWithCounterField {
+  @apply pr-16; /* Reduce right padding for textarea to match input */
+}
+
+.inputWithCounter .textarea ~ .charCountInline {
+  @apply right-3 top-1/2 transform -translate-y-1/2; /* Center vertically for textarea too */
 }
 
 /* Help text */

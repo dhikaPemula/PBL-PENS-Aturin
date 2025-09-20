@@ -1,11 +1,11 @@
 import React, { useRef, useEffect } from 'react';
 import useProfile from '../../hooks/useProfile';
 import { avatarMap, defaultAvatar } from '../avatars/avatars';
-import settingsIcon from '/assets/home/settings.svg';
+import User from '/assets/home/user.svg';
 import logoutIcon from '/assets/home/log-out.svg';
 import styles from './menu.module.css';
 
-function Menu({ open, onClose, anchorRef, onLogout }) {
+function Menu({ open, onClose, anchorRef, onLogout, onPreferenceClick, isPreferenceLoading }) {
   const { profile, loading, error } = useProfile();
   const popupRef = useRef(null);
 
@@ -50,9 +50,22 @@ function Menu({ open, onClose, anchorRef, onLogout }) {
           </div>
         )}
         <div className={styles.menuDivider} />
-        <div className={styles.menuAction} tabIndex={0} role="button">
-          <img src={settingsIcon} alt="settings" className={styles.menuActionIcon} />
-          <span className={styles.menuActionTextSettings}>Pengaturan</span>
+        <div 
+          className={styles.menuAction} 
+          tabIndex={0} 
+          role="button"
+          onClick={() => {
+            if (!isPreferenceLoading) {
+              onClose();
+              onPreferenceClick && onPreferenceClick();
+            }
+          }}
+          style={{ opacity: isPreferenceLoading ? 0.6 : 1, cursor: isPreferenceLoading ? 'not-allowed' : 'pointer' }}
+        >
+          <img src={User} alt="settings" className={styles.menuActionIcon} />
+          <span className={styles.menuActionTextSettings}>
+            {isPreferenceLoading ? 'Memuat...' : 'Preferensi'}
+          </span>
         </div>
         <div 
           className={styles.menuAction} 

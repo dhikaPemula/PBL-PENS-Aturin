@@ -321,27 +321,35 @@ const ActivityCrudPage = ({ isOpen, onClose, onSave, activity, defaultDate }) =>
           {/* Form */}
           <form onSubmit={handleSubmit} className={styles.form}>
             {/* Field Judul */}
-            <div className={styles.field}>
-              <label className={styles.label}>Judul</label>
-              <input
-                type="text"
-                value={formData.judul}
-                onChange={(e) => handleInputChange("judul", e.target.value)}
-                onFocus={() => handleFocus("judul")}
-                onBlur={handleBlur}
-                placeholder="Masukkan judul aktivitas"
-                maxLength={20}
-                className={`${styles.input} ${
-                  focusedField === "judul" ? styles.inputFocused : ""
-                } ${errors.judul ? styles.inputError : ""}`}
-              />
-              <div className={styles.characterCount}>{formData.judul.length}/20 karakter</div>
+            <div className={styles.fieldGroup}>
+              <label className={styles.label}>
+                Judul <span className={styles.required}>*</span>
+              </label>
+              <div className={styles.inputWithCounter}>
+                <input
+                  type="text"
+                  value={formData.judul}
+                  onChange={(e) => handleInputChange("judul", e.target.value)}
+                  onFocus={() => handleFocus("judul")}
+                  onBlur={handleBlur}
+                  placeholder="Masukkan judul aktivitas"
+                  maxLength={20}
+                  className={`${styles.input} ${styles.inputWithCounterField} ${
+                    focusedField === "judul" ? styles.inputFocused : ""
+                  } ${errors.judul ? styles.inputError : ""}`}
+                />
+                <div className={`${styles.characterCount} ${styles.charCountInline} ${formData.judul.length >= 18 ? styles.charCountWarning : ''} ${formData.judul.length === 20 ? styles.charCountLimit : ''}`}>
+                  {formData.judul.length}/20
+                </div>
+              </div>
               {errors.judul && <span className={styles.errorText}>{errors.judul}</span>}
             </div>
 
             {/* Field Tanggal */}
-            <div className={styles.field}>
-              <label className={styles.label}>Tanggal</label>
+            <div className={styles.fieldGroup}>
+              <label className={styles.label}>
+                Tanggal <span className={styles.required}>*</span>
+              </label>
               <input
                 type="date"
                 value={formData.tanggal}
@@ -358,8 +366,10 @@ const ActivityCrudPage = ({ isOpen, onClose, onSave, activity, defaultDate }) =>
 
             {/* Field Waktu - Sejajar di Mobile */}
             <div className={styles.timeFields}>
-              <div className={styles.field}>
-                <label className={styles.label}>Waktu mulai</label>
+              <div className={styles.fieldGroup}>
+                <label className={styles.label}>
+                  Waktu mulai <span className={styles.required}>*</span>
+                </label>
                 <TimePicker
                   value={formData.waktuMulai}
                   onChange={(value) => handleInputChange("waktuMulai", value)}
@@ -372,8 +382,10 @@ const ActivityCrudPage = ({ isOpen, onClose, onSave, activity, defaultDate }) =>
                 {errors.waktuMulai && <span className={styles.errorText}>{errors.waktuMulai}</span>}
               </div>
 
-              <div className={styles.field}>
-                <label className={styles.label}>Waktu selesai</label>
+              <div className={styles.fieldGroup}>
+                <label className={styles.label}>
+                  Waktu selesai <span className={styles.required}>*</span>
+                </label>
                 <TimePicker
                   value={formData.waktuSelesai}
                   onChange={(value) => handleInputChange("waktuSelesai", value)}
@@ -389,8 +401,10 @@ const ActivityCrudPage = ({ isOpen, onClose, onSave, activity, defaultDate }) =>
             </div>
 
             {/* Field Kategori */}
-            <div className={styles.field}>
-              <label className={styles.label}>Kategori</label>
+            <div className={styles.fieldGroup}>
+              <label className={styles.label}>
+                Kategori <span className={styles.required}>*</span>
+              </label>
               <div className={styles.categoryWrapper}>
                 <button
                   type="button"

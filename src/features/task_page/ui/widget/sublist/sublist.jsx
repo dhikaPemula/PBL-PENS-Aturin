@@ -16,6 +16,7 @@ function SubList({
   onEditTask, 
   onDeleteTask,
   onDeleteSuccess,
+  onShowDetail, // Tambah prop untuk show detail
   gap = 0, // default gap 0
   draggingCardId = null, // dari List
   setDraggingCardId // dari List
@@ -63,6 +64,7 @@ function SubList({
             onEditTask={onEditTask}
             onDeleteTask={onDeleteTask}
             onDeleteSuccess={onDeleteSuccess}
+            onShowDetail={onShowDetail}
             showCheck={false}
           />
         );
@@ -119,6 +121,7 @@ function SubList({
                         onEditTask={onEditTask}
                         onDeleteTask={onDeleteTask}
                         onDeleteSuccess={onDeleteSuccess}
+                        onShowDetail={onShowDetail}
                         showCheck={false}
                       />
                     )}
