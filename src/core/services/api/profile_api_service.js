@@ -1,73 +1,127 @@
-import axios from "axios";
+// services/api/profile_api_service.js
 
-const BASE_URL = "https://aturin-app.com/api/v1/profile";
+// Gunakan URL base yang sesuai dengan environment Anda
+// Untuk development, biasanya Laravel berjalan di port 8000
+const API_BASE_URL = "http://localhost:8000/api"
 
-// Helper: get token from localStorage
-function getToken() {
-  return localStorage.getItem('token');
-}
+// Atau jika ingin dinamis berdasarkan domain saat ini:
+// const API_BASE_URL = `${window.location.protocol}//${window.location.hostname}:8000/api`
 
-export async function getProfile() {
-  const token = getToken();
-  const res = await axios.get(`${BASE_URL}/me`, {
-    headers: { Authorization: `Bearer ${token}` },
-  });
-  // Ambil data user dari struktur response yang sesuai
-  if (res.data && res.data.data) {
-    const userData = res.data.data;
-    return {
-      id: userData.id,
-      name: userData.name,
-      email: userData.email,
-      avatar: userData.avatar || '/src/assets/avatars/profile1.jpg',
-      slug: userData.slug,
-      createdAt: userData.created_at,
-      updatedAt: userData.updated_at,
-    };
+// Helper function untuk handle API response
+const handleApiResponse = async (response) => {
+  if (!response.ok) {
+    const errorData = await response.json().catch(() => ({}))
+    throw new Error(errorData.message || `HTTP error! status: ${response.status}`)
   }
-  throw new Error('Data user tidak ditemukan di response');
+  return response.json()
 }
 
-export async function editProfile(data) {
-  const token = getToken();
-  const res = await axios.patch(`${BASE_URL}/edit`, data, {
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
-    },
-  });
-  return res.data;
+// Get user profile - menggunakan endpoint /profile/me
+export const getUserProfile = async () => {
+  try {
+    const token = localStorage.getItem("token")
+    if (!token) {
+      throw new Error("Token tidak ditemukan")
+    }
+
+    const response = await fetch(`${API_BASE_URL}/v1/profile/me`, {
+      method: "GET",
+      headers: {
+        "Authorization": `Bearer ${token}`,
+        "Content-Type": "application/json",
+        "Accept": "application/json"
+      }
+    })
+
+    const result = await handleApiResponse(response)
+    
+    return {
+      success: result.success || true,
+      data: result.data || result,
+      message: result.message || "Profile berhasil dimuat"
+    }
+  } catch (error) {
+    console.error("Error fetching user profile:", error)
+    return {
+      success: false,
+      error: error.message || "Gagal memuat profile"
+    }
+  }
 }
 
-export async function getBannerProfile() {
-  const token = getToken();
-  const res = await axios.get(`${BASE_URL}/banner`, {
-    headers: {
-      Authorization: `Bearer ${token}`,
-      Accept: 'application/json',
-    },
-  });
-  return res.data;
+// Update user profile - menggunakan endpoint /profile/edit dengan method PATCH
+export const updateUserProfile = async (profileData) => {
+  try {
+    const token = localStorage.getItem("token")
+    if (!token) {
+      throw new Error("Token tidak ditemukan")
+    }
+
+    // Backend hanya menerima 'name' dan 'avatar', tidak ada 'email'
+    const requestData = {
+      name: profileData.name,
+    }
+    
+    // Hanya kirim avatar jika ada perubahan
+    if (profileData.avatar) {
+      requestData.avatar = profileData.avatar
+    }
+
+    const response = await fetch(`${API_BASE_URL}/v1/profile/edit`, {
+      method: "PATCH",
+      headers: {
+        "Authorization": `Bearer ${token}`,
+        "Content-Type": "application/json",
+        "Accept": "application/json"
+      },
+      body: JSON.stringify(requestData)
+    })
+
+    const result = await handleApiResponse(response)
+    
+    return {
+      success: result.success || true,
+      data: result.data || result,
+      message: result.message || "Profile berhasil diperbarui"
+    }
+  } catch (error) {
+    console.error("Error updating user profile:", error)
+    return {
+      success: false,
+      error: error.message || "Gagal mengupdate profile"
+    }
+  }
 }
 
-export async function getGlobalAlarmStatus() {
-  const token = getToken();
-  const res = await axios.get(`${BASE_URL}/alarmGlobal`, {
-    headers: {
-      Authorization: `Bearer ${token}`,
-      Accept: 'application/json',
-    },
-  });
-  return res.data;
-}
+// Get banner profile - menggunakan endpoint /profile/banner
+export const getBannerProfile = async () => {
+  try {
+    const token = localStorage.getItem("token")
+    if (!token) {
+      throw new Error("Token tidak ditemukan")
+    }
 
-export async function switchGlobalAlarmStatus() {
-  const token = getToken();
-  const res = await axios.put(`${BASE_URL}/alarmGlobal`, {}, {
-    headers: {
-      Authorization: `Bearer ${token}`,
-      Accept: 'application/json',
-    },
-  });
-  return res.data;
+    const response = await fetch(`${API_BASE_URL}/v1/profile/banner`, {
+      method: "GET",
+      headers: {
+        "Authorization": `Bearer ${token}`,
+        "Content-Type": "application/json",
+        "Accept": "application/json"
+      }
+    })
+
+    const result = await handleApiResponse(response)
+    
+    return {
+      success: result.success || true,
+      data: result.data || result,
+      message: result.message || "Banner profile berhasil dimuat"
+    }
+  } catch (error) {
+    console.error("Error fetching banner profile:", error)
+    return {
+      success: false,
+      error: error.message || "Gagal memuat banner profile"
+    }
+  }
 }
