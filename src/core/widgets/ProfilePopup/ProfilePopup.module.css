@@ -1,81 +1,53 @@
+@import "tailwindcss";
+
 .overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background-color: rgba(0, 0, 0, 0.5);
-  display: flex;
-  justify-content: flex-end;
-  align-items: flex-start;
-  z-index: 1000;
+  @apply fixed inset-0 bg-black/50 flex justify-end items-start z-50;
   padding: 80px 32px 20px 20px;
 }
 
 .popup {
-  background: white;
-  border-radius: 16px;
-  padding: 24px;
+  @apply bg-white rounded-2xl p-6 max-w-full overflow-y-auto shadow-2xl;
   width: 500px;
-  max-width: 90vw;
   max-height: 90vh;
-  overflow-y: auto;
-  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
 }
 
 .header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 24px;
-  position: relative;
+  @apply flex justify-between items-center mb-6 relative;
 }
 
 .flexCol {
-  display: flex;
-  flex-direction: row;
-  gap: 12px; /* Tambahkan jarak antar elemen jika diperlukan */
+  @apply flex flex-row gap-3;
 }
 
 .title {
-  font-size: 20px;
-  font-weight: 600;
-  color: #1f2937;
-  margin: 0;
+  @apply text-xl font-semibold text-gray-800 m-0;
 }
 
 .editButton {
-  background: #5263F3;
-  color: white;
-  border: none;
-  border-radius: 12px;
-  padding: 8px 8px;
-  font-size: 14px;
-  font-weight: 500;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  transition: background-color 0.2s;
+  @apply bg-[#5263F3] text-white py-3 px-4 rounded-2xl cursor-pointer flex items-center gap-2 text-sm font-semibold transition-all duration-200;
+  /* 3D effect sama seperti add_section */
+  box-shadow: 0 6px 0 #3d4db3, 0 8px 12px rgba(0, 0, 0, 0.15);
+  transform: translateY(0);
 }
 
 .editButton:hover {
-  background: #4338ca;
+  /* Pressed effect - move down and reduce shadow */
+  transform: translateY(3px);
+  box-shadow: 0 3px 0 #3d4db3, 0 5px 8px rgba(0, 0, 0, 0.2);
+}
+
+.editButton:active {
+  /* Full pressed effect */
+  transform: translateY(6px);
+  box-shadow: 0 0 0 #3d4db3, 0 2px 4px rgba(0, 0, 0, 0.3);
 }
 
 .closeButton {
-  background: none;
-  border: none;
-  font-size: 18px;
-  color: #6b7280;
-  cursor: pointer;
-  padding: 4px;
-  border-radius: 4px;
-  transition: color 0.2s;
+  @apply bg-transparent border-none text-lg text-gray-500 cursor-pointer p-1 rounded transition-colors duration-200;
 }
 
 .closeButton:hover {
-  color: #374151;
+  @apply text-gray-700;
 }
 
 .userInfo {

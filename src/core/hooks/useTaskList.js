@@ -103,10 +103,10 @@ export default function useTaskList() {
     return handleUpdateTask(slug, { status: newStatus });
   }, [tasks, handleUpdateTask]);
 
-  // Auto fetch tasks on mount
+  // Auto fetch tasks on mount - hanya sekali
   useEffect(() => {
     fetchTasks();
-  }, [fetchTasks]);
+  }, []); // Hanya dijalankan sekali saat mount
 
   return {
     // State

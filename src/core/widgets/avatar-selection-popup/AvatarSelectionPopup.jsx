@@ -12,7 +12,7 @@ import avatar6 from "../../../../public/assets/avatars/profile6.jpg";
 import avatar7 from "../../../../public/assets/avatars/profile7.jpg";
 import avatar8 from "../../../../public/assets/avatars/profile8.jpg";
 import avatar9 from "../../../../public/assets/avatars/profile9.jpg";
-import avatar10 from "../../../../public/assets/avatars/profile11.jpg";
+import avatar10 from "../../../../public/assets/avatars/profile10.jpg";
 import avatar11 from "../../../../public/assets/avatars/profile11.jpg";
 import avatar12 from "../../../../public/assets/avatars/profile12.jpg";
 

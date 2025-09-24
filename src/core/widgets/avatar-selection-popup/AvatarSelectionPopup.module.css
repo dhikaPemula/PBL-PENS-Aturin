@@ -62,12 +62,12 @@
   position: relative;
   width: 80px;
   height: 80px;
-  border-radius: 50%;
-  overflow: hidden;
   cursor: pointer;
   border: 3px solid transparent;
+  border-radius: 50%;
   transition: all 0.2s;
   justify-self: center;
+  padding: 4px;
 }
 
 .avatarOption:hover {
@@ -75,7 +75,7 @@
 }
 
 .avatarOption.selected {
-  border-color: #3b82f6;
+  border-color: #43B75D;
   box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
 }
 
@@ -83,12 +83,13 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  border-radius: 50%;
 }
 
 .checkmark {
   position: absolute;
-  top: -2px;
-  right: -2px;
+  top: 2px;
+  right: 2px;
   background-color: #10b981;
   color: white;
   border-radius: 50%;
@@ -100,6 +101,7 @@
   font-size: 12px;
   font-weight: bold;
   border: 2px solid white;
+  z-index: 10;
 }
 
 .actionButtons {
@@ -109,35 +111,53 @@
 }
 
 .cancelButton {
-  background-color: #f3f4f6;
+  background: linear-gradient(to bottom, #f3f4f6, #e5e7eb);
   color: #374151;
   border: none;
   padding: 12px 24px;
   border-radius: 8px;
   font-weight: 500;
   cursor: pointer;
-  transition: background-color 0.2s;
+  transition: all 0.2s;
   flex: 1;
+  box-shadow: 0 4px 0 #9ca3af, 0 6px 8px rgba(0, 0, 0, 0.1);
+  transform: translateY(0);
 }
 
 .cancelButton:hover {
-  background-color: #e5e7eb;
+  color: #1f2937;
+  box-shadow: 0 3px 0 #9ca3af, 0 4px 6px rgba(0, 0, 0, 0.1);
+  transform: translateY(1px);
+}
+
+.cancelButton:active {
+  color: #111827;
+  box-shadow: 0 1px 0 #9ca3af, 0 2px 3px rgba(0, 0, 0, 0.1);
+  transform: translateY(3px);
 }
 
 .selectButton {
-  background-color: #3b82f6;
+  background: #5263F3;
   color: white;
   border: none;
   padding: 12px 24px;
   border-radius: 8px;
   font-weight: 500;
   cursor: pointer;
-  transition: background-color 0.2s;
+  transition: all 0.2s;
   flex: 1;
+  box-shadow: 0 6px 0 #3d4db3, 0 8px 12px rgba(0, 0, 0, 0.15);
+  transform: translateY(0);
 }
 
 .selectButton:hover {
-  background-color: #2563eb;
+  box-shadow: 0 4px 0 #3d4db3, 0 5px 8px rgba(0, 0, 0, 0.15);
+  transform: translateY(2px);
+}
+
+.selectButton:active {
+  box-shadow: 0 2px 0 #3d4db3, 0 3px 4px rgba(0, 0, 0, 0.15);
+  transform: translateY(4px);
 }
 
 @media (max-width: 480px) {

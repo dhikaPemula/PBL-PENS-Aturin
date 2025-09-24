@@ -1,7 +1,7 @@
 "use client";
 
 import useProfile from "../../hooks/useProfile";
-import useTask from "../../hooks/useTask";
+import useTaskList from "../../hooks/useTaskList";
 import useActivity from "../../hooks/useActivity";
 import React from "react";
 import PropTypes from "prop-types";
@@ -9,46 +9,53 @@ import styles from "./ProfilePopup.module.css";
 
 const ProfilePopup = ({ isOpen, onClose, user, onEditProfile }) => {
   const { profile } = useProfile();
-  const { fetchDashboardSummary, loading, error } = useTask();
+  const { tasks } = useTaskList(); // Menggunakan useTaskList untuk mendapatkan semua tasks
   const { fetchActivities, activities, loading: activityLoading, error: activityError } = useActivity();
 
-  const [dashboardStats, setDashboardStats] = React.useState({
-    totalTasks: 0,
-    completedTasks: 0,
-    incompleteTasks: 0,
-    lateTasks: 0,
-  });
+  // Hitung statistik tugas berdasarkan task_status langsung dari data tasks
+  const taskStats = React.useMemo(() => {
+    if (!tasks || tasks.length === 0) {
+      return {
+        totalTasks: 0,
+        completedTasks: 0,
+        incompleteTasks: 0,
+        lateTasks: 0,
+      };
+    }
 
-  const [activityStats, setActivityStats] = React.useState({
-    totalActivities: 0,
-  });
+    // Count berdasarkan task_status dari API, sama seperti di TaskCount
+    const completed = tasks.filter(task => task.task_status === 'selesai').length;
+    const incomplete = tasks.filter(task => task.task_status === 'belum_selesai').length;
+    const late = tasks.filter(task => task.task_status === 'terlambat').length;
 
+    return {
+      totalTasks: tasks.length,
+      completedTasks: completed,
+      incompleteTasks: incomplete,
+      lateTasks: late,
+    };
+  }, [tasks]);
+
+  // Menggunakan useMemo untuk menghitung activity stats secara efisien
+  const activityStats = React.useMemo(() => ({
+    totalActivities: activities.length || 0,
+  }), [activities.length]);
+
+  // Fetch activities hanya ketika popup terbuka dan data belum ada
   React.useEffect(() => {
-    const fetchStats = async () => {
-      const result = await fetchDashboardSummary();
-      if (result.success) {
-        setDashboardStats({
-          totalTasks: result.data.total_tasks || 0,
-          completedTasks: result.data.completed_tasks || 0,
-          incompleteTasks: result.data.incomplete_tasks || 0,
-          lateTasks: result.data.late_tasks || 0,
-        });
+    if (!isOpen) return;
+    if (activities.length > 0) return; // Skip jika data sudah ada
+    
+    const fetchActivityStats = async () => {
+      try {
+        await fetchActivities();
+      } catch (error) {
+        console.error('Error fetching activities:', error);
       }
     };
 
-    fetchStats();
-  }, [fetchDashboardSummary]);
-
-  React.useEffect(() => {
-    const fetchActivityStats = async () => {
-      await fetchActivities();
-      setActivityStats({
-        totalActivities: activities.length || 0,
-      });
-    };
-
     fetchActivityStats();
-  }, [fetchActivities, activities]);
+  }, [isOpen, activities.length, fetchActivities]); // Fetch hanya jika popup buka dan data kosong
 
   if (!isOpen) return null;
 
@@ -60,7 +67,7 @@ const ProfilePopup = ({ isOpen, onClose, user, onEditProfile }) => {
           <h2 className={styles.title}>Profile Pengguna</h2>
           <div className={styles.flexCol}>
             <button className={styles.editButton} onClick={onEditProfile}>
-              ✏️ Ubah Profile
+              Ubah Profile
             </button>
             <button className={styles.closeButton} onClick={onClose}>
               ✕
@@ -84,24 +91,24 @@ const ProfilePopup = ({ isOpen, onClose, user, onEditProfile }) => {
           <h4 className={styles.sectionTitle}>Statistik Tugas</h4>
           <div className={styles.statsGrid}>
             <div className={styles.statItem}>
-              <span className={styles.statNumber}>{dashboardStats.totalTasks}</span>
+              <span className={styles.statNumber}>{taskStats.totalTasks}</span>
               <span className={styles.statLabel}>Total Tugas</span>
             </div>
             <div className={styles.statItem}>
               <span className={`${styles.statNumber} ${styles.completed}`}>
-                {dashboardStats.completedTasks}
+                {taskStats.completedTasks}
               </span>
               <span className={styles.statLabel}>Selesai</span>
             </div>
             <div className={styles.statItem}>
               <span className={`${styles.statNumber} ${styles.incomplete}`}>
-                {dashboardStats.incompleteTasks}
+                {taskStats.incompleteTasks}
               </span>
               <span className={styles.statLabel}>Belum Selesai</span>
             </div>
             <div className={styles.statItem}>
               <span className={`${styles.statNumber} ${styles.late}`}>
-                {dashboardStats.lateTasks}
+                {taskStats.lateTasks}
               </span>
               <span className={styles.statLabel}>Terlambat</span>
             </div>

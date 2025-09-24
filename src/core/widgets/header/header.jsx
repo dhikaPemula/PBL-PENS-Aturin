@@ -78,7 +78,7 @@ function Header({ currentIndex: propCurrentIndex, setCurrentIndex: propSetCurren
     }
   }, [banner])
 
-  // Fetch statistics
+  // Fetch statistics - hanya dijalankan sekali saat mount
   useEffect(() => {
     const fetchStats = async () => {
       try {
@@ -96,17 +96,21 @@ function Header({ currentIndex: propCurrentIndex, setCurrentIndex: propSetCurren
         
         // Fetch activity statistics
         await fetchActivities()
-        setStatistics(prev => ({
-          ...prev,
-          totalActivities: activities.length || 0,
-        }))
       } catch (error) {
         console.error("Error fetching statistics:", error)
       }
     }
 
     fetchStats()
-  }, [fetchDashboardSummary, fetchActivities, activities.length])
+  }, []) // Hapus dependency yang menyebabkan infinite loop
+
+  // Update activity statistics ketika activities berubah
+  useEffect(() => {
+    setStatistics(prev => ({
+      ...prev,
+      totalActivities: activities.length || 0,
+    }))
+  }, [activities.length])
 
   // Sync with prop changes and update underline position
   useEffect(() => {
@@ -259,6 +263,17 @@ function Header({ currentIndex: propCurrentIndex, setCurrentIndex: propSetCurren
       message: 'Preferensi pengguna berhasil disimpan'
     });
     setShowToast(true);
+  };
+
+  // Handle show toast (callback untuk child components)
+  const handleShowToast = (config) => {
+    console.log('Header: handleShowToast called with config:', config);
+    setToastConfig({
+      title: config.title,
+      message: config.message
+    });
+    setShowToast(true);
+    console.log('Header: Toast state updated, showToast set to true');
   };
 
   // Handle toast close
@@ -429,6 +444,7 @@ function Header({ currentIndex: propCurrentIndex, setCurrentIndex: propSetCurren
           user={userData}
           statistics={statistics}
           onSave={handleSaveProfile}
+          onShowToast={handleShowToast}
         />
       </header>
     )
@@ -557,6 +573,7 @@ function Header({ currentIndex: propCurrentIndex, setCurrentIndex: propSetCurren
         user={userData}
         statistics={statistics}
         onSave={handleSaveProfile}
+        onShowToast={handleShowToast}
       />
       
       {/* User Preference Modal */}

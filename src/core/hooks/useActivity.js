@@ -203,10 +203,10 @@ const useActivity = () => {
     setError(null)
   }, [])
 
-  // Auto-fetch activities on mount
+  // Auto-fetch activities on mount - hanya sekali
   useEffect(() => {
     fetchActivities()
-  }, [fetchActivities])
+  }, []) // Hanya dijalankan sekali saat mount
 
   return {
     activities,

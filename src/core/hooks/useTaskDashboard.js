@@ -141,10 +141,10 @@ export default function useTaskDashboard() {
     };
   }, [dashboardData]);
 
-  // Auto fetch dashboard data on mount
+  // Auto fetch dashboard data on mount - hanya sekali
   useEffect(() => {
     fetchDashboardData();
-  }, [fetchDashboardData]);
+  }, []); // Hanya dijalankan sekali saat mount
 
   return {
     // State
