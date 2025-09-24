@@ -16,11 +16,13 @@ const updateSW = registerSW({
 })
 
 createRoot(document.getElementById("root")).render(
-  <StrictMode>
-    <BrowserRouter>
-      <DataRefreshProvider>
-        <App />
-      </DataRefreshProvider>
-    </BrowserRouter>
-  </StrictMode>,
+  // <StrictMode>
+  //   <BrowserRouter>
+  //     <DataRefreshProvider>
+  //       <App />
+  //     </DataRefreshProvider>
+  //   </BrowserRouter>
+  // </StrictMode>,
+
+  <App />
 )
