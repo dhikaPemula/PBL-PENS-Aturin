@@ -1,164 +1,245 @@
-import React, { useRef, useState, useEffect, useLayoutEffect } from "react";
-import { useNavigate } from "react-router-dom";
-import styles from "./header.module.css";
-import logoAturin from "/assets/home/logo-aturin.svg";
-import homeIcon from "/assets/home/home.svg";
-import taskIcon from "/assets/home/task-list.svg";
-import activityIcon from "/assets/home/activity.svg";
-import bellIcon from "/assets/home/bell.svg";
-import arrowDownIcon from "/assets/home/arrow-down.svg";
-import menuIcon from "/assets/home/menu.svg";
-import logoutIcon from "/assets/home/log-out.svg";
-import useBannerProfile from "../../hooks/useBannerProfile";
-import { avatarMap, defaultAvatar } from "../avatars/avatars";
-import Menu from "../menu/menu";
-import NotificationList from "../notificationlist/notification_list";
-import Alert from "../alert/alert";
-import UserPreference from "../../../features/user_preference/screen/user-preference";
-import Toast from "../../widgets/toast/toast";
-import { logoutUser } from "../../../features/auth/services/authService";
+"use client"
 
-function Header({
-  currentIndex: propCurrentIndex,
-  setCurrentIndex: propSetCurrentIndex,
-}) {
-  const navigate = useNavigate();
-  const token = localStorage.getItem("token");
-  const { banner } = useBannerProfile(token);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [notifOpen, setNotifOpen] = useState(false);
-  const [showLogoutAlert, setShowLogoutAlert] = useState(false);
-  const [isUserPreferenceOpen, setIsUserPreferenceOpen] = useState(false);
-  const [showToast, setShowToast] = useState(false);
-  const [toastConfig, setToastConfig] = useState({ title: '', message: '' });
-  const [currentIndex, setCurrentIndex] = useState(propCurrentIndex || 0);
-  const [isMobile, setIsMobile] = useState(window.innerWidth <= 1280);
-  const [showMobileNav, setShowMobileNav] = useState(false);
-  const arrowRef = useRef();
-  const bellRef = useRef();
-  const menuNavRef = useRef();
+import React, { useRef, useState, useEffect, useLayoutEffect } from "react"
+import { useNavigate } from "react-router-dom"
+import styles from "./header.module.css"
+import logoAturin from "/assets/home/logo-aturin.svg"
+import homeIcon from "/assets/home/home.svg"
+import taskIcon from "/assets/home/task-list.svg"
+import activityIcon from "/assets/home/activity.svg"
+import bellIcon from "/assets/home/bell.svg"
+import arrowDownIcon from "/assets/home/arrow-down.svg"
+import menuIcon from "/assets/home/menu.svg"
+import logoutIcon from "/assets/home/log-out.svg"
+import useBannerProfile from "../../hooks/useBannerProfile"
+import useTask from "../../hooks/useTask"
+import useActivity from "../../hooks/useActivity"
+import { avatarMap, defaultAvatar } from "../avatars/avatars"
+import Menu from "../menu/menu"
+import NotificationList from "../notificationlist/notification_list"
+import Alert from "../alert/alert"
+import ProfilePopup from "../ProfilePopup/ProfilePopup"
+import EditProfilePopup from "../EditProfilePopup/editProfilePopup"
+import UserPreference from "../../../features/user_preference/screen/user-preference"
+import Toast from "../../widgets/toast/toast"
+import { logoutUser } from "../../../features/auth/services/authService"
+
+function Header({ currentIndex: propCurrentIndex, setCurrentIndex: propSetCurrentIndex }) {
+  const navigate = useNavigate()
+  const token = localStorage.getItem("token")
+  const { banner, refreshBanner } = useBannerProfile(token)
+  const { fetchDashboardSummary } = useTask()
+  const { activities, fetchActivities } = useActivity()
+  
+  // State management
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [notifOpen, setNotifOpen] = useState(false)
+  const [showLogoutAlert, setShowLogoutAlert] = useState(false)
+  const [showProfilePopup, setShowProfilePopup] = useState(false)
+  const [showEditProfilePopup, setShowEditProfilePopup] = useState(false)
+  const [isUserPreferenceOpen, setIsUserPreferenceOpen] = useState(false)
+  const [showToast, setShowToast] = useState(false)
+  const [toastConfig, setToastConfig] = useState({ title: '', message: '' })
+  const [currentIndex, setCurrentIndex] = useState(propCurrentIndex || 0)
+  const [isMobile, setIsMobile] = useState(window.innerWidth <= 1280)
+  const [showMobileNav, setShowMobileNav] = useState(false)
+  
+  // User data and statistics
+  const [userData, setUserData] = useState({
+    name: "Nama Awal",
+    email: "email@awal.com",
+    avatar: defaultAvatar,
+  })
+  
+  const [statistics, setStatistics] = useState({
+    totalTasks: 0,
+    completedTasks: 0,
+    incompleteTasks: 0,
+    lateTasks: 0,
+    totalActivities: 0,
+  })
+  
+  // Refs
+  const arrowRef = useRef()
+  const bellRef = useRef()
+  const menuNavRef = useRef()
+
+  // Update user data ketika banner berubah
+  useEffect(() => {
+    if (banner && banner.data && banner.data.user) {
+      const avatarFile = banner.data.user.avatar.split("/").pop()
+      const bannerAvatar = avatarMap[avatarFile] || defaultAvatar
+      
+      setUserData({
+        name: banner.data.user.name || "Aturin Jaya",
+        email: banner.data.user.email || "user@example.com",
+        avatar: bannerAvatar,
+      })
+    }
+  }, [banner])
+
+  // Fetch statistics
+  useEffect(() => {
+    const fetchStats = async () => {
+      try {
+        // Fetch task statistics
+        const taskResult = await fetchDashboardSummary()
+        if (taskResult.success) {
+          setStatistics(prev => ({
+            ...prev,
+            totalTasks: taskResult.data.total_tasks || 0,
+            completedTasks: taskResult.data.completed_tasks || 0,
+            incompleteTasks: taskResult.data.incomplete_tasks || 0,
+            lateTasks: taskResult.data.late_tasks || 0,
+          }))
+        }
+        
+        // Fetch activity statistics
+        await fetchActivities()
+        setStatistics(prev => ({
+          ...prev,
+          totalActivities: activities.length || 0,
+        }))
+      } catch (error) {
+        console.error("Error fetching statistics:", error)
+      }
+    }
+
+    fetchStats()
+  }, [fetchDashboardSummary, fetchActivities, activities.length])
 
   // Sync with prop changes and update underline position
   useEffect(() => {
-    console.log("Prop currentIndex changed:", propCurrentIndex);
+    console.log("Prop currentIndex changed:", propCurrentIndex)
     if (propCurrentIndex !== undefined) {
-      console.log("Setting currentIndex to:", propCurrentIndex);
-      setCurrentIndex(propCurrentIndex);
+      console.log("Setting currentIndex to:", propCurrentIndex)
+      setCurrentIndex(propCurrentIndex)
     }
-  }, [propCurrentIndex]);
+  }, [propCurrentIndex])
 
   useEffect(() => {
-    const handleResize = () => setIsMobile(window.innerWidth <= 1280);
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, []);
+    const handleResize = () => setIsMobile(window.innerWidth <= 1280)
+    window.addEventListener("resize", handleResize)
+    return () => window.removeEventListener("resize", handleResize)
+  }, [])
 
-  // Single effect to handle underline position based on currentIndex
   useLayoutEffect(() => {
     const updateUnderlinePosition = () => {
       if (!isMobile && menuNavRef.current) {
-        const menuItems = menuNavRef.current.querySelectorAll("li");
-        const activeItem = menuItems[currentIndex];
+        const menuItems = menuNavRef.current.querySelectorAll("li")
+        const activeItem = menuItems[currentIndex]
 
         console.log("Updating underline position:", {
           currentIndex,
           totalItems: menuItems.length,
           activeItem: activeItem ? "found" : "not found",
-        });
+        })
 
         if (activeItem) {
-          const { offsetLeft, offsetWidth } = activeItem;
+          const { offsetLeft, offsetWidth } = activeItem
           console.log("Setting underline position:", {
             offsetLeft,
             offsetWidth,
-          });
-          menuNavRef.current.style.setProperty(
-            "--underline-left",
-            `${offsetLeft}px`
-          );
-          menuNavRef.current.style.setProperty(
-            "--underline-width",
-            `${offsetWidth}px`
-          );
+          })
+          menuNavRef.current.style.setProperty("--underline-left", `${offsetLeft}px`)
+          menuNavRef.current.style.setProperty("--underline-width", `${offsetWidth}px`)
         }
       }
-    };
+    }
 
-    // Update immediately with layoutEffect (after DOM paint)
-    updateUnderlinePosition();
+    updateUnderlinePosition()
 
-    // Also update after small delay for safety
-    const timeout = setTimeout(updateUnderlinePosition, 10);
+    const timeout = setTimeout(updateUnderlinePosition, 10)
 
     return () => {
-      clearTimeout(timeout);
-    };
-  }, [currentIndex, isMobile]);
+      clearTimeout(timeout)
+    }
+  }, [currentIndex, isMobile])
 
-  // Additional effect for backup updates
   useEffect(() => {
     if (!isMobile && menuNavRef.current) {
       const timeout = setTimeout(() => {
-        const menuItems = menuNavRef.current.querySelectorAll("li");
-        const activeItem = menuItems[currentIndex];
+        const menuItems = menuNavRef.current.querySelectorAll("li")
+        const activeItem = menuItems[currentIndex]
 
         if (activeItem) {
-          const { offsetLeft, offsetWidth } = activeItem;
+          const { offsetLeft, offsetWidth } = activeItem
           console.log("Backup update - Setting underline position:", {
             offsetLeft,
             offsetWidth,
-          });
-          menuNavRef.current.style.setProperty(
-            "--underline-left",
-            `${offsetLeft}px`
-          );
-          menuNavRef.current.style.setProperty(
-            "--underline-width",
-            `${offsetWidth}px`
-          );
+          })
+          menuNavRef.current.style.setProperty("--underline-left", `${offsetLeft}px`)
+          menuNavRef.current.style.setProperty("--underline-width", `${offsetWidth}px`)
         }
-      }, 100);
+      }, 100)
 
-      return () => clearTimeout(timeout);
+      return () => clearTimeout(timeout)
     }
-  }, [currentIndex, isMobile]);
+  }, [currentIndex, isMobile])
 
-  // Handle window resize
   useEffect(() => {
     const handleResizeAndReposition = () => {
       if (!isMobile && menuNavRef.current) {
-        const menuItems = menuNavRef.current.querySelectorAll("li");
-        const activeItem = menuItems[currentIndex];
+        const menuItems = menuNavRef.current.querySelectorAll("li")
+        const activeItem = menuItems[currentIndex]
 
         if (activeItem) {
-          const { offsetLeft, offsetWidth } = activeItem;
-          menuNavRef.current.style.setProperty(
-            "--underline-left",
-            `${offsetLeft}px`
-          );
-          menuNavRef.current.style.setProperty(
-            "--underline-width",
-            `${offsetWidth}px`
-          );
+          const { offsetLeft, offsetWidth } = activeItem
+          menuNavRef.current.style.setProperty("--underline-left", `${offsetLeft}px`)
+          menuNavRef.current.style.setProperty("--underline-width", `${offsetWidth}px`)
         }
       }
-    };
+    }
 
-    window.addEventListener("resize", handleResizeAndReposition);
-    return () =>
-      window.removeEventListener("resize", handleResizeAndReposition);
-  }, [currentIndex, isMobile]);
+    window.addEventListener("resize", handleResizeAndReposition)
+    return () => window.removeEventListener("resize", handleResizeAndReposition)
+  }, [currentIndex, isMobile])
 
-  // Handle logout
   const handleLogout = async () => {
     try {
-      await logoutUser();
-      navigate("/");
+      await logoutUser()
+      navigate("/")
     } catch (e) {
-      // Fallback: tetap hapus token dan redirect jika API gagal
-      localStorage.removeItem("token");
-      localStorage.removeItem("auth_token");
-      navigate("/");
+      localStorage.removeItem("token")
+      localStorage.removeItem("auth_token")
+      navigate("/")
+    }
+  }
+
+  const handleAvatarClick = () => {
+    setShowProfilePopup(true)
+  }
+
+  const handleEditProfile = () => {
+    setShowProfilePopup(false)
+    setShowEditProfilePopup(true)
+  }
+
+  const handleBackToProfile = () => {
+    setShowEditProfilePopup(false)
+    setShowProfilePopup(true)
+  }
+
+  // Handler untuk menyimpan perubahan profile
+  const handleSaveProfile = async (updatedUserData) => {
+    console.log("Saving profile data:", updatedUserData)
+    
+    try {
+      // Update local state immediately
+      setUserData(updatedUserData)
+      
+      // TODO: Panggil API untuk update profile di server
+      // const result = await updateUserProfile(updatedUserData)
+      
+      // Refresh banner data jika ada function refreshBanner
+      if (refreshBanner) {
+        await refreshBanner()
+      }
+      
+      setShowEditProfilePopup(false)
+    } catch (error) {
+      console.error("Error saving profile:", error)
+      // Handle error - bisa tampilkan toast/alert
     }
   };
 
@@ -185,35 +266,21 @@ function Header({
     setShowToast(false);
   };
 
-  // Tentukan avatar dan nama dari banner jika ada
-  let bannerAvatar = defaultAvatar;
-  let bannerName = "";
-  let todayTasks = null;
-  let todayActivities = null;
-  if (banner && banner.data && banner.data.user) {
-    // Ambil nama file avatar dari path (misal: 'assets/avatars/profile1.jpg' => 'profile1.jpg')
-    const avatarFile = banner.data.user.avatar.split("/").pop();
-    bannerAvatar = avatarMap[avatarFile] || defaultAvatar;
-    bannerName = banner.data.user.name;
-    todayTasks = banner.data.today_tasks;
-    todayActivities = banner.data.today_activities;
-  }
-
   if (isMobile) {
-    // Ukuran dinamis berdasarkan lebar layar
-    const vw = Math.max(window.innerWidth, 320);
-    const iconSize = Math.max(30, Math.min(36, vw * 0.08)); // 8vw, min 30, max 36
-    const iconNotifSize = Math.max(28, Math.min(24, vw * 0.025)); // 8vw, min 16, max 24
-    const logoHeight = Math.max(64, Math.min(32, vw * 0.09)); // 9vw
-    const fontSize = Math.max(24, Math.min(36, vw * 0.045)); // min 20px, max 36px, 4.5vw
-    const avatarSize = Math.max(32, Math.min(48, vw * 0.08)); // 8vw, min 32px, max 48px
-    const iconMargin = Math.max(20, Math.min(40, vw * 0.6)); // min 40px, max 2560px, 8vw
+    const vw = Math.max(window.innerWidth, 320)
+    const iconSize = Math.max(30, Math.min(36, vw * 0.08))
+    const iconNotifSize = Math.max(28, Math.min(24, vw * 0.025))
+    const logoHeight = Math.max(64, Math.min(32, vw * 0.09))
+    const fontSize = Math.max(24, Math.min(36, vw * 0.045))
+    const avatarSize = Math.max(32, Math.min(48, vw * 0.08))
+    const iconMargin = Math.max(20, Math.min(40, vw * 0.6))
+
     return (
       <header
         className={styles.headerContainer}
         style={{
           width: "92vw",
-          borderRadius: 9999, // sangat membulat, seperti lingkaran/pill
+          borderRadius: 9999,
           boxSizing: "border-box",
           position: "fixed",
           top: 0,
@@ -229,14 +296,14 @@ function Header({
       >
         <div style={{ display: "flex", alignItems: "center", gap: "4vw" }}>
           <img
-            src={menuIcon}
+            src={menuIcon || "/placeholder.svg"}
             alt="Menu"
             className={styles.menuIcon}
             style={{ width: iconSize, height: iconSize, cursor: "pointer" }}
             onClick={() => setShowMobileNav((v) => !v)}
           />
           <img
-            src={logoAturin}
+            src={logoAturin || "/placeholder.svg"}
             alt="logo aturin"
             className={styles.logoAturin}
             style={{
@@ -257,9 +324,9 @@ function Header({
           </span>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: "4vw" }}>
-          <img
+          {/* <img
             ref={bellRef}
-            src={bellIcon}
+            src={bellIcon || "/placeholder.svg"}
             alt="Notifikasi"
             className={styles.bellIcon}
             style={{
@@ -268,95 +335,72 @@ function Header({
               cursor: "pointer",
             }}
             onClick={() => setNotifOpen(true)}
-          />
+          /> */}
           <NotificationList
             open={notifOpen}
             onClose={() => setNotifOpen(false)}
             anchorRef={bellRef}
           />
-          <span className={styles.avatar}>
-            <img
-              src={bannerAvatar}
-              alt="avatar"
-              className={styles.avatarImage}
-            />
+          <span className={styles.avatar} onClick={handleAvatarClick} style={{ cursor: "pointer" }}>
+            <img src={userData.avatar || "/placeholder.svg"} alt="avatar" className={styles.avatarImage} />
           </span>
         </div>
         {showMobileNav && (
           <div className={styles.mobileNavPanel}>
             <nav className={styles.mobileNavContainer}>
               <button
-                className={`${styles.mobileNavButton} ${
-                  currentIndex === 0 ? styles.mobileNavButtonActive : ""
-                }`}
+                className={`${styles.mobileNavButton} ${currentIndex === 0 ? styles.mobileNavButtonActive : ""}`}
                 onClick={() => {
-                  const newIndex = 0;
-                  setCurrentIndex(newIndex);
-                  propSetCurrentIndex && propSetCurrentIndex(newIndex);
-                  setShowMobileNav(false);
-                  navigate("/home");
+                  const newIndex = 0
+                  setCurrentIndex(newIndex)
+                  propSetCurrentIndex && propSetCurrentIndex(newIndex)
+                  setShowMobileNav(false)
+                  navigate("/home")
                 }}
               >
                 <img
-                  src={homeIcon}
+                  src={homeIcon || "/placeholder.svg"}
                   alt="Home"
-                  className={`${styles.mobileNavIcon} ${
-                    currentIndex === 0 ? styles.mobileNavIconActive : ""
-                  }`}
+                  className={`${styles.mobileNavIcon} ${currentIndex === 0 ? styles.mobileNavIconActive : ""}`}
                 />
                 Beranda
               </button>
               <button
-                className={`${styles.mobileNavButton} ${
-                  currentIndex === 1 ? styles.mobileNavButtonActive : ""
-                }`}
+                className={`${styles.mobileNavButton} ${currentIndex === 1 ? styles.mobileNavButtonActive : ""}`}
                 onClick={() => {
-                  const newIndex = 1;
-                  setCurrentIndex(newIndex);
-                  propSetCurrentIndex && propSetCurrentIndex(newIndex);
-                  setShowMobileNav(false);
-                  navigate("/task");
+                  const newIndex = 1
+                  setCurrentIndex(newIndex)
+                  propSetCurrentIndex && propSetCurrentIndex(newIndex)
+                  setShowMobileNav(false)
+                  navigate("/task")
                 }}
               >
                 <img
-                  src={taskIcon}
+                  src={taskIcon || "/placeholder.svg"}
                   alt="Task"
-                  className={`${styles.mobileNavIcon} ${
-                    currentIndex === 1 ? styles.mobileNavIconActive : ""
-                  }`}
+                  className={`${styles.mobileNavIcon} ${currentIndex === 1 ? styles.mobileNavIconActive : ""}`}
                 />
                 Tugas
               </button>
               <button
-                className={`${styles.mobileNavButton} ${
-                  currentIndex === 2 ? styles.mobileNavButtonActive : ""
-                }`}
+                className={`${styles.mobileNavButton} ${currentIndex === 2 ? styles.mobileNavButtonActive : ""}`}
                 onClick={() => {
-                  const newIndex = 2;
-                  setCurrentIndex(newIndex);
-                  propSetCurrentIndex && propSetCurrentIndex(newIndex);
-                  setShowMobileNav(false);
-                  navigate("/activity");
+                  const newIndex = 2
+                  setCurrentIndex(newIndex)
+                  propSetCurrentIndex && propSetCurrentIndex(newIndex)
+                  setShowMobileNav(false)
+                  navigate("/activity")
                 }}
               >
                 <img
-                  src={activityIcon}
+                  src={activityIcon || "/placeholder.svg"}
                   alt="Activity"
-                  className={`${styles.mobileNavIcon} ${
-                    currentIndex === 2 ? styles.mobileNavIconActive : ""
-                  }`}
+                  className={`${styles.mobileNavIcon} ${currentIndex === 2 ? styles.mobileNavIconActive : ""}`}
                 />
                 Aktivitas
               </button>
-              <button
-                className={styles.mobileLogoutButton}
-                onClick={() => setShowLogoutAlert(true)}
-              >
-                <img
-                  src={logoutIcon}
-                  alt="Keluar"
-                  style={{ width: 22, height: 22 }}
-                />
+              <button className={styles.mobileLogoutButton} onClick={() => setShowLogoutAlert(true)}>
+                <img src={logoutIcon || "/placeholder.svg"} alt="Keluar" style={{ width: 22, height: 22 }} />
                 Keluar
               </button>
             </nav>
@@ -371,14 +415,27 @@ function Header({
           submitLabel="Keluar"
           cancelText="Batal"
         />
+        <ProfilePopup
+          isOpen={showProfilePopup}
+          onClose={() => setShowProfilePopup(false)}
+          user={userData}
+          statistics={statistics}
+          onEditProfile={handleEditProfile}
+        />
+        <EditProfilePopup
+          isOpen={showEditProfilePopup}
+          onClose={() => setShowEditProfilePopup(false)}
+          onBack={handleBackToProfile}
+          user={userData}
+          statistics={statistics}
+          onSave={handleSaveProfile}
+        />
       </header>
-    );
+    )
   }
 
   return (
-    <header
-      className={`${styles.headerContainer}`}
-    >
+    <header className={`${styles.headerContainer}`}>
       <div className={`${styles.leftSection}`}>
         <img
           src={logoAturin}
@@ -396,93 +453,75 @@ function Header({
       <nav className={`${styles.menuNav}`} ref={menuNavRef}>
         <ul className={`${styles.menuList}`}>
           <li
-            className={`${
-              currentIndex === 0
-                ? `${styles.menuItem} ${styles.menuItemActive}`
-                : `${styles.menuItem}`
-            }`}
+            className={`${currentIndex === 0 ? `${styles.menuItem} ${styles.menuItemActive}` : `${styles.menuItem}`}`}
             onClick={() => {
-              const newIndex = 0;
-              setCurrentIndex(newIndex);
-              propSetCurrentIndex && propSetCurrentIndex(newIndex);
-              navigate("/home");
+              const newIndex = 0
+              setCurrentIndex(newIndex)
+              propSetCurrentIndex && propSetCurrentIndex(newIndex)
+              navigate("/home")
             }}
           >
             <img
-              src={homeIcon}
+              src={homeIcon || "/placeholder.svg"}
               alt="Home"
-              className={`${styles.iconNav} ${
-                currentIndex === 0 ? styles.iconActive : ""
-              }`}
+              className={`${styles.iconNav} ${currentIndex === 0 ? styles.iconActive : ""}`}
             />{" "}
             Beranda
           </li>
           <li
-            className={`${
-              currentIndex === 1
-                ? `${styles.menuItem} ${styles.menuItemActive}`
-                : `${styles.menuItem}`
-            }`}
+            className={`${currentIndex === 1 ? `${styles.menuItem} ${styles.menuItemActive}` : `${styles.menuItem}`}`}
             onClick={() => {
-              const newIndex = 1;
-              setCurrentIndex(newIndex);
-              propSetCurrentIndex && propSetCurrentIndex(newIndex);
-              navigate("/task");
+              const newIndex = 1
+              setCurrentIndex(newIndex)
+              propSetCurrentIndex && propSetCurrentIndex(newIndex)
+              navigate("/task")
             }}
           >
             <img
-              src={taskIcon}
+              src={taskIcon || "/placeholder.svg"}
               alt="Task"
-              className={`${styles.iconNav} ${
-                currentIndex === 1 ? styles.iconActive : ""
-              }`}
+              className={`${styles.iconNav} ${currentIndex === 1 ? styles.iconActive : ""}`}
             />{" "}
             Tugas
           </li>
           <li
-            className={`${
-              currentIndex === 2
-                ? `${styles.menuItem} ${styles.menuItemActive}`
-                : `${styles.menuItem}`
-            }`}
+            className={`${currentIndex === 2 ? `${styles.menuItem} ${styles.menuItemActive}` : `${styles.menuItem}`}`}
             onClick={() => {
-              const newIndex = 2;
-              setCurrentIndex(newIndex);
-              propSetCurrentIndex && propSetCurrentIndex(newIndex);
-              navigate("/activity");
+              const newIndex = 2
+              setCurrentIndex(newIndex)
+              propSetCurrentIndex && propSetCurrentIndex(newIndex)
+              navigate("/activity")
             }}
           >
             <img
-              src={activityIcon}
+              src={activityIcon || "/placeholder.svg"}
               alt="Activity"
-              className={`${styles.iconNav} ${
-                currentIndex === 2 ? styles.iconActive : ""
-              }`}
+              className={`${styles.iconNav} ${currentIndex === 2 ? styles.iconActive : ""}`}
             />{" "}
             Aktivitas
           </li>
         </ul>
       </nav>
       <div className={styles.rightSection}>
-        <img
+        {/* <img
           ref={bellRef}
-          src={bellIcon}
+          src={bellIcon || "/placeholder.svg"}
           alt="Notifikasi"
           className={styles.bellIcon}
           onClick={() => setNotifOpen(true)}
-        />
+        /> */}
         <NotificationList
           open={notifOpen}
           onClose={() => setNotifOpen(false)}
           anchorRef={bellRef}
         />
-        <span className={styles.avatar}>
-          <img src={bannerAvatar} alt="avatar" className={styles.avatarImage} />
+        <span className={styles.avatar} onClick={handleAvatarClick} style={{ cursor: "pointer" }}>
+          <img src={userData.avatar || "/placeholder.svg"} alt="avatar" className={styles.avatarImage} />
         </span>
-        <span className={styles.name}>{bannerName || "Aturin Jaya"}</span>
+        <span className={styles.name}>{userData.name || "Aturin Jaya"}</span>
         <img
           ref={arrowRef}
-          src={arrowDownIcon}
+          src={arrowDownIcon || "/placeholder.svg"}
           alt="arrow down"
           className={styles.arrowIcon}
           onClick={() => setMenuOpen(true)}
@@ -504,6 +543,21 @@ function Header({
         submitLabel="Keluar"
         cancelText="Batal"
       />
+      <ProfilePopup
+        isOpen={showProfilePopup}
+        onClose={() => setShowProfilePopup(false)}
+        user={userData}
+        statistics={statistics}
+        onEditProfile={handleEditProfile}
+      />
+      <EditProfilePopup
+        isOpen={showEditProfilePopup}
+        onClose={() => setShowEditProfilePopup(false)}
+        onBack={handleBackToProfile}
+        user={userData}
+        statistics={statistics}
+        onSave={handleSaveProfile}
+      />
       
       {/* User Preference Modal */}
       <UserPreference
@@ -521,6 +575,6 @@ function Header({
         duration={3000}
       />
     </header>
-  );
+  )
 }
-export default Header;
+export default Header
