@@ -2,7 +2,7 @@
 
 import { AturinIcon } from "../../../../public/assets/landing_page/icon.jsx";
 import { useState } from "react";
-import { registerUser } from "../services/authService";
+import { registerUser, loginWithGoogle } from "../services/authService";
 import { validatePassword } from "../application/passwordValidator";
 import { useNavigate } from "react-router-dom";
 import backButton from "../../../../public/assets/auth/kembali.svg"
@@ -154,6 +154,7 @@ const Register = ({ onSwitchView }) => {
     console.log("Google login clicked");
     setIsGoogleClicked(true);
     setTimeout(() => setIsGoogleClicked(false), 100);
+    loginWithGoogle()
   };
 
   const getPasswordStrengthColor = () => {

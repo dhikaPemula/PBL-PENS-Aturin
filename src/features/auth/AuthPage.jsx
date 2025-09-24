@@ -69,10 +69,10 @@ function AuthPage({ initialView = "login" }) {
       {/* Bulatan-bulatan dekoratif */}
       <div className="fixed top-20 left-20 w-50 h-50 bg-blue-500 opacity-15 rounded-full blur-xl z-0"></div>
       <div className="fixed top-20 right-20 w-72 h-72 bg-blue-500 opacity-15 rounded-full blur-xl z-0"></div>
-      <div className="fixed bottom-[-20px] left-40 w-60 h-60 bg-blue-500 opacity-15 blur-xl rounded-full "></div>
-      {/* Konten utama */}
+      <div className="fixed bottom-[-20px] left-40 w-60 h-60 bg-blue-500 opacity-15 blur-xl rounded-full z-0"></div>
 
-      {renderView()}
+      {/* Konten utama */}
+      <div className="relative z-10">{renderView()}</div>
     </div>
   );
 }
