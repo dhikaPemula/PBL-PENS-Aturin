@@ -257,7 +257,7 @@ function Header({
           </span>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: "4vw" }}>
-          <img
+          {/* <img
             ref={bellRef}
             src={bellIcon}
             alt="Notifikasi"
@@ -268,7 +268,7 @@ function Header({
               cursor: "pointer",
             }}
             onClick={() => setNotifOpen(true)}
-          />
+          /> */}
           <NotificationList
             open={notifOpen}
             onClose={() => setNotifOpen(false)}
@@ -464,13 +464,13 @@ function Header({
         </ul>
       </nav>
       <div className={styles.rightSection}>
-        <img
+        {/* <img
           ref={bellRef}
           src={bellIcon}
           alt="Notifikasi"
           className={styles.bellIcon}
           onClick={() => setNotifOpen(true)}
-        />
+        /> */}
         <NotificationList
           open={notifOpen}
           onClose={() => setNotifOpen(false)}
