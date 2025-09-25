@@ -46,7 +46,7 @@ export async function requestPermissionAndToken() {
       // Kirim ke backend
       try {
         console.log("🔄 Mengirim token ke backend...");
-        const response = await fetch("http://localhost:8000/api/v1/devices/register", {
+        const response = await fetch("https://aturin-app.com/api/v1/devices/register", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",

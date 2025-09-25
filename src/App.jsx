@@ -49,8 +49,17 @@ function FCMInitializer() {
   const [fcmInitialized, setFcmInitialized] = useState(false);
 
   useEffect(() => {
+    console.log("🔥 FCMInitializer dipanggil!");
     console.log("🚀 FCM Initializer started (tanpa auth check)");
     
+    const jwtToken = localStorage.getItem("token");
+    if (!jwtToken) {
+      console.warn(
+        "⚠️ Tidak ada JWT token di localStorage! FCM register device tidak akan dijalankan."
+      );
+      return; // Hentikan proses jika belum login
+    }
+
     if (!fcmInitialized) {
       // Debug FCM status
       debugFCMStatus();
