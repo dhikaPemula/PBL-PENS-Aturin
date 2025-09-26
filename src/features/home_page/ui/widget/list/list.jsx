@@ -31,15 +31,6 @@ function List({ currentIndex, searchQuery = "", selectedDate, refreshTrigger }) 
       setTasksLoading(true);
       setTasksError(null);
       const tasks = await getAllTasks();
-      console.log("Raw tasks from API:", tasks);
-      console.log(
-        "Sample task deadlines:",
-        tasks.slice(0, 5).map((task) => ({
-          title: task.task_title,
-          deadline: task.task_deadline,
-          type: typeof task.task_deadline,
-        }))
-      );
       setAllTasks(tasks);
     } catch (error) {
       setTasksError("Gagal mengambil data tugas");

@@ -9,7 +9,6 @@ function getToken() {
 
 // Transform frontend data to backend format
 function transformToBackend(data) {
-  console.log('🔄 Transforming frontend data to backend:', data);
   
   const backendData = {
     activity_frequency: parseInt(data.targetFrequency) || 1,
@@ -74,13 +73,11 @@ function transformToBackend(data) {
     });
   }
   
-  console.log('✅ Transformed data for backend:', backendData);
   return backendData;
 }
 
 // Transform backend data to frontend format
 function transformToFrontend(data) {
-  console.log('🔄 Transforming backend data to frontend:', data);
   
   // Transform Laravel response to frontend format
   const transformedData = {
@@ -147,14 +144,11 @@ function transformToFrontend(data) {
       .sort((a, b) => a.priority - b.priority) // Sort by priority
       .map(activity => activity.activity_category);
   }
-  
-  console.log('✅ Transformed data for frontend:', transformedData);
   return transformedData;
 }
 
 // Get current user's preference
 export async function getCurrentUserPreference() {
-  console.log('🔍 Fetching current user preference...');
   
   try {
     const token = getToken();
@@ -166,20 +160,13 @@ export async function getCurrentUserPreference() {
       },
     });
     
-    console.log('📥 Raw API response for current user preference:', res.data);
-    
     if (res.data && res.data.data) {
-      console.log('✅ Found user preference with ID:', res.data.data.id);
       const transformedData = transformToFrontend(res.data.data);
-      console.log('✅ Successfully loaded user preference');
       return transformedData;
     }
-    
-    console.log('📭 No preference found for current user');
     return null;
   } catch (error) {
     if (error.response?.status === 404) {
-      console.log('📭 No user preference found (404) - user will start fresh');
       return null; // No preference found
     }
     console.error('❌ Error getting user preference:', error);
@@ -205,13 +192,11 @@ export async function getUserPreference(id) {
 
 // Create new user preference
 export async function createUserPreference(data) {
-  console.log('🆕 Creating new user preference...');
   
   try {
     const token = getToken();
     const backendData = transformToBackend(data);
     
-    console.log('📤 Sending preference data to backend:', backendData);
     
     const res = await axios.post(`${BASE_URL}/`, backendData, {
       headers: {
@@ -220,11 +205,8 @@ export async function createUserPreference(data) {
       },
     });
     
-    console.log('📥 Create preference response:', res.data);
-    
     if (res.data && res.data.data) {
       const transformedData = transformToFrontend(res.data.data);
-      console.log('✅ Preference created successfully with ID:', res.data.data.id);
       return transformedData;
     }
     return res.data;
@@ -236,13 +218,11 @@ export async function createUserPreference(data) {
 
 // Update user preference
 export async function updateUserPreference(preferenceId, data) {
-  console.log('🔄 Updating user preference with ID:', preferenceId);
   
   try {
     const token = getToken();
     const backendData = transformToBackend(data);
-    
-    console.log('📤 Sending update data to backend:', backendData);
+
     
     const res = await axios.patch(`${BASE_URL}/${preferenceId}`, backendData, {
       headers: {
@@ -250,12 +230,10 @@ export async function updateUserPreference(preferenceId, data) {
         Authorization: `Bearer ${token}`,
       },
     });
-    
-    console.log('📥 Update preference response:', res.data);
+
     
     if (res.data && res.data.data) {
       const transformedData = transformToFrontend(res.data.data);
-      console.log('✅ Preference updated successfully');
       return transformedData;
     }
     return res.data;

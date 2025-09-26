@@ -7,7 +7,6 @@ import { app, messaging } from "../services/api/firebase";
 const VAPID_KEY = "BMMVvpCcLkY74Yp4GmQnQNCGs6tKrhnL58AhBG3Y8K81C6F96Voxbi7katZvK39_I1FU87CHnL90dxmtXrzLSTw"; // Pastikan ini benar
 
 export async function requestPermissionAndToken() {
-  console.log("🔄 Memulai proses FCM registration...");
   
   // 1. Cek apakah browser mendukung
   if (!("Notification" in window)) {
@@ -20,12 +19,9 @@ export async function requestPermissionAndToken() {
     return null;
   }
 
-  // 2. Cek permission saat ini
-  console.log("📋 Permission saat ini:", Notification.permission);
 
   // 3. Request permission
   const permission = await Notification.requestPermission();
-  console.log("📋 Permission setelah request:", permission);
   
   if (permission !== "granted") {
     console.warn("🔒 Notifikasi tidak diizinkan oleh user");
@@ -33,19 +29,15 @@ export async function requestPermissionAndToken() {
   }
 
   try {
-    console.log("🔄 Mencoba mendapatkan token FCM...");
-    console.log("🔑 VAPID Key:", VAPID_KEY);
     
     const token = await getToken(messaging, {
       vapidKey: VAPID_KEY,
     });
 
     if (token) {
-      console.log("✅ FCM Token berhasil didapat:", token);
       
       // Kirim ke backend
       try {
-        console.log("🔄 Mengirim token ke backend...");
         const response = await fetch("https://aturin-app.com/api/v1/devices/register", {
           method: "POST",
           headers: {
@@ -81,20 +73,7 @@ export async function requestPermissionAndToken() {
 }
 
 export function listenForForegroundMessages(callback) {
-  console.log("👂 Mulai listen untuk foreground messages...");
-  
   onMessage(messaging, (payload) => {
-    console.log("📩 Pesan masuk (foreground):", payload);
     callback(payload);
   });
-}
-
-// Function untuk cek status FCM
-export function debugFCMStatus() {
-  console.log("🔍 FCM Debug Status:");
-  console.log("- Notification support:", "Notification" in window);
-  console.log("- Service Worker support:", "serviceWorker" in navigator);
-  console.log("- Current permission:", Notification.permission);
-  console.log("- User agent:", navigator.userAgent);
-  console.log("- Is secure context:", window.isSecureContext);
 }

@@ -15,12 +15,9 @@ const getHeaders = () => ({
 
 export async function getActivities() {
   try {
-    console.log("🔄 Fetching activities...")
     const response = await axios.get(`${BASE_URL}`, {
       headers: getHeaders(),
     })
-
-    console.log("📥 Raw API Response:", response.data)
 
     if (response.data && response.data.data && Array.isArray(response.data.data)) {
       const activities = response.data.data.map((item) => {
@@ -37,15 +34,12 @@ export async function getActivities() {
           createdAt: item.created_at,
           updatedAt: item.updated_at,
         }
-        console.log("🔄 Processed activity:", activity)
         return activity
       })
 
-      console.log("✅ Total activities processed:", activities.length)
       return activities
     }
 
-    console.log("⚠️ No activities data found in response")
     return []
   } catch (error) {
     console.error("❌ Error fetching activities:", error)
@@ -55,7 +49,6 @@ export async function getActivities() {
 
 export async function createActivity(data) {
   try {
-    console.log("🔄 Creating activity with data:", data)
 
     const payload = {
       activity_title: data.judul,
@@ -65,13 +58,9 @@ export async function createActivity(data) {
       activity_category: data.kategori.toLowerCase(),
     }
 
-    console.log("📤 Sending payload:", payload)
-
     const response = await axios.post(`${BASE_URL}`, payload, {
       headers: getHeaders(),
     })
-
-    console.log("✅ Create response:", response.data)
     return response.data
   } catch (error) {
     console.error("❌ Error creating activity:", error)
@@ -88,7 +77,6 @@ export async function createActivity(data) {
 
 export async function updateActivity(slug, data) {
   try {
-    console.log("🔄 Updating activity with slug:", slug, "data:", data)
 
     const payload = {
       activity_title: data.judul,
@@ -98,13 +86,9 @@ export async function updateActivity(slug, data) {
       activity_category: data.kategori.toLowerCase(),
     }
 
-    console.log("📤 PATCH payload:", payload)
-
     const response = await axios.patch(`${BASE_URL}/${slug}`, payload, {
       headers: getHeaders(),
     })
-
-    console.log("✅ PATCH response:", response.data)
 
     if (response.data && (response.data.status === "success" || response.data.status === "Berhasil")) {
       const activityData = response.data.data?.data || response.data.data
@@ -142,13 +126,11 @@ export async function updateActivity(slug, data) {
 
 export async function deleteActivity(slug) {
   try {
-    console.log("🔄 Deleting activity with slug:", slug)
 
     const response = await axios.delete(`${BASE_URL}/${slug}`, {
       headers: getHeaders(),
     })
 
-    console.log("✅ DELETE response:", response.data)
 
     if (response.status === 200 || response.status === 204 || response.status === 404) {
       return { success: true, message: "Activity deleted successfully" }

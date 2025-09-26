@@ -18,15 +18,7 @@ const TimelineSection = ({ activities, loading, onEdit, onDelete, onMore }) => {
   const [showDetailModal, setShowDetailModal] = useState(false)
   const [selectedActivityForDetail, setSelectedActivityForDetail] = useState(null)
 
-  console.log("🎯 TimelineSection received:", {
-    activitiesCount: activities?.length,
-    onEditExists: !!onEdit,
-    onDeleteExists: !!onDelete,
-    onMoreExists: !!onMore,
-  })
-
   const handleEdit = (activity) => {
-    console.log("🔥 Edit clicked for:", activity.judul, "ID:", activity.id)
     if (onEdit && typeof onEdit === "function") {
       onEdit(activity)
     } else {
@@ -35,7 +27,6 @@ const TimelineSection = ({ activities, loading, onEdit, onDelete, onMore }) => {
   }
 
   const handleDelete = (activity) => {
-    console.log("🔥 Delete clicked for:", activity.judul, "ID:", activity.id)
     if (onDelete && typeof onDelete === "function") {
       onDelete(activity)
     } else {
@@ -44,7 +35,6 @@ const TimelineSection = ({ activities, loading, onEdit, onDelete, onMore }) => {
   }
 
   const handleMore = (activity) => {
-    console.log("🔥 More clicked for:", activity.judul, "ID:", activity.id)
     
     // Set data untuk DetailActivity modal
     setSelectedActivityForDetail(activity)
@@ -68,7 +58,6 @@ const TimelineSection = ({ activities, loading, onEdit, onDelete, onMore }) => {
     
     // Panggil fungsi edit dengan activity yang sedang ditampilkan
     if (selectedActivityForDetail && onEdit && typeof onEdit === "function") {
-      console.log("🔥 Edit from detail for:", selectedActivityForDetail.judul, "ID:", selectedActivityForDetail.id)
       onEdit(selectedActivityForDetail)
     } else {
       console.error("❌ onEdit function not available or no activity selected")

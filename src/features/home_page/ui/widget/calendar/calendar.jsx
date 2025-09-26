@@ -32,7 +32,6 @@ function Calendar({ today, currentDate, onDateChange }) {
       ]);
       setTasks(tasksData);
       setActivities(activitiesData);
-      console.log('Calendar: Tasks & Activities loaded for date indicators');
     } catch (error) {
       console.error('Calendar: Error fetching tasks/activities:', error);
     } finally {

@@ -21,19 +21,16 @@ export const DataRefreshProvider = ({ children }) => {
   // Function to trigger task data refresh across all components
   const triggerTaskRefresh = useCallback(() => {
     setTaskRefreshTrigger(prev => prev + 1);
-    console.log('Global task refresh triggered');
   }, []);
 
   // Function to trigger activity data refresh across all components
   const triggerActivityRefresh = useCallback(() => {
     setActivityRefreshTrigger(prev => prev + 1);
-    console.log('Global activity refresh triggered');
   }, []);
 
   // Function to trigger alarm data refresh across all components
   const triggerAlarmRefresh = useCallback(() => {
     setAlarmRefreshTrigger(prev => prev + 1);
-    console.log('Global alarm refresh triggered');
   }, []);
 
   // Function to trigger all data refresh
@@ -41,7 +38,6 @@ export const DataRefreshProvider = ({ children }) => {
     setTaskRefreshTrigger(prev => prev + 1);
     setActivityRefreshTrigger(prev => prev + 1);
     setAlarmRefreshTrigger(prev => prev + 1);
-    console.log('Global all data refresh triggered');
   }, []);
 
   const value = {

@@ -72,7 +72,9 @@ function AuthPage({ initialView = "login" }) {
       <div className="fixed bottom-[-20px] left-40 w-60 h-60 bg-blue-500 opacity-15 blur-xl rounded-full z-0"></div>
 
       {/* Konten utama */}
-      <div className="relative z-10">{renderView()}</div>
+      <div className="relative z-10 w-full max-w-lg">
+        {renderView()}
+      </div>
     </div>
   );
 }

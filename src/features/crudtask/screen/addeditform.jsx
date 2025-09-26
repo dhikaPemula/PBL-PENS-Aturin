@@ -340,14 +340,6 @@ function AddEditForm({
       // Format deadline for backend using utility function
       const deadline = formatLocalDateTime(deadlineDateTime);
       
-      console.log('Deadline processing:', {
-        original_date: formData.deadline_date,
-        original_time: formData.deadline_time,
-        combined_datetime: deadlineDateTime.toString(),
-        formatted_for_backend: deadline,
-        timezone_offset: deadlineDateTime.getTimezoneOffset()
-      });
-      
       const taskData = {
         task_title: formData.title,
         task_description: formData.description,
@@ -365,7 +357,6 @@ function AddEditForm({
         taskData.id = task.id;
       }
 
-      console.log('Form submitting task data:', taskData);
       await onSave(taskData);
       
       // Trigger global task refresh untuk real-time update di semua halaman

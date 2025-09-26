@@ -148,14 +148,6 @@ function TaskCount({ selectedDate, refreshTrigger }) {
 			uncompleted,
 			late
 		};
-
-		console.log(`TaskCount for ${selectedDate.toLocaleDateString('id-ID')}:`, result);
-		console.log(`Tasks breakdown by status:`, {
-			selesai: tasksForDate.filter(task => task.task_status === 'selesai').map(t => ({ title: t.task_title, status: t.task_status })),
-			belum_selesai: tasksForDate.filter(task => task.task_status === 'belum_selesai').map(t => ({ title: t.task_title, status: t.task_status })),
-			terlambat: tasksForDate.filter(task => task.task_status === 'terlambat').map(t => ({ title: t.task_title, status: t.task_status }))
-		});
-
 		return result;
 	}, [allTasks, selectedDate, loading]);
 

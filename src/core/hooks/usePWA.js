@@ -17,7 +17,6 @@ export const usePWA = () => {
     const handleAppInstalled = () => {
       setDeferredPrompt(null);
       setIsInstallable(false);
-      console.log('PWA was installed');
     };
 
     // Handle online/offline status

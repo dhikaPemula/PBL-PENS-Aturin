@@ -125,7 +125,6 @@ const EditProfilePopup = ({ isOpen, onClose, onBack, user, statistics, onSave, o
       
       // Panggil callback untuk menampilkan toast di parent component
       if (onShowToast) {
-        console.log('EditProfilePopup: Calling onShowToast for success')
         onShowToast({
           title: "Berhasil!",
           message: "Profil berhasil diperbarui"

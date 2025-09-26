@@ -114,9 +114,7 @@ function Header({ currentIndex: propCurrentIndex, setCurrentIndex: propSetCurren
 
   // Sync with prop changes and update underline position
   useEffect(() => {
-    console.log("Prop currentIndex changed:", propCurrentIndex)
     if (propCurrentIndex !== undefined) {
-      console.log("Setting currentIndex to:", propCurrentIndex)
       setCurrentIndex(propCurrentIndex)
     }
   }, [propCurrentIndex])
@@ -133,18 +131,8 @@ function Header({ currentIndex: propCurrentIndex, setCurrentIndex: propSetCurren
         const menuItems = menuNavRef.current.querySelectorAll("li")
         const activeItem = menuItems[currentIndex]
 
-        console.log("Updating underline position:", {
-          currentIndex,
-          totalItems: menuItems.length,
-          activeItem: activeItem ? "found" : "not found",
-        })
-
         if (activeItem) {
           const { offsetLeft, offsetWidth } = activeItem
-          console.log("Setting underline position:", {
-            offsetLeft,
-            offsetWidth,
-          })
           menuNavRef.current.style.setProperty("--underline-left", `${offsetLeft}px`)
           menuNavRef.current.style.setProperty("--underline-width", `${offsetWidth}px`)
         }
@@ -168,10 +156,6 @@ function Header({ currentIndex: propCurrentIndex, setCurrentIndex: propSetCurren
 
         if (activeItem) {
           const { offsetLeft, offsetWidth } = activeItem
-          console.log("Backup update - Setting underline position:", {
-            offsetLeft,
-            offsetWidth,
-          })
           menuNavRef.current.style.setProperty("--underline-left", `${offsetLeft}px`)
           menuNavRef.current.style.setProperty("--underline-width", `${offsetWidth}px`)
         }
@@ -226,7 +210,6 @@ function Header({ currentIndex: propCurrentIndex, setCurrentIndex: propSetCurren
 
   // Handler untuk menyimpan perubahan profile
   const handleSaveProfile = async (updatedUserData) => {
-    console.log("Saving profile data:", updatedUserData)
     
     try {
       // Update local state immediately
@@ -249,13 +232,11 @@ function Header({ currentIndex: propCurrentIndex, setCurrentIndex: propSetCurren
 
   // Handle user preference
   const handleUserPreferenceClick = () => {
-    console.log('🎯 Opening user preference modal...');
     setIsUserPreferenceOpen(true);
   };
 
   // Handle user preference save callback (optional)
   const handleUserPreferenceSave = (preferenceData) => {
-    console.log('💾 User preference saved:', preferenceData);
     
     // Show success toast
     setToastConfig({
@@ -267,13 +248,11 @@ function Header({ currentIndex: propCurrentIndex, setCurrentIndex: propSetCurren
 
   // Handle show toast (callback untuk child components)
   const handleShowToast = (config) => {
-    console.log('Header: handleShowToast called with config:', config);
     setToastConfig({
       title: config.title,
       message: config.message
     });
     setShowToast(true);
-    console.log('Header: Toast state updated, showToast set to true');
   };
 
   // Handle toast close

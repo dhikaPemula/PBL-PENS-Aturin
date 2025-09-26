@@ -58,27 +58,14 @@ const UserPreference = ({ isOpen, onClose, onSave }) => {
   useEffect(() => {
     const fetchUserPreference = async () => {
       if (!isOpen) return;
-      
-      console.log('🎯 Modal opened, fetching user preference data...');
       setIsLoading(true);
       
       try {
         const existingPreference = await userPreferenceAPI.getCurrentUserPreference();
-        console.log('📥 API response received:', existingPreference);
         
         if (existingPreference) {
-          console.log('✅ Setting user preference data:', existingPreference);
-          console.log('🔍 Checking specific data fields:');
-          console.log('  - targetFrequency:', existingPreference.targetFrequency);
-          console.log('  - sleepPeriods:', existingPreference.sleepPeriods);
-          console.log('  - sleepTimes:', existingPreference.sleepTimes);
-          console.log('  - focusPeriods:', existingPreference.focusPeriods);
-          console.log('  - preferredCategories:', existingPreference.preferredCategories);
-          
           setFormData(existingPreference);
           setExistingPreferenceId(existingPreference.id);
-          
-          console.log('📋 FormData after setting:', existingPreference);
         } else {
           console.log('📭 No existing preference found, using default values');
         }
@@ -367,26 +354,14 @@ const UserPreference = ({ isOpen, onClose, onSave }) => {
   };
 
   // Function to save user preference data
-  const saveUserPreference = async () => {
-    console.log('💾 Saving user preference data:', formData);
-    console.log('🔍 Checking data before save:');
-    console.log('  - targetFrequency:', formData.targetFrequency);
-    console.log('  - sleepPeriods:', formData.sleepPeriods);
-    console.log('  - sleepTimes:', formData.sleepTimes);
-    console.log('  - focusPeriods:', formData.focusPeriods);
-    console.log('  - preferredCategories:', formData.preferredCategories);
-    
+  const saveUserPreference = async () => {   
     setIsLoading(true);
     
     try {
       if (existingPreferenceId) {
-        console.log('🔄 Updating existing preference with ID:', existingPreferenceId);
         const result = await userPreferenceAPI.updateUserPreference(existingPreferenceId, formData);
-        console.log('✅ Preference updated successfully:', result);
       } else {
-        console.log('🆕 Creating new preference for user');
         const newPreference = await userPreferenceAPI.createUserPreference(formData);
-        console.log('✅ New preference created successfully:', newPreference);
         setExistingPreferenceId(newPreference.id);
       }
       

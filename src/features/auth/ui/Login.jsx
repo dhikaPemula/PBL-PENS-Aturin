@@ -127,7 +127,6 @@ const Login = ({ onSwitchView }) => {
 
   const handleGoogleLogin = () => {
     // Implement Google login
-    console.log("Google login clicked");
     setIsGoogleClicked(true);
     setTimeout(() => setIsGoogleClicked(false), 100);
     loginWithGoogle();

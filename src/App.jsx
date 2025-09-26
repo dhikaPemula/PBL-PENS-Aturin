@@ -22,7 +22,6 @@ import "./App.css";
 import {
   requestPermissionAndToken,
   listenForForegroundMessages,
-  debugFCMStatus,
 } from "./core/utils/fcm.js";
 
 function TokenHandler() {
@@ -35,7 +34,6 @@ function TokenHandler() {
     const token = params.get("token");
 
     if (token) {
-      console.log("🔑 Token ditemukan di URL, melakukan login...");
       login(token);
       navigate(location.pathname, { replace: true });
     }
@@ -49,8 +47,6 @@ function FCMInitializer() {
   const [fcmInitialized, setFcmInitialized] = useState(false);
 
   useEffect(() => {
-    console.log("🔥 FCMInitializer dipanggil!");
-    console.log("🚀 FCM Initializer started (tanpa auth check)");
     
     const jwtToken = localStorage.getItem("token");
     if (!jwtToken) {
@@ -61,16 +57,12 @@ function FCMInitializer() {
     }
 
     if (!fcmInitialized) {
-      // Debug FCM status
-      debugFCMStatus();
       
       const initFCM = async () => {
         try {
-          console.log("🔄 Starting FCM initialization...");
           const token = await requestPermissionAndToken();
           
           if (token) {
-            console.log("✅ FCM Token berhasil diregister:", token);
             setFcmInitialized(true);
           } else {
             console.warn("⚠️ FCM Token tidak berhasil didapat");
@@ -85,14 +77,12 @@ function FCMInitializer() {
       // Setup message listener
       try {
         listenForForegroundMessages((payload) => {
-          console.log("📩 Pesan masuk (foreground):", payload);
           if (payload?.notification?.title) {
             alert(
               `🔔 ${payload.notification.title}\n${payload.notification.body}`
             );
           }
         });
-        console.log("👂 FCM message listener berhasil di-setup");
       } catch (error) {
         console.error("❌ Error setup message listener:", error);
       }
@@ -144,10 +134,8 @@ function AppContent() {
   }, []);
 
   useEffect(() => {
-    console.log('Setting up PWA event listeners...');
     
     const handleBeforeInstallPrompt = (e) => {
-      console.log('beforeinstallprompt event triggered!', e);
       // Prevent the mini-infobar from appearing on mobile
       e.preventDefault();
       // Stash the event so it can be triggered later
@@ -156,20 +144,12 @@ function AppContent() {
     };
 
     const handleAppInstalled = () => {
-      console.log('PWA was installed');
       setShowInstallPrompt(false);
       setDeferredPrompt(null);
     };
 
     window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
     window.addEventListener('appinstalled', handleAppInstalled);
-
-    // Debug: Check if already installed
-    if (window.matchMedia('(display-mode: standalone)').matches) {
-      console.log('PWA is already installed');
-    } else {
-      console.log('PWA is not installed yet');
-    }
 
     return () => {
       window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
@@ -179,7 +159,6 @@ function AppContent() {
 
   const handleInstallClick = async () => {
     if (!deferredPrompt) {
-      console.log('No deferred prompt available');
       alert('Install prompt tidak tersedia. Coba refresh halaman atau gunakan menu browser untuk install PWA.');
       return;
     }
@@ -201,19 +180,11 @@ function AppContent() {
   };
 
   const handleTestPrompt = () => {
-    console.log('Testing install prompt...');
     setShowInstallPrompt(true);
   };
 
   const isAuthPage =
     location.pathname.startsWith("/auth") || location.pathname === "/";
-
-  // Debug info
-  console.log("🔍 AppContent render:");
-  console.log("- Current path:", location.pathname);
-  console.log("- isAuthenticated:", isAuthenticated);
-  console.log("- loading:", loading);
-  console.log("- isAuthPage:", isAuthPage);
 
   return (
     <>
@@ -284,7 +255,7 @@ function App() {
   return (
      <BrowserRouter>
       <AuthProvider>
-        <DataRefreshProvider> {/* ✅ Tambahkan wrapper di sini */}
+        <DataRefreshProvider>
           <FCMInitializer />
           <TokenHandler />
           <AppContent />

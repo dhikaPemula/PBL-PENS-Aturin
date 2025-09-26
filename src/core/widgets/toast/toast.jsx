@@ -22,7 +22,6 @@ function Toast({
   });
 
   useEffect(() => {
-    console.log('Toast: useEffect triggered with isOpen =', isOpen);
     
     // Clear existing timeout
     if (timeoutRef.current) {
@@ -31,19 +30,16 @@ function Toast({
     }
 
     if (isOpen) {
-      console.log('Toast: Opening with duration', durationRef.current);
       
       // Show immediately
       setIsVisible(true);
       
       // Set timeout to auto-close
       timeoutRef.current = setTimeout(() => {
-        console.log('Toast: Auto-closing after', durationRef.current, 'ms');
         setIsVisible(false);
         
         // Wait for CSS animation, then call onClose
         setTimeout(() => {
-          console.log('Toast: Animation done, calling onClose');
           if (onCloseRef.current) {
             onCloseRef.current();
           }
@@ -51,7 +47,6 @@ function Toast({
       }, durationRef.current);
       
     } else {
-      console.log('Toast: isOpen is false, hiding');
       setIsVisible(false);
     }
 
@@ -66,11 +61,8 @@ function Toast({
 
   // Don't render if not open
   if (!isOpen) {
-    console.log('Toast: Not rendering because isOpen is false');
     return null;
   }
-
-  console.log('Toast: Rendering with isVisible =', isVisible);
 
   return createPortal(
     <div className={`${styles.toastContainer} ${isVisible ? styles.toastVisible : ''}`}>

@@ -89,15 +89,19 @@ export default function useTask() {
     }
   }, [fetchTasks]);
 
-  // Update task
-  const handleUpdateTask = useCallback(async (slug, updateData) => {
+  // Update task - MODIFIED: Support skipRefresh parameter
+  const handleUpdateTask = useCallback(async (slug, updateData, options = {}) => {
+    const { skipRefresh = false } = options;
+    
     try {
       setLoading(true);
       setError(null);
       const result = await updateTask(slug, updateData);
       
-      // Refresh tasks after updating
-      await fetchTasks();
+      // Only refresh if skipRefresh is false
+      if (!skipRefresh) {
+        await fetchTasks();
+      }
       
       return { success: true, data: result };
     } catch (err) {

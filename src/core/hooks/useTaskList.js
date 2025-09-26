@@ -47,29 +47,55 @@ export default function useTaskList() {
     }
   }, []);
 
-  // Update task
-  const handleUpdateTask = useCallback(async (slug, updateData) => {
+  // Update task - MODIFIED: Support skipRefresh and silent update
+  const handleUpdateTask = useCallback(async (slug, updateData, options = {}) => {
+    const { skipRefresh = false, silent = false } = options;
+    
     try {
-      setLoading(true);
-      setError(null);
-      console.log('Updating task with slug:', slug);
-      console.log('Update data:', updateData);
+      if (!silent) {
+        setLoading(true);
+        setError(null);
+      }
+      
       const result = await updateTask(slug, updateData);
       
-      // Update task in the list
-      setTasks(prev => prev.map(task => 
-        task.slug === slug ? { ...task, ...result.data } : task
-      ));
+      // Update task in the list (optimistic update)
+      setTasks(prev => prev.map(task => {
+        if (task.slug === slug) {
+          // Merge the update data with existing task
+          const updatedTask = { ...task };
+          
+          // Handle different field mappings
+          if (updateData.status) updatedTask.task_status = updateData.status;
+          if (updateData.title) updatedTask.task_title = updateData.title;
+          if (updateData.description) updatedTask.task_description = updateData.description;
+          if (updateData.deadline) updatedTask.task_deadline = updateData.deadline;
+          if (updateData.category) updatedTask.task_category = updateData.category;
+          if (updateData.estimatedDuration) updatedTask.estimated_task_duration = updateData.estimatedDuration;
+          
+          // Also merge any direct response data if available
+          if (result?.data) {
+            Object.assign(updatedTask, result.data);
+          }
+          
+          return updatedTask;
+        }
+        return task;
+      }));
       
       return { success: true, data: result };
     } catch (err) {
       const errorMessage = err.response?.data?.message || err.message || 'Gagal mengupdate tugas';
-      setError(errorMessage);
+      if (!silent) {
+        setError(errorMessage);
+      }
       console.error('Error updating task:', err);
       console.error('Error response:', err.response?.data);
       return { success: false, error: errorMessage };
     } finally {
-      setLoading(false);
+      if (!silent) {
+        setLoading(false);
+      }
     }
   }, []);
 

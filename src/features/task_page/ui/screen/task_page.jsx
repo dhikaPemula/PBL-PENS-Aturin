@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { DragDropContext } from '@hello-pangea/dnd';
+import { DragDropContext } from "@hello-pangea/dnd";
 import styles from "./task_page.module.css";
 import useTaskList from "../../../../core/hooks/useTaskList.js";
 import AddSection from "../widget/addbutton/addbutton.jsx";
@@ -39,26 +39,32 @@ function TaskPage() {
     refreshTasks,
   } = useTaskList();
 
+  // Hanya update ketika tasks dari server berubah
   useEffect(() => {
-    setTaskList(tasks || []);
+    if (tasks) {
+      setTaskList(tasks);
+    }
   }, [tasks]);
 
   // Filtering logic
-  const filteredTasks = taskList.filter(task => {
+  const filteredTasks = taskList.filter((task) => {
     let match = true;
     if (searchQuery && searchQuery.trim() !== "") {
       const q = searchQuery.toLowerCase();
-      match = match && (
-        (task.task_title || "").toLowerCase().includes(q) ||
-        (task.task_description || "").toLowerCase().includes(q) ||
-        (task.task_category || "").toLowerCase().includes(q)
-      );
+      match =
+        match &&
+        ((task.task_title || "").toLowerCase().includes(q) ||
+          (task.task_description || "").toLowerCase().includes(q) ||
+          (task.task_category || "").toLowerCase().includes(q));
     }
     if (categoryFilter && categoryFilter !== "") {
-      match = match && (task.task_category || "").toLowerCase() === categoryFilter.toLowerCase();
+      match =
+        match &&
+        (task.task_category || "").toLowerCase() ===
+          categoryFilter.toLowerCase();
     }
     if (statusFilter && statusFilter !== "") {
-      match = match && (task.task_status === statusFilter);
+      match = match && task.task_status === statusFilter;
     }
     return match;
   });
@@ -69,51 +75,85 @@ function TaskPage() {
     belum_selesai: [],
     selesai: [],
   };
-  filteredTasks.forEach(task => {
-    if (tasksByStatus[task.task_status]) tasksByStatus[task.task_status].push(task);
+  filteredTasks.forEach((task) => {
+    if (tasksByStatus[task.task_status])
+      tasksByStatus[task.task_status].push(task);
   });
+
+  // Function untuk update server di background tanpa refresh
+  const updateTaskInBackground = async (taskSlug, newStatus) => {
+    try {
+      // Gunakan silent: true untuk update tanpa loading state dan tanpa mempengaruhi UI
+      const result = await updateTask(taskSlug, {
+        status: newStatus,
+      }, { silent: true }); // <- Silent update untuk drag & drop
+      
+      if (result && result.success !== false) {
+        displayToast({
+          title: "Berhasil",
+          message: "Status tugas berhasil diperbarui",
+        });
+      } else {
+        throw new Error(result?.error || "Gagal memperbarui status tugas");
+      }
+    } catch (error) {
+      // Jika server update gagal, revert UI ke state sebelumnya
+      setTaskList(tasks); // Kembali ke data server terakhir
+      displayToast({
+        type: "error",
+        title: "Gagal",
+        message: error.message || "Gagal memperbarui status tugas",
+      });
+    }
+  };
 
   const handleOnDragEnd = async (result) => {
     const { source, destination } = result;
+    
     if (!destination) return;
-    if (source.droppableId === destination.droppableId && source.index === destination.index) return;
-    const sourceCol = Array.from(tasksByStatus[source.droppableId]);
-    const destCol = Array.from(tasksByStatus[destination.droppableId]);
-    const [removed] = sourceCol.splice(source.index, 1);
+    if (
+      source.droppableId === destination.droppableId &&
+      source.index === destination.index
+    ) return;
+
+    // Cari task yang di-drag
+    const sourceArray = tasksByStatus[source.droppableId];
+    const draggedTask = sourceArray[source.index];
+    
+    if (!draggedTask) return;
+
+    // Jika hanya reorder dalam kolom yang sama, tidak perlu update server
     if (source.droppableId === destination.droppableId) {
-      sourceCol.splice(destination.index, 0, removed);
-      setTaskList(prev => {
-        const other = prev.filter(t => t.task_status !== source.droppableId);
-        return [...other, ...sourceCol];
-      });
-    } else {
-      // Update status locally
-      removed.task_status = destination.droppableId;
-      destCol.splice(destination.index, 0, removed);
-      setTaskList(prev => {
-        const other = prev.filter(t => t.task_status !== source.droppableId && t.task_status !== destination.droppableId);
-        return [...other, ...sourceCol, ...destCol];
-      });
-      // Persist status change to backend
-      try {
-        const result = await updateTask(removed.slug, { status: destination.droppableId });
-        if (result && result.success !== false) {
-          displayToast({
-            title: 'Berhasil',
-            message: 'Status tugas berhasil diperbarui',
-          });
-        } else {
-          throw new Error(result?.error || 'Gagal memperbarui status tugas');
-        }
-      } catch (error) {
-        displayToast({
-          title: 'Gagal',
-          message: error.message || 'Gagal memperbarui status tugas',
-        });
-        // Optionally: revert local state if needed
-        // refreshTasks();
+      // Hanya update urutan lokal
+      const newTaskList = [...taskList];
+      const sourceIndex = newTaskList.findIndex(t => t.id === draggedTask.id);
+      const [movedTask] = newTaskList.splice(sourceIndex, 1);
+      
+      // Hitung posisi baru
+      const sameStatusTasks = newTaskList.filter(t => t.task_status === source.droppableId);
+      const insertIndex = newTaskList.findIndex(t => t.id === sameStatusTasks[destination.index]?.id);
+      
+      if (insertIndex >= 0) {
+        newTaskList.splice(insertIndex, 0, movedTask);
+      } else {
+        newTaskList.push(movedTask);
       }
+      
+      setTaskList(newTaskList);
+      return;
     }
+
+    // Update status secara optimistic (langsung update UI)
+    const updatedTask = { ...draggedTask, task_status: destination.droppableId };
+    const newTaskList = taskList.map(task => 
+      task.id === draggedTask.id ? updatedTask : task
+    );
+    
+    // Update UI langsung
+    setTaskList(newTaskList);
+
+    // Update ke server tanpa memicu refresh
+    updateTaskInBackground(draggedTask.slug, destination.droppableId);
   };
 
   const handleSearchChange = (query) => setSearchQuery(query);
@@ -145,10 +185,8 @@ function TaskPage() {
     setSelectedTaskForDetail(null);
   };
   const handleEditFromDetail = (task) => {
-    // Tutup detail modal
     setShowDetailModal(false);
     setSelectedTaskForDetail(null);
-    // Buka edit form
     setTaskToEdit(task);
     setIsAddEditFormOpen(true);
   };
@@ -215,28 +253,35 @@ function TaskPage() {
         </div>
         <div className={styles.filteringSection}>
           <div className={styles.searchSection}>
-            <Search onSearchChange={handleSearchChange} placeholder="Cari tugas..." />
+            <Search
+              onSearchChange={handleSearchChange}
+              placeholder="Cari tugas..."
+            />
           </div>
           <div className={styles.filterSection}>
-            <StatusFilter onStatusChange={handleStatusChange} placeholder="Semua status" />
+            <StatusFilter
+              onStatusChange={handleStatusChange}
+              placeholder="Semua status"
+            />
           </div>
           <div className={styles.categorySection}>
-            <CategoryFilter onCategoryChange={handleCategoryChange} placeholder="Semua kategori" />
+            <CategoryFilter
+              onCategoryChange={handleCategoryChange}
+              placeholder="Semua kategori"
+            />
           </div>
         </div>
-        <DragDropContext
-          onDragEnd={handleOnDragEnd}
-        >
+        <DragDropContext onDragEnd={handleOnDragEnd}>
           <div
             className={styles.listSection}
             style={{
-              display: 'flex',
+              display: "flex",
               gap: 32,
               minHeight: 500,
-              alignItems: 'flex-start',
+              alignItems: "flex-start",
               paddingBottom: 16,
-              width: '100%',
-              maxWidth: '100vw',
+              width: "100%",
+              maxWidth: "100vw",
             }}
           >
             <List

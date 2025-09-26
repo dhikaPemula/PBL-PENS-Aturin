@@ -13,15 +13,6 @@ function AddSection({ onTaskAdded }) {
   const [showToast, setShowToast] = React.useState(false);
   const [toastConfig, setToastConfig] = React.useState({ title: '', message: '' });
   const [isActivityModalOpen, setIsActivityModalOpen] = React.useState(false);
-
-  // Debug log untuk track state changes
-  React.useEffect(() => {
-    console.log('AddSection: showToast changed to:', showToast);
-  }, [showToast]);
-
-  React.useEffect(() => {
-    console.log('AddSection: toastConfig changed to:', toastConfig);
-  }, [toastConfig]);
   
   // Cek jika layar <= 640px (max-sm)
   const isMaxSm = typeof window !== 'undefined' && window.innerWidth <= 640;
@@ -46,7 +37,6 @@ function AddSection({ onTaskAdded }) {
   // Handle task save
   const handleTaskSave = async (taskData) => {
     try {
-      console.log('Saving task from home page:', taskData);
       
       // Prepare data for API (matching the format expected by createTask)
       const apiData = {
@@ -57,12 +47,10 @@ function AddSection({ onTaskAdded }) {
         category: taskData.task_category,
         status: taskData.task_status || 'belum_selesai'
       };
-      
-      console.log('API Data being sent:', apiData);
+
       
       // Call API to create task
       const response = await createTask(apiData);
-      console.log('Task created successfully:', response);
       
       // Call the callback to refresh the task list if provided
       if (onTaskAdded) {
@@ -83,7 +71,6 @@ function AddSection({ onTaskAdded }) {
 
   // Handle toast close - use useCallback to prevent re-renders
   const handleToastClose = React.useCallback(() => {
-    console.log('Toast close called');
     setShowToast(false);
   }, []);
 
@@ -138,16 +125,12 @@ function AddSection({ onTaskAdded }) {
         onClose={handleFormClose}
         onSave={handleTaskSave}
         onSuccess={({ title, message }) => {
-          console.log('AddSection: Success callback called:', { title, message });
           setToastConfig({ title, message });
           setShowToast(true);
-          console.log('AddSection: Toast state set to true');
         }}
         onError={({ title, message }) => {
-          console.log('AddSection: Error callback called:', { title, message });
           setToastConfig({ title, message });
           setShowToast(true);
-          console.log('AddSection: Toast state set to true (error)');
         }}
         onDataChanged={() => {
           // Trigger real-time data refresh

@@ -53,13 +53,11 @@ function HomePage() {
   // Handler untuk search input
   const handleSearchChange = (query) => {
     setSearchQuery(query);
-    console.log('Search query changed:', query);
   };
 
   // Handler untuk refresh data real-time
   const handleDataRefresh = () => {
     setRefreshTrigger(prev => prev + 1);
-    console.log('Data refresh triggered');
   };
 
   return (
