@@ -15,9 +15,6 @@ function TaskCard({
 }) {
   const isCompleted = status === "selesai";
 
-  // Debug: Log alarm_id untuk melihat nilainya
-  console.log("TaskCard alarm_id:", alarm_id, "type:", typeof alarm_id);
-
   // Format deadline
   const formatDeadline = (deadlineStr) => {
     if (!deadlineStr) return "Tidak ada deadline";
