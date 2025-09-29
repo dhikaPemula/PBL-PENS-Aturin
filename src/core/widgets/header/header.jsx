@@ -189,7 +189,6 @@ function Header({ currentIndex: propCurrentIndex, setCurrentIndex: propSetCurren
       navigate("/")
     } catch (e) {
       localStorage.removeItem("token")
-      localStorage.removeItem("auth_token")
       navigate("/")
     }
   }

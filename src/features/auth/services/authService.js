@@ -6,7 +6,7 @@ const api = axios.create(API_CONFIG);
 
 // Interceptor untuk token
 api.interceptors.request.use((config) => {
-  const token = localStorage.getItem('auth_token');
+  const token = localStorage.getItem('token');
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
@@ -19,7 +19,7 @@ export const loginUser = async (credentials) => {
     
     // Simpan token ke localStorage
     if (response.data.token) {
-      localStorage.setItem('auth_token', response.data.token);
+      localStorage.setItem('token', response.data.token);
     }
     
     return response.data;
@@ -68,8 +68,7 @@ export const logoutUser = async () => {
   try {
     const response = await api.post('/logout');
     // Hapus token dari localStorage setelah logout
-    localStorage.removeItem('auth_token');
-    localStorage.removeItem('token'); // Untuk kompatibilitas jika ada
+    localStorage.removeItem('token');// Untuk kompatibilitas jika ada
     return response.data;
   } catch (error) {
     throw new Error(error.response?.data?.message || 'Logout failed');

@@ -27,8 +27,6 @@ function HomePage() {
     const token = params.get("token");
 
     if (token) {
-      // Simpan token ke localStorage
-      localStorage.setItem("auth_token", token);
       // Update AuthContext
       login(token);
       // Bersihkan query string agar URL rapi
