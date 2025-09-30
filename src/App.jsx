@@ -251,7 +251,7 @@ function App() {
      <BrowserRouter>
       <AuthProvider>
         <DataRefreshProvider>
-          {/* <FCMInitializer /> */}
+          <FCMInitializer />
           <TokenHandler />
           <AppContent />
         </DataRefreshProvider>
