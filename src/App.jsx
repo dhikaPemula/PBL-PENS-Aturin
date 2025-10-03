@@ -1,4 +1,3 @@
-// App.js - FCM berjalan terlepas dari authentication
 import {
   Routes,
   Route,
@@ -42,26 +41,22 @@ function TokenHandler() {
   return null;
 }
 
-// ✅ COMPONENT TERPISAH UNTUK FCM
 function FCMInitializer() {
   const [fcmInitialized, setFcmInitialized] = useState(false);
 
   useEffect(() => {
-    
     const jwtToken = localStorage.getItem("token");
     if (!jwtToken) {
       console.warn(
         "⚠️ Tidak ada JWT token di localStorage! FCM register device tidak akan dijalankan."
       );
-      return; // Hentikan proses jika belum login
+      return;
     }
 
     if (!fcmInitialized) {
-      
       const initFCM = async () => {
         try {
           const token = await requestPermissionAndToken();
-          
           if (token) {
             setFcmInitialized(true);
           } else {
@@ -74,7 +69,6 @@ function FCMInitializer() {
 
       initFCM();
 
-      // Setup message listener
       try {
         listenForForegroundMessages((payload) => {
           if (payload?.notification?.title) {
@@ -89,7 +83,7 @@ function FCMInitializer() {
     }
   }, [fcmInitialized]);
 
-  return null; // Component ini tidak render apa-apa
+  return null;
 }
 
 function AppContent() {
