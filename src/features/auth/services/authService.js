@@ -1,4 +1,4 @@
-// authService.js - Real Implementation
+// authService.js - Fixed Implementation
 import axios from 'axios';
 import API_CONFIG from './config/api.js';
 
@@ -17,7 +17,6 @@ export const loginUser = async (credentials) => {
   try {
     const response = await api.post('/login', credentials);
     
-    // Simpan token ke localStorage
     if (response.data.token) {
       localStorage.setItem('token', response.data.token);
     }
@@ -41,7 +40,6 @@ export const registerUser = async (userData) => {
     throw new Error(error.response?.data?.message || 'Registration failed');
   }
 };
-
 
 export const sendPasswordResetEmail = async (email) => {
   try {
@@ -67,15 +65,49 @@ export const resetPassword = async (token, newPassword) => {
 export const logoutUser = async () => {
   try {
     const response = await api.post('/logout');
-    // Hapus token dari localStorage setelah logout
-    localStorage.removeItem('token');// Untuk kompatibilitas jika ada
+    localStorage.removeItem('token');
     return response.data;
   } catch (error) {
     throw new Error(error.response?.data?.message || 'Logout failed');
   }
 };
 
-export const loginWithGoogle = () => {
+// FIXED: Force reload service worker before OAuth
+export const loginWithGoogle = async () => {
   const backendBaseURL = API_CONFIG.baseURL.replace('/api/v1', '');
-  window.location.href = `${backendBaseURL}/auth/redirect/google`;
+  
+  try {
+    // Step 1: Unregister service worker sementara
+    if ('serviceWorker' in navigator) {
+      const registrations = await navigator.serviceWorker.getRegistrations();
+      
+      // Unregister semua service worker
+      await Promise.all(registrations.map(reg => reg.unregister()));
+      console.log('Service worker unregistered for OAuth');
+      
+      // Tunggu sebentar untuk ensure SW benar-benar unregistered
+      await new Promise(resolve => setTimeout(resolve, 100));
+    }
+    
+    // Step 2: Redirect ke Google OAuth
+    const timestamp = new Date().getTime();
+    const random = Math.random().toString(36).substring(7);
+    window.location.href = `${backendBaseURL}/auth/redirect/google?t=${timestamp}&r=${random}`;
+    
+  } catch (error) {
+    console.error('Error during Google login:', error);
+    // Fallback: direct redirect
+    window.location.href = `${backendBaseURL}/auth/redirect/google?t=${Date.now()}`;
+  }
+};
+
+// NEW: Handle callback from Google OAuth
+export const handleGoogleCallback = async (token) => {
+  try {
+    // Simpan token yang didapat dari callback
+    localStorage.setItem('token', token);
+    return { success: true, token };
+  } catch (error) {
+    throw new Error('Failed to process Google login');
+  }
 };
