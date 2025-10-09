@@ -236,17 +236,6 @@ const EditProfilePopup = ({ isOpen, onClose, onBack, user, statistics, onSave, o
                 <small className={styles.characterCountInside}>{name.length}/20</small>
               </div>
             </div>
-            <div className={styles.formGroup}>
-              <label className={styles.label}>Email</label>
-              <input 
-                type="email" 
-                value={email} 
-                placeholder={currentUser?.email || "Email Anda"}
-                className={styles.input}
-                disabled
-                readOnly
-              />
-            </div>
           </div>
 
           {/* Action Buttons */}

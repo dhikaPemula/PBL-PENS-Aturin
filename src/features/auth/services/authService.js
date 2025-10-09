@@ -50,14 +50,23 @@ export const sendPasswordResetEmail = async (email) => {
   }
 };
 
-export const resetPassword = async (token, newPassword) => {
+// FIXED: Reset password dengan semua field yang diperlukan
+export const resetPassword = async (resetData) => {
   try {
     const response = await api.post('/reset-password', {
-      token,
-      password: newPassword
+      token: resetData.token,
+      email: resetData.email,
+      password: resetData.password,
+      password_confirmation: resetData.passwordConfirmation
     });
     return response.data;
   } catch (error) {
+    // Handle validation errors
+    if (error.response?.data?.errors) {
+      const errors = error.response.data.errors;
+      const firstError = Object.values(errors)[0];
+      throw new Error(Array.isArray(firstError) ? firstError[0] : firstError);
+    }
     throw new Error(error.response?.data?.message || 'Password reset failed');
   }
 };

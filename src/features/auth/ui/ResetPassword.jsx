@@ -2,9 +2,9 @@
 
 import { AturinIcon } from "../../../../public/assets/landing_page/icon.jsx";
 import { useState } from "react";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom"; // FIXED: Added imports
 import { resetPassword } from "../services/authService";
-import backButton from "../../../../public/assets/auth/kembali.svg"
-
+import backButton from "../../../../public/assets/auth/kembali.svg";
 
 // Heroicons components
 const EyeIcon = ({ className }) => (
@@ -60,37 +60,58 @@ const LockClosedIcon = ({ className }) => (
   </svg>
 );
 
-const ResetPassword = ({ onSwitchView }) => {
-  const [formData, setFormData] = useState({
-    password: "",
-    confirmPassword: "",
-  });
+const ResetPassword = () => {
+  const navigate = useNavigate();
+  const { token } = useParams(); // Dari URL path: /auth/reset-password/:token
+  const [searchParams] = useSearchParams();
+  const email = searchParams.get('email'); // Dari query string: ?email=...
+
+  // FIXED: Consistent state management
+  const [password, setPassword] = useState('');
+  const [passwordConfirmation, setPasswordConfirmation] = useState('');
+  
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [isSubmitClick, setIsSubmitClick] = useState(false);
+  const [error, setError] = useState('');
 
-  const handleInputChange = (e) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value,
-    });
-  };
-
+  // FIXED: Handle submit with correct data structure
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (formData.password !== formData.confirmPassword) {
-      alert("Password tidak cocok!");
+    setError('');
+
+    // Validasi password match
+    if (password !== passwordConfirmation) {
+      setError("Password tidak cocok!");
+      return;
+    }
+
+    // Validasi token dan email ada
+    if (!token || !email) {
+      setError("Link reset password tidak valid. Silakan cek email Anda kembali.");
       return;
     }
 
     setIsLoading(true);
     try {
-      await resetPassword(formData.password);
-      // Handle successful password reset
+      // FIXED: Send correct data structure
+      const response = await resetPassword({
+        token: token,
+        email: email,
+        password: password,
+        passwordConfirmation: passwordConfirmation
+      });
+
+      // Show success message
+      alert(response.message || 'Password berhasil direset! Silakan login dengan password baru Anda.');
+      
+      // FIXED: Navigate to login page
       onSwitchView("login");
+      
     } catch (error) {
       console.error("Password reset failed:", error);
+      setError(error.message || "Gagal mereset password. Silakan coba lagi.");
     } finally {
       setIsLoading(false);
     }
@@ -104,18 +125,19 @@ const ResetPassword = ({ onSwitchView }) => {
   return (
     <div className="bg-white rounded-2xl shadow-xl p-8 w-full max-w-md mx-auto">
       {/* Navigasi untuk kembali */}
-       <button
+      <button
         onClick={() => navigate("/")}
         className="text-blue-500 hover:text-blue-700 font-medium transition-colors duration-200 text-sm flex gap-3 mb-2"
       >
-        <img src={backButton}></img>
+        <img src={backButton} alt="Kembali" />
         Kembali
       </button>
+
       {/* Header */}
       <div className="text-center mb-8">
         <div className="flex items-center justify-center mb-4">
           <div className="w-12 h-12 rounded-lg flex items-center justify-center">
-            <img src={AturinIcon} />
+            <img src={AturinIcon} alt="Aturin Icon" />
           </div>
           <h1 className="text-4xl font-semibold text-blue-500 ml-2">Aturin</h1>
         </div>
@@ -126,6 +148,13 @@ const ResetPassword = ({ onSwitchView }) => {
           Isi kata sandi barumu, biar bisa lanjut atur waktu.
         </p>
       </div>
+
+      {/* Error Message */}
+      {error && (
+        <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg">
+          <p className="text-sm text-red-600">{error}</p>
+        </div>
+      )}
 
       {/* Form */}
       <form onSubmit={handleSubmit} className="space-y-6">
@@ -140,10 +169,11 @@ const ResetPassword = ({ onSwitchView }) => {
               type={showPassword ? "text" : "password"}
               name="password"
               placeholder="Kata Sandi"
-              value={formData.password}
-              onChange={handleInputChange}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
               className="w-full pl-10 pr-10 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 bg-white text-gray-900 placeholder-gray-400"
               required
+              minLength={8}
             />
             <button
               type="button"
@@ -157,6 +187,7 @@ const ResetPassword = ({ onSwitchView }) => {
               )}
             </button>
           </div>
+          <p className="text-xs text-gray-500 mt-1">Minimal 8 karakter</p>
         </div>
 
         {/* Confirm Password */}
@@ -169,11 +200,12 @@ const ResetPassword = ({ onSwitchView }) => {
             <input
               type={showConfirmPassword ? "text" : "password"}
               name="confirmPassword"
-              placeholder="Kata Sandi"
-              value={formData.confirmPassword}
-              onChange={handleInputChange}
+              placeholder="Konfirmasi Kata Sandi"
+              value={passwordConfirmation}
+              onChange={(e) => setPasswordConfirmation(e.target.value)}
               className="w-full pl-10 pr-10 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 bg-white text-gray-900 placeholder-gray-400"
               required
+              minLength={8}
             />
             <button
               type="button"

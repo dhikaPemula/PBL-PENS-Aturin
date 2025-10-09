@@ -201,7 +201,7 @@ function AppContent() {
             element={<AuthPage initialView="forgot-password" />}
           />
           <Route
-            path="/password-reset/𝗨𝗦𝗘𝗥-𝗧𝗢𝗞𝗘𝗡?email=𝗨𝗦𝗘𝗥-𝗠𝗔𝗜𝗟"
+            path="/auth/reset-password/"
             element={<AuthPage initialView="reset-password" />}
           />
         </Routes>
