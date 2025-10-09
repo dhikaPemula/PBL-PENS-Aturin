@@ -107,7 +107,7 @@ const ResetPassword = () => {
       alert(response.message || 'Password berhasil direset! Silakan login dengan password baru Anda.');
       
       // FIXED: Navigate to login page
-      onSwitchView("login");
+      navigate("/auth/login");
       
     } catch (error) {
       console.error("Password reset failed:", error);
