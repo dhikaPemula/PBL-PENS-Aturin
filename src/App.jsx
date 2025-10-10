@@ -69,17 +69,6 @@ function FCMInitializer() {
 
       initFCM();
 
-      try {
-        listenForForegroundMessages((payload) => {
-          if (payload?.notification?.title) {
-            alert(
-              `🔔 ${payload.notification.title}\n${payload.notification.body}`
-            );
-          }
-        });
-      } catch (error) {
-        console.error("❌ Error setup message listener:", error);
-      }
     }
   }, [fcmInitialized]);
 
