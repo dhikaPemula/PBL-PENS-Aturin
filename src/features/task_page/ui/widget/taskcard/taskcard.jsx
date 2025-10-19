@@ -239,37 +239,49 @@ function TaskCard({
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
       >
-        {/* Task Header with Category Badge */}
-        <div className={styles.taskHeader}>
-          {((task.categories && task.categories.length > 0) ||
-            task.task_category) && (
-            <div className={styles.categoryBadges}>
-              {(task.categories && task.categories.length > 0
-                ? task.categories
-                : task.task_category
-                ? [task.task_category]
-                : []
-              )
-                .filter(
-                  (category) =>
-                    category.toLowerCase() !== "tugas" &&
-                    category.toLowerCase() !== "task"
-                )
-                .map((category, index) => (
-                  <Badge
-                    key={`category-${task.id || task.slug}-${index}`}
-                    name={category.toLowerCase()}
-                    size="small"
-                  />
-                ))}
-            </div>
-          )}
+        {/* Drag Indicator - Titik 2x3 di pojok kiri atas */}
+        <div className={styles.dragIndicator}>
+          <div className={styles.dragDot}></div>
+          <div className={styles.dragDot}></div>
+          <div className={styles.dragDot}></div>
+          <div className={styles.dragDot}></div>
+          <div className={styles.dragDot}></div>
+          <div className={styles.dragDot}></div>
         </div>
 
-        {/* Task Content */}
-        <div className={styles.taskContent}>
+        {/* Task Container - Wrapper untuk semua konten */}
+        <div className={styles.taskContainer}>
+          {/* Task Header with Category Badge */}
+          <div className={styles.taskHeader}>
+            {((task.categories && task.categories.length > 0) ||
+              task.task_category) && (
+              <div className={styles.categoryBadges}>
+                {(task.categories && task.categories.length > 0
+                  ? task.categories
+                  : task.task_category
+                  ? [task.task_category]
+                  : []
+                )
+                  .filter(
+                    (category) =>
+                      category.toLowerCase() !== "tugas" &&
+                      category.toLowerCase() !== "task"
+                  )
+                  .map((category, index) => (
+                    <Badge
+                      key={`category-${task.id || task.slug}-${index}`}
+                      name={category.toLowerCase()}
+                      size="small"
+                    />
+                  ))}
+              </div>
+            )}
+          </div>
+
+          {/* Task Content */}
+          <div className={styles.taskContent}>
           <h3
-            className={styles.taskTitle}
+            className={`${styles.taskTitle} ${localStatus === "selesai" ? styles.completed : ""}`}
             style={{ display: "flex", alignItems: "center" }}
           >
             {/* Kotak check di kiri title, hanya muncul saat hover */}
@@ -364,7 +376,9 @@ function TaskCard({
             {task.title}
           </h3>
           {task.description && (
-            <p className={styles.taskDescription}>{task.description}</p>
+            <p className={`${styles.taskDescription} ${localStatus === "selesai" ? styles.completed : ""}`}>
+              {task.description}
+            </p>
           )}
         </div>
 
@@ -384,7 +398,7 @@ function TaskCard({
             </div>
           )}
 
-          {/* Estimated Task Duration */}
+          {/* Estimated Task Duration
           {task.estimated_task_duration && (
             <div className={styles.detailItem}>
               <img
@@ -396,7 +410,7 @@ function TaskCard({
                 {formatEstimatedDuration(task.estimated_task_duration)}
               </span>
             </div>
-          )}
+          )} */}
 
           {/* Deadline */}
           <div className={styles.detail}>
@@ -472,6 +486,7 @@ function TaskCard({
               )}
             </div>
           </div>
+        </div>
         </div>
       </div>
 

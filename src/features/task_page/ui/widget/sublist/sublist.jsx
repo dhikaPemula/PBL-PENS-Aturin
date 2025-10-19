@@ -1,7 +1,7 @@
 import React from 'react';
 import styles from './sublist.module.css';
 import TaskCard from '../taskcard/taskcard.jsx';
-import { getStatusByName } from './status.jsx';
+import { getStatusByName, getTaskListBackground } from './status.jsx';
 import { Droppable, Draggable } from '@hello-pangea/dnd';
 import clock from '/assets/home/clock.svg';
 
@@ -102,7 +102,16 @@ function SubList({
               </div>
             </div>
             {/* Task List or Empty State */}
-            <div className={styles.taskList}>
+            <div 
+              className={styles.taskList}
+              style={{
+                backgroundColor: 
+                  task_status === 'selesai' ? '#ECF8EF' :
+                  task_status === 'terlambat' ? '#F5F5F5' :
+                  task_status === 'belum_selesai' ? '#FFF3E6' :
+                  '#FFFFFF' // default fallback
+              }}
+            >
               {showEmpty ? (
                 <div className={styles.emptyState}>
                   <img src={noDataIcon} alt="Tidak ada data" className={styles.emptyStateIcon} />

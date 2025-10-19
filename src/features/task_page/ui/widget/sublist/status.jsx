@@ -8,7 +8,8 @@ export const statuses = [
     name: "belum_selesai",
     label: "Belum Selesai", 
     foreground: "#CC6D00",
-    background: "#FFEDD9",
+    background: "#FFDAB0",
+    taskListBackground: "#FFF3E6",
     iconPath: clock
   },
   {
@@ -16,6 +17,7 @@ export const statuses = [
     label: "Belum Dikerjakan", 
     foreground: "#CC6D00",
     background: "#FFEDD9",
+    taskListBackground: "#FFF3E6",
     iconPath: clock
   },
   {
@@ -23,13 +25,15 @@ export const statuses = [
     label: "Selesai",
     foreground: "#3DA755",
     background: "#C5E9CD",
+    taskListBackground: "#ECF8EF",
     iconPath: checkCircle
   },
   {
     name: "terlambat",
     label: "Terlambat",
     foreground: "#999999",
-    background: "#E4E4E7",
+    background: "#DFDFDF",
+    taskListBackground: "#F5F5F5",
     iconPath: warningCircle
   },
 ];
@@ -58,4 +62,10 @@ export const getStatusByLabel = (label) => {
 // Fungsi helper untuk mendapatkan semua label status
 export const getStatusLabels = () => {
   return statuses.map(status => status.label);
+};
+
+// Fungsi helper untuk mendapatkan background color task list berdasarkan status
+export const getTaskListBackground = (statusName) => {
+  const status = getStatusByName(statusName);
+  return status ? status.taskListBackground : '#FFFFFF'; // fallback ke putih
 };

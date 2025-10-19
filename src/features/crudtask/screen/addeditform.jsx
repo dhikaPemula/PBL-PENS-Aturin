@@ -488,7 +488,32 @@ function AddEditForm({
                   })()}
                   onChange={(e) => {
                     const { value } = e.target;
-                    setFormData(prev => ({ ...prev, deadline_date: value }));
+                    
+                    // Check if the selected date is today
+                    const today = new Date();
+                    const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+                    
+                    let newDeadlineTime = formData.deadline_time;
+                    
+                    // If date is changed to today and there's an existing time
+                    if (value === todayStr && formData.deadline_time) {
+                      const currentDateTime = new Date();
+                      const existingDateTime = new Date(`${value}T${formData.deadline_time}`);
+                      
+                      // If existing time is in the past, set time to 1 hour from now
+                      if (existingDateTime <= currentDateTime) {
+                        const oneHourLater = new Date(currentDateTime.getTime() + 60 * 60 * 1000);
+                        const hours = String(oneHourLater.getHours()).padStart(2, '0');
+                        const minutes = String(oneHourLater.getMinutes()).padStart(2, '0');
+                        newDeadlineTime = `${hours}:${minutes}`;
+                      }
+                    }
+                    
+                    setFormData(prev => ({ 
+                      ...prev, 
+                      deadline_date: value,
+                      deadline_time: newDeadlineTime
+                    }));
                     
                     // Clear error when user selects a date
                     if (errors.deadline_date) {
@@ -496,8 +521,8 @@ function AddEditForm({
                     }
                     
                     // Real-time validation for datetime
-                    if (value && formData.deadline_time) {
-                      const deadlineDateTime = new Date(`${value}T${formData.deadline_time}`);
+                    if (value && newDeadlineTime) {
+                      const deadlineDateTime = new Date(`${value}T${newDeadlineTime}`);
                       const currentDateTime = new Date();
                       const minimumDateTime = new Date(currentDateTime.getTime() + 60000); // Add 1 minute
                       

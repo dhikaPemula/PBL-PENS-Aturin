@@ -1,9 +1,41 @@
 @import "tailwindcss";
 
+/* Drag Indicator Styles */
+.dragIndicator {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  gap: 2px;
+  width: 11px;
+  height: 15px;
+  z-index: 10;
+  opacity: 0.3;
+  transition: opacity 0.2s ease;
+  pointer-events: none;
+}
+
+.taskCard:hover .dragIndicator {
+  opacity: 0.5;
+}
+
+.dragDot {
+  width: 4px;
+  height: 4px;
+  background-color: #6b7280;
+  border-radius: 50%;
+}
+
 .taskCard {
   @apply border border-gray-200 rounded-lg p-4 m-2 shadow-sm hover:shadow-md transition-all duration-200 mb-4 cursor-grab bg-white;
   transform: scale(1);
   position: relative;
+}
+
+.taskContainer {
+  @apply ml-4 mr-4;
 }
 
 .taskCard:hover {
@@ -49,16 +81,12 @@
 }
 
 .taskContent {
-  @apply mb-4;
+  @apply mb-4 min-w-0 overflow-hidden;
 }
 
-.taskTitle {
-  @apply text-lg md:text-xl font-semibold text-gray-900 mb-2;
-}
+/* taskTitle sudah didefinisikan di bawah dengan styling yang lengkap */
 
-.taskDescription {
-  @apply text-sm md:text-base leading-relaxed;
-}
+/* taskDescription sudah didefinisikan di bawah dengan styling yang lengkap */
 
 .taskDetails {
   @apply space-y-2;
@@ -217,4 +245,20 @@
 
 .checkBoxChecked {
   /* kotak dengan icon check */
+}
+
+.taskTitle {
+  @apply text-lg md:text-xl font-semibold text-gray-900 mb-2 leading-normal break-words;
+}
+
+.taskTitle.completed {
+  @apply line-through opacity-70;
+}
+
+.taskDescription {
+  @apply text-sm md:text-base leading-relaxed mt-2 break-words whitespace-normal max-w-full;
+}
+
+.taskDescription.completed {
+  @apply line-through opacity-70;
 }
