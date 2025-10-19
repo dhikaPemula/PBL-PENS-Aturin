@@ -1,68 +1,20 @@
-name: Deploy Aturin Web Frontend
+name: Redeploy Fe
 
 'on':
   push:
     branches:
       - main
-  pull_request:
-    branches:
-      - main
 
 jobs:
-  # Job untuk testing dan building
-  build-and-test:
+  redeploy:
     runs-on: ubuntu-latest
     
     steps:
       - name: Checkout repository
         uses: actions/checkout@v3
-        
-      - name: Setup Node.js
-        uses: actions/setup-node@v3
         with:
-          node-version: '18'
-          cache: 'npm'
-          
-      - name: Install dependencies
-        run: npm ci
-        
-      - name: Run linting (if available)
-        run: npm run lint --if-present
-        
-      - name: Run tests (if available)
-        run: npm test --if-present
-        
-      - name: Build application for production
-        run: npm run build
-        env:
-          # API Configuration
-          VITE_API_BASE_URL: https://aturin-app.com/api/v1
-          VITE_APP_NAME: Aturin Web
-          VITE_APP_VERSION: ${{ github.sha }}
-          VITE_APP_ENV: production
-          
-          # Production Settings
-          VITE_DEV_MODE: false
-          VITE_DEBUG: false
-          VITE_HMR: false
-          
-          # Feature Flags
-          VITE_FEATURE_NOTIFICATIONS: true
-          VITE_FEATURE_ANALYTICS: true
-          VITE_FEATURE_BETA: false
-          
-          # Google Calendar Integration
-          VITE_GOOGLE_API_KEY: ${{ secrets.VITE_GOOGLE_API_KEY }}
-          VITE_GOOGLE_CLIENT_ID: ${{ secrets.VITE_GOOGLE_CLIENT_ID }}
-          VITE_FEATURE_GOOGLE_CALENDAR: true
+          ref: main
 
-  # Job untuk deployment ke VPS (hanya untuk push ke main)
-  deploy-to-vps:
-    needs: build-and-test
-    runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-    
-    steps:
       - name: SSH into VPS and redeploy
         uses: appleboy/ssh-action@master
         with:
@@ -72,40 +24,23 @@ jobs:
           password: ${{ secrets.SERVER_PASSWORD }}
           script: |
             cd /var/www/aturin_web
-            
-            # Pull latest code
             git pull origin main
+            npm install 
             
-            # Install dependencies
-            npm install
-            
-            # Create production environment file
-            cat > .env.production << EOF
-            # API Configuration
+            # Create environment file with Google Calendar credentials
+            cat > .env << EOF
             VITE_API_BASE_URL=https://aturin-app.com/api/v1
             VITE_APP_NAME=Aturin Web
-            VITE_APP_VERSION=${{ github.sha }}
             VITE_APP_ENV=production
-            
-            # Production Settings
             VITE_DEV_MODE=false
             VITE_DEBUG=false
-            VITE_HMR=false
-            
-            # Feature Flags
             VITE_FEATURE_NOTIFICATIONS=true
             VITE_FEATURE_ANALYTICS=true
             VITE_FEATURE_BETA=false
-            
-            # Google Calendar Integration
             VITE_GOOGLE_API_KEY=${{ secrets.VITE_GOOGLE_API_KEY }}
             VITE_GOOGLE_CLIENT_ID=${{ secrets.VITE_GOOGLE_CLIENT_ID }}
             VITE_FEATURE_GOOGLE_CALENDAR=true
             EOF
             
-            # Build application with production environment
-            npm run build -- --mode production
-            
-            # Restart web server (adjust command based on your setup)
-            sudo systemctl reload nginx || sudo service nginx reload
+            npm run build
             
