@@ -86,7 +86,7 @@ const CalendarConnectionButton = ({ className = '', size = 'medium' }) => {
         </svg>
         <div className="flex-1">
           <div className="text-sm">Belum terhubung</div>
-          <div className="text-xs text-gray-400">Login dengan Google untuk mengaktifkan sinkronisasi kalender</div>
+          <div className="text-xs text-gray-400">Silakan login terlebih dahulu</div>
         </div>
         <button
           onClick={() => window.location.href = '/auth/login'}
