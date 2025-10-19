@@ -240,18 +240,36 @@ export const CalendarProvider = ({ children }) => {
       clearError,
       // Helper methods
       isGoogleUser: () => {
-        // Prefer explicit provider flag from backend profile (if available)
+        // For development/testing: assume all logged-in users can use Google Calendar
+        // This makes it easier to test the feature
+        
+        // Check if user is authenticated (has token)
+        const token = localStorage.getItem('token');
+        if (!token) {
+          return false; // User not logged in at all
+        }
+
+        // Check backend profile first (if available)
         const authUser = calendarState.authUser;
         if (authUser) {
-          return authUser.provider === 'google' || authUser.email?.toLowerCase().includes('@gmail.com');
+          // If provider is explicitly set to google, return true
+          if (authUser.provider === 'google') {
+            return true;
+          }
+          // If email is Gmail, assume Google user
+          if (authUser.email?.toLowerCase().includes('@gmail.com')) {
+            return true;
+          }
         }
 
-        // Fallback: check calendarState.user (from gapi) or token heuristics
+        // Check if already connected to Google Calendar
         if (calendarState.user && calendarState.user.email) {
-          return calendarState.user.email.toLowerCase().includes('@gmail.com');
+          return true;
         }
 
-        return false;
+        // For now, allow all authenticated users to try Google Calendar
+        // This can be made more strict later if needed
+        return true; // Allow all logged-in users to attempt Google Calendar connection
       }
     }}>
       {children}
