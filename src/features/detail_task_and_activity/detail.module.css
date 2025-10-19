@@ -176,6 +176,26 @@
   box-shadow: 0 0 0 #9ca3af, 0 2px 4px rgba(0,0,0,0.3);
 }
 
+/* Completed Section */
+.completedSection {
+  @apply flex items-center justify-between w-full mt-4 mb-3;
+}
+
+.completedLabel {
+  color: #43B75D;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.completedDate {
+  color: #43B75D;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.4;
+  text-align: right;
+}
+
 /* Mobile Responsive */
 @media (max-width: 640px) {
   .timeFields {

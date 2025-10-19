@@ -256,6 +256,27 @@ const Detail = ({ isOpen, onClose, data, type = "activity", onEdit }) => {
               </div>
             </div>
 
+            {/* Task Completed At - hanya untuk task dan jika task_completed_at tidak null */}
+            {type === "task" && data?.task_completed_at && (
+              <div className={styles.completedSection}>
+                <span className={styles.completedLabel}>Diselesaikan pada</span>
+                <span className={styles.completedDate}>
+                  {(() => {
+                    const completedDate = new Date(data.task_completed_at);
+                    return completedDate.toLocaleDateString("id-ID", {
+                      weekday: "long",
+                      year: "numeric",
+                      month: "long",
+                      day: "numeric",
+                    }) + " pukul " + completedDate.toLocaleTimeString("id-ID", {
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    });
+                  })()}
+                </span>
+              </div>
+            )}
+
             {/* Waktu - hanya untuk activity dan hanya jika ada data waktu */}
             {type === "activity" &&
               (() => {

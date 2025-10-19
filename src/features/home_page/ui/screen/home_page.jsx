@@ -7,6 +7,7 @@ import Calendar from "../widget/calendar/calendar.jsx";
 import TaskCount from "../widget/taskcount/taskcount.jsx";
 import List from "../widget/list/list.jsx";
 import Quote from "../widget/quote/quote.jsx";
+import CalendarConnectionButton from "../../../../core/widgets/CalendarConnectionButton.jsx";
 import React from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../../../../core/auth/AuthContext.jsx"; 
@@ -69,6 +70,12 @@ function HomePage() {
             <AddSection onTaskAdded={handleDataRefresh} />
           </div>
         </div>
+        
+        {/* Calendar Connection Button */}
+        <div className={styles.calendarConnectionSection}>
+          <CalendarConnectionButton size="medium" />
+        </div>
+        
         <Search 
           onSearchChange={handleSearchChange}
           value={searchQuery}

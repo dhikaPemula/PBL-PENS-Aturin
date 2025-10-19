@@ -14,6 +14,7 @@ import Header from "./core/widgets/header/header.jsx";
 import ProtectedRoute from "./core/auth/ProtectedRoute.jsx";
 import { AuthProvider, useAuth } from "./core/auth/AuthContext.jsx";
 import { DataRefreshProvider } from './core/context/DataRefreshContext'
+import { CalendarProvider } from './core/context/CalendarContext.jsx'
 import { DragDropContext } from "@hello-pangea/dnd";
 import React, { useState, useEffect } from "react";
 import "./App.css";
@@ -239,9 +240,11 @@ function App() {
      <BrowserRouter>
       <AuthProvider>
         <DataRefreshProvider>
-          <FCMInitializer />
-          <TokenHandler />
-          <AppContent />
+          <CalendarProvider>
+            <FCMInitializer />
+            <TokenHandler />
+            <AppContent />
+          </CalendarProvider>
         </DataRefreshProvider>
       </AuthProvider>
     </BrowserRouter>

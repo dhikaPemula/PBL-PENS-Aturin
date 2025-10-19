@@ -234,9 +234,13 @@ const Register = ({ onSwitchView }) => {
               placeholder="Nama"
               value={formData.name}
               onChange={handleInputChange}
-              className="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 bg-white text-gray-900 placeholder-gray-400"
+              maxLength={20}
+              className="w-full pl-10 pr-16 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 bg-white text-gray-900 placeholder-gray-400"
               required
             />
+            <span className="absolute right-3 top-1/2 transform -translate-y-1/2 text-xs text-gray-400">
+              {formData.name.length}/20
+            </span>
           </div>
         </div>
 
