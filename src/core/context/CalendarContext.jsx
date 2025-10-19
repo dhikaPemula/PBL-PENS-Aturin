@@ -54,7 +54,7 @@ export const CalendarProvider = ({ children }) => {
       setCalendarState(prev => ({
         ...prev,
         isLoading: false,
-        error: error.message
+        error: error.message || 'Failed to initialize Google Calendar. Please check your internet connection and API configuration.'
       }));
     }
   };

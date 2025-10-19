@@ -22,28 +22,49 @@ class GoogleCalendarService {
       await this.loadGoogleAPI();
       
       // Initialize gapi client
-      await this.gapi.load('client:auth2', async () => {
-        await this.gapi.client.init({
-          apiKey: import.meta.env.VITE_GOOGLE_API_KEY,
-          clientId: import.meta.env.VITE_GOOGLE_CLIENT_ID,
-          discoveryDocs: ['https://www.googleapis.com/discovery/v1/apis/calendar/v3/rest'],
-          scope: 'https://www.googleapis.com/auth/calendar https://www.googleapis.com/auth/calendar.events'
-        });
+      await new Promise((resolve, reject) => {
+        this.gapi.load('client:auth2', async () => {
+          try {
+            // Check if environment variables are set
+            const apiKey = import.meta.env.VITE_GOOGLE_API_KEY;
+            const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
+            
+            if (!apiKey || !clientId) {
+              throw new Error('Google API credentials not configured. Please set VITE_GOOGLE_API_KEY and VITE_GOOGLE_CLIENT_ID in your environment variables.');
+            }
 
-        // Listen for sign-in state changes
-        const authInstance = this.gapi.auth2.getAuthInstance();
-        authInstance.isSignedIn.listen((isSignedIn) => {
-          this.isSignedIn = isSignedIn;
-          if (isSignedIn) {
-            this.currentUser = authInstance.currentUser.get();
+            await this.gapi.client.init({
+              apiKey: apiKey,
+              clientId: clientId,
+              discoveryDocs: ['https://www.googleapis.com/discovery/v1/apis/calendar/v3/rest'],
+              scope: 'https://www.googleapis.com/auth/calendar https://www.googleapis.com/auth/calendar.events'
+            });
+
+            // Get auth instance with null check
+            const authInstance = this.gapi.auth2.getAuthInstance();
+            if (!authInstance) {
+              throw new Error('Failed to get Google Auth instance. Check your Google API configuration.');
+            }
+
+            // Listen for sign-in state changes
+            authInstance.isSignedIn.listen((isSignedIn) => {
+              this.isSignedIn = isSignedIn;
+              if (isSignedIn) {
+                this.currentUser = authInstance.currentUser.get();
+              }
+            });
+
+            // Set initial sign-in state
+            this.isSignedIn = authInstance.isSignedIn.get();
+            if (this.isSignedIn) {
+              this.currentUser = authInstance.currentUser.get();
+            }
+            
+            resolve();
+          } catch (error) {
+            reject(error);
           }
         });
-
-        // Set initial sign-in state
-        this.isSignedIn = authInstance.isSignedIn.get();
-        if (this.isSignedIn) {
-          this.currentUser = authInstance.currentUser.get();
-        }
       });
 
       this.isInitialized = true;
@@ -86,6 +107,10 @@ class GoogleCalendarService {
 
     try {
       const authInstance = this.gapi.auth2.getAuthInstance();
+      if (!authInstance) {
+        throw new Error('Google Auth not available. Please check your API configuration.');
+      }
+      
       const user = await authInstance.signIn();
       
       this.isSignedIn = true;
@@ -107,6 +132,11 @@ class GoogleCalendarService {
 
     try {
       const authInstance = this.gapi.auth2.getAuthInstance();
+      if (!authInstance) {
+        console.warn('⚠️ Google Auth not available for sign out');
+        return;
+      }
+      
       await authInstance.signOut();
       
       this.isSignedIn = false;
@@ -123,14 +153,37 @@ class GoogleCalendarService {
    * Check if user is signed in
    */
   getSignInStatus() {
-    return {
-      isSignedIn: this.isSignedIn,
-      user: this.currentUser ? {
-        name: this.currentUser.getBasicProfile().getName(),
-        email: this.currentUser.getBasicProfile().getEmail(),
-        imageUrl: this.currentUser.getBasicProfile().getImageUrl()
-      } : null
-    };
+    if (!this.isInitialized || !this.gapi) {
+      return {
+        isSignedIn: false,
+        user: null
+      };
+    }
+
+    try {
+      const authInstance = this.gapi.auth2.getAuthInstance();
+      if (!authInstance) {
+        return {
+          isSignedIn: false,
+          user: null
+        };
+      }
+
+      return {
+        isSignedIn: this.isSignedIn,
+        user: this.currentUser ? {
+          name: this.currentUser.getBasicProfile().getName(),
+          email: this.currentUser.getBasicProfile().getEmail(),
+          imageUrl: this.currentUser.getBasicProfile().getImageUrl()
+        } : null
+      };
+    } catch (error) {
+      console.error('❌ Error getting sign-in status:', error);
+      return {
+        isSignedIn: false,
+        user: null
+      };
+    }
   }
 
   /**
