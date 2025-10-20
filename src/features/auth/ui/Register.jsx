@@ -5,7 +5,8 @@ import { useState } from "react";
 import { registerUser, loginWithGoogle } from "../services/authService";
 import { validatePassword } from "../application/passwordValidator";
 import { useNavigate } from "react-router-dom";
-import backButton from "../../../../public/assets/auth/kembali.svg"
+import backButton from "../../../../public/assets/auth/kembali.svg";
+import TermsDisclaimer from "./components/TermsDisclaimer.jsx";
 
 // Heroicons components
 const EyeIcon = ({ className }) => (
@@ -443,6 +444,9 @@ const Register = ({ onSwitchView }) => {
             Lanjutkan dengan Google
           </div>
         </button>
+
+        {/* Terms and Privacy Disclaimer */}
+        <TermsDisclaimer />
       </form>
     </div>
   );
