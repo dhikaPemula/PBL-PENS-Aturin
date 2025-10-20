@@ -13,6 +13,8 @@ import ActivityPage from "./features/activity_page/ui/screen/activity_page.jsx";
 import Header from "./core/widgets/header/header.jsx";
 import ProtectedRoute from "./core/auth/ProtectedRoute.jsx";
 import { AuthProvider, useAuth } from "./core/auth/AuthContext.jsx";
+import TermsAndConditions from "./features/legal/ui/TermsAndConditions.jsx";
+import PrivacyPolicy from "./features/legal/ui/PrivacyPolicy.jsx";
 import { DataRefreshProvider } from './core/context/DataRefreshContext'
 import { DragDropContext } from "@hello-pangea/dnd";
 import React, { useState, useEffect } from "react";
@@ -178,7 +180,10 @@ function AppContent() {
   };
 
   const isAuthPage =
-    location.pathname.startsWith("/auth") || location.pathname === "/";
+    location.pathname.startsWith("/auth") || 
+    location.pathname === "/" ||
+    location.pathname === "/terms-and-conditions" ||
+    location.pathname === "/privacy-policy";
 
   return (
     <>
@@ -204,6 +209,8 @@ function AppContent() {
             path="/auth/reset-password/:token"
             element={<AuthPage initialView="reset-password" />}
           />
+          <Route path="/terms-and-conditions" element={<TermsAndConditions />} />
+          <Route path="/privacy-policy" element={<PrivacyPolicy />} />
         </Routes>
       ) : (
         <ProtectedRoute>
