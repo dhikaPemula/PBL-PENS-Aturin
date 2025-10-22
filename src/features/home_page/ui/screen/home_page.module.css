@@ -45,6 +45,13 @@
   @apply hidden lg:block;
 }
 
+.summaryAndDesktop {
+  margin-top: 24px;
+  margin-bottom: 24px;
+}
+
 .taskCountContainer {
   @apply mb-6;
 }
+
+/* Summary positioned at top, full width */

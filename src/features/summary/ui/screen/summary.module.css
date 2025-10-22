@@ -1,0 +1,363 @@
+.summaryContainer {
+  padding-top: 20px;
+  display: flex;
+  gap: 1rem;
+  width: 100%;
+  min-height: 500px;
+}
+
+.summaryContainer > :first-child {
+  flex: 2 2 0;
+  min-width: 0;
+}
+
+.summaryContainer > :last-child {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* Bagian Kiri - Chart */
+.leftSection {
+  background: white;
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  border: 1px solid #e2e8f0;
+}
+
+.chartHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+
+.chartTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 18px;
+  font-weight: 600;
+  color: #1f2937;
+}
+
+.chartIcon {
+  font-size: 20px;
+}
+
+.dateRange {
+  color: #6b7280;
+  font-size: 14px;
+}
+
+.filterBtn {
+  background: #f3f4f6;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 14px;
+  cursor: pointer;
+  color: #374151;
+}
+
+.filterBtn:hover {
+  background: #e5e7eb;
+}
+
+/* Chart Area */
+.chartContainer {
+  display: flex;
+  height: 300px;
+  margin-bottom: 24px;
+}
+
+.yAxis {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-right: 12px;
+  min-width: 40px;
+}
+
+.yLabel {
+  font-size: 12px;
+  color: #6b7280;
+  text-align: right;
+}
+
+.chartArea {
+  flex: 1;
+  display: flex;
+  align-items: end;
+  justify-content: space-around;
+  border-left: 2px solid #e5e7eb;
+  border-bottom: 2px solid #e5e7eb;
+  padding: 0 8px;
+  gap: 8px;
+}
+
+.chartBar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+}
+
+.barContainer {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 60px;
+  border-radius: 4px 4px 0 0;
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+
+.barSegment {
+  width: 100%;
+}
+
+.xLabel {
+  font-size: 12px;
+  color: #6b7280;
+  font-weight: 500;
+}
+
+/* Legend */
+.legend {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+.legendItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.legendColor {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+.legendText {
+  color: #374151;
+  font-weight: 500;
+}
+
+.legendTime {
+  color: #6b7280;
+  margin-left: auto;
+}
+
+/* Bagian Kanan */
+.rightSection {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Produktivitas Section */
+.productivitySection {
+  background: white;
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  border: 1px solid #e2e8f0;
+}
+
+.productivityHeader {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #1f2937;
+  margin-bottom: 16px;
+}
+
+.productivityIcon {
+  font-size: 18px;
+}
+
+.productivityContent {
+  line-height: 1.6;
+}
+
+.productivityText {
+  color: #374151;
+  font-size: 14px;
+  margin-bottom: 16px;
+}
+
+.highlight {
+  color: #3b82f6;
+  font-weight: 600;
+}
+
+.topCategory {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  background: #f8fafc;
+  border-radius: 8px;
+  border-left: 4px solid #3b82f6;
+}
+
+.categoryIcon {
+  font-size: 16px;
+}
+
+.categoryLabel {
+  font-size: 12px;
+  color: #6b7280;
+  font-weight: 500;
+}
+
+.categoryInfo {
+  display: flex;
+  flex-direction: column;
+  margin-left: auto;
+  text-align: right;
+}
+
+.categoryName {
+  color: #3b82f6;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.categoryDuration {
+  color: #6b7280;
+  font-size: 12px;
+}
+
+/* Rekomendasi Section */
+.recommendationSection {
+  background: white;
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  border: 1px solid #e2e8f0;
+  flex: 1;
+}
+
+.recommendationHeader {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #1f2937;
+  margin-bottom: 16px;
+}
+
+.recommendationIcon {
+  font-size: 18px;
+}
+
+.recommendationList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.recommendationItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: #fafafa;
+}
+
+.recInfo {
+  flex: 1;
+}
+
+.recTitle {
+  color: #374151;
+  font-weight: 500;
+  font-size: 14px;
+  margin-bottom: 4px;
+}
+
+.recDetails {
+  display: flex;
+  gap: 12px;
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.recDate, .recTime {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.addBtn {
+  background: #3b82f6;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.addBtn:hover {
+  background: #2563eb;
+}
+
+/* Responsive */
+/* Desktop visibility */
+.summaryDesktop {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .summaryDesktop {
+    display: block;
+  }
+}
+
+@media (max-width: 1024px) {
+  .summaryContainer {
+    flex-direction: column;
+  }
+  
+  .rightSection {
+    width: 100%;
+  }
+  
+  .legend {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .summaryContainer {
+    padding: 12px;
+  }
+  
+  .leftSection,
+  .productivitySection,
+  .recommendationSection {
+    padding: 16px;
+  }
+  
+  .chartContainer {
+    height: 250px;
+  }
+  
+  .legend {
+    grid-template-columns: 1fr;
+  }
+}
