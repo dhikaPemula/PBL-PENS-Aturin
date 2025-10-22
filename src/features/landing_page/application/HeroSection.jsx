@@ -26,6 +26,10 @@ function HeroSection() {
     }, 100);
   };
 
+  const handleGoogleClick = () => {
+    window.open("https://play.google.com/store/apps/details?id=com.AturinJaya.pdbl&pcampaignid=web_share", "_blank");
+  };
+
   return (
     <>
       <section
@@ -55,9 +59,10 @@ function HeroSection() {
                 Coba Sekarang
               </div>
             </button>
-            <div>
+            <button onClick={handleGoogleClick}>
               <img src={GplayIcon} />
-            </div>
+            </button>
+            
           </div>
         </div>
 

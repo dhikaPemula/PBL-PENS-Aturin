@@ -99,6 +99,9 @@ function HomePage() {
             </div>
         </div>
         <Quote />
+      </div>
+
+  {/* AddSection is rendered inside headerSection for desktop; mobile FAB renders via portal inside AddSection itself. */}
         
         {/* <p>Tanggal kalender: {calendarDate.toLocaleDateString('id-ID')}</p>
         <p>Filter index: {filterIndex}</p>
@@ -113,7 +116,6 @@ function HomePage() {
           minute: '2-digit',
           second: '2-digit'
         })}</p> */}
-      </div>
     </>
   );
 }

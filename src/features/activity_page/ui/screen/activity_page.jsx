@@ -9,6 +9,7 @@ import TimelineSection from "../widget/timeline_section/timeline_section"
 import ActivityCrudPage from "../../../crudactivity/screen/activity-crud-page"
 import Alert from "../../../../core/widgets/alert/alert"
 import Toast from "../../../../core/widgets/toast/toast"
+import FAB from "../../../../core/widgets/fab/fab"
 import plusIcon from "/assets/home/addactivity.svg"
 import infoIcon from "/assets/home/warning-circle.svg"
 import calendarIcon from "/assets/activity/calendar.svg"
@@ -352,6 +353,16 @@ const ActivityPage = () => {
         type={toastConfig.type}
         duration={toastConfig.duration}
         onClose={hideToast}
+      />
+
+      {/* FAB for mobile - hide when modal is open or loading */}
+      <FAB
+        onClick={handleAddActivity}
+        icon={plusIcon}
+        ariaLabel="Tambah Aktivitas"
+        title="Tambah Aktivitas"
+        hide={isModalOpen || alertConfig.isOpen}
+        disabled={loading}
       />
     </div>
   )

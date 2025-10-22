@@ -6,6 +6,7 @@ import Toast from '../../../../../core/widgets/toast/toast.jsx';
 import { createTask } from '../../../../../core/services/api/task_api_service.js';
 import { createActivity } from '../../../../../core/services/api/activity_api_service.js';
 import React from 'react';
+import { createPortal } from 'react-dom';
 import ActivityCrudPage from '../../../../crudactivity/screen/activity-crud-page.jsx';
 
 function AddSection({ onTaskAdded }) {
@@ -13,20 +14,29 @@ function AddSection({ onTaskAdded }) {
   const [showToast, setShowToast] = React.useState(false);
   const [toastConfig, setToastConfig] = React.useState({ title: '', message: '' });
   const [isActivityModalOpen, setIsActivityModalOpen] = React.useState(false);
+  const [fabMenuOpen, setFabMenuOpen] = React.useState(false);
   
   // Cek jika layar <= 640px (max-sm)
-  const isMaxSm = typeof window !== 'undefined' && window.innerWidth <= 640;
-  const [maxSm, setMaxSm] = React.useState(isMaxSm);
+  // Initialize to false and set actual value on mount to avoid SSR/render mismatch
+  const [maxSm, setMaxSm] = React.useState(false);
 
   React.useEffect(() => {
     const handleResize = () => setMaxSm(window.innerWidth <= 640);
+    // set initial value on mount
+    handleResize();
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
+  // Handle FAB main button click (toggle menu)
+  const handleFabToggle = () => {
+    setFabMenuOpen(!fabMenuOpen);
+  };
+
   // Handle add task button click
   const handleAddTaskClick = () => {
     setIsFormOpen(true);
+    setFabMenuOpen(false); // Close menu when form opens
   };
 
   // Handle form close
@@ -77,6 +87,7 @@ function AddSection({ onTaskAdded }) {
   // Handle add activity button click
   const handleAddActivity = () => {
     setIsActivityModalOpen(true);
+    setFabMenuOpen(false); // Close menu when form opens
   };
 
   // Simpan aktivitas ke backend dan tampilkan toast
@@ -95,22 +106,66 @@ function AddSection({ onTaskAdded }) {
 
   return (
     <>
-      <div className={styles.addSection}>
-        <button 
-          className={styles.addTask + ' ' + styles.purpleButton}
-          onClick={handleAddTaskClick}
-        >
-          <img src={Tugas} alt="Tugas" className={styles.whiteIcon} />
-          {'Tambah Tugas'}
-        </button>
-        <button 
-          className={styles.addActivity + ' ' + styles.purpleButton}
-          onClick={handleAddActivity}
-        >
-          <img src={Aktivitas} alt="Aktivitas" className={styles.whiteIcon} />
-          {'Tambah Aktivitas'}
-        </button>
-      </div>
+      {/* Render FAB on small screens, keep inline buttons on larger screens */}
+      {maxSm ? (
+        // Render FAB into document.body to avoid parent stacking context/overflow issues
+        // Hide FAB when any form is open
+        (typeof document !== 'undefined' && !isFormOpen && !isActivityModalOpen)
+          ? createPortal(
+              <div className={styles.fabContainer}>
+                {/* FAB Menu Items (appear when fabMenuOpen is true) */}
+                {fabMenuOpen && (
+                  <div className={styles.fabMenu}>
+                    <button
+                      className={styles.fabMenuItem}
+                      onClick={handleAddTaskClick}
+                      aria-label="Tambah Tugas"
+                    >
+                      <img src={Tugas} alt="Tugas" className={styles.fabMenuIcon} />
+                      <span className={styles.fabMenuText}>Tambah Tugas</span>
+                    </button>
+                    <button
+                      className={styles.fabMenuItem}
+                      onClick={handleAddActivity}
+                      aria-label="Tambah Aktivitas"
+                    >
+                      <img src={Aktivitas} alt="Aktivitas" className={styles.fabMenuIcon} />
+                      <span className={styles.fabMenuText}>Tambah Aktivitas</span>
+                    </button>
+                  </div>
+                )}
+                
+                {/* Main FAB Button with Plus Icon */}
+                <button
+                  className={styles.fabButton}
+                  onClick={handleFabToggle}
+                  aria-label="Tambah"
+                  title="Tambah"
+                >
+                  <span className={styles.plusIcon}>+</span>
+                </button>
+              </div>,
+              document.body
+            )
+          : null
+      ) : (
+        <div className={styles.addSection}>
+          <button 
+            className={styles.addTask + ' ' + styles.purpleButton}
+            onClick={handleAddTaskClick}
+          >
+            <img src={Tugas} alt="Tugas" className={styles.whiteIcon} />
+            {'Tambah Tugas'}
+          </button>
+          <button 
+            className={styles.addActivity + ' ' + styles.purpleButton}
+            onClick={handleAddActivity}
+          >
+            <img src={Aktivitas} alt="Aktivitas" className={styles.whiteIcon} />
+            {'Tambah Aktivitas'}
+          </button>
+        </div>
+      )}
       {/* Modal Tambah Aktivitas */}
       <ActivityCrudPage
         isOpen={isActivityModalOpen}

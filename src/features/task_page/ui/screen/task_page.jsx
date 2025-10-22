@@ -11,6 +11,7 @@ import Toast from "../../../../core/widgets/toast/toast.jsx";
 import List from "../widget/list/list.jsx";
 import UpperSection from "../widget/uppersection/uppersection.jsx";
 import Detail from "../../../detail_task_and_activity/detail";
+import FAB from "../../../../core/widgets/fab/fab.jsx";
 
 function TaskPage() {
   const [searchQuery, setSearchQuery] = useState("");
@@ -320,6 +321,15 @@ function TaskPage() {
         data={selectedTaskForDetail}
         type="task"
         onEdit={handleEditFromDetail}
+      />
+      
+      {/* FAB for mobile - hide when form is open */}
+      <FAB
+        onClick={handleAddNewTask}
+        icon="+"
+        ariaLabel="Tambah Tugas"
+        title="Tambah Tugas"
+        hide={isAddEditFormOpen || showDetailModal}
       />
     </div>
   );
