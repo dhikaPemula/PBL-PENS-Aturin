@@ -1,5 +1,13 @@
-import React, { useState, useMemo } from "react";
-import { Chart } from "react-charts";
+import React, { useState, useMemo, useEffect } from "react";
+import { 
+  BarChart, 
+  Bar, 
+  XAxis, 
+  YAxis, 
+  CartesianGrid, 
+  Tooltip, 
+  ResponsiveContainer 
+} from "recharts";
 import styles from "./summary.module.css";
 import { useSummary } from "../../../../core/hooks/useSummary.js";
 import { categories as allCategories } from "../../../../core/widgets/badge/categories/categories.jsx";
@@ -10,11 +18,24 @@ import summaryIcon from "../../../../../public/assets/home/summary.svg";
 
 function Summary() {
   const [isFilterOpen, setIsFilterOpen] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
   const [filters, setFilters] = useState({
     type: "all",
     range: "daily",
     sort: "duration",
   });
+
+  // Handle window resize for responsive behavior
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
+    
+    handleResize(); // Initial check
+    window.addEventListener('resize', handleResize);
+    
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   // Fetch data from API with current filters
   const {
@@ -35,73 +56,40 @@ function Summary() {
     // Refresh akan terjadi otomatis karena useSummary akan re-fetch ketika filters berubah
   };
 
-  // Convert API data to react-charts format
+  // Convert API data to recharts format
   const prepareChartData = (apiData) => {
     if (!apiData) return [];
 
     const payload = apiData.data || apiData;
     if (!Array.isArray(payload.chart)) return [];
 
-    // Create datasets for each category that has data, maintain order from allCategories
-    const datasets = allCategories
-      .filter((category) => {
-        // Check if this category has any data in the chart
-        return payload.chart.some(
-          (entry) => entry.categories && entry.categories[category.name] > 0
-        );
-      })
-      .map((category, index) => ({
-        label: category.label,
-        data: payload.chart.map((entry) => {
-          const dateLabel = formatChartAxisLabel(entry.start, entry.end);
-          return {
-            primary: dateLabel,
-            secondary: entry.categories?.[category.name] || 0,
-          };
-        }),
-        // Add color directly to dataset for react-charts
-        color: category.foreground,
-      }));
+    // Convert to recharts format - each entry is an object with date and category values
+    const chartData = payload.chart.map((entry) => {
+      const dateLabel = formatChartAxisLabel(entry.start, entry.end);
+      const dataPoint = { date: dateLabel };
+      
+      // Add each category as a property
+      allCategories.forEach((category) => {
+        dataPoint[category.name] = entry.categories?.[category.name] || 0;
+      });
+      
+      return dataPoint;
+    });
 
-    console.log("Prepared datasets for react-charts with colors:", datasets);
-    return datasets;
+    console.log("Prepared data for recharts:", chartData);
+    return chartData;
   };
 
-  // React Charts configuration
-  const primaryAxis = useMemo(
-    () => ({
-      getValue: (datum) => datum.primary,
-    }),
-    []
-  );
-
-  const secondaryAxes = useMemo(
-    () => [
-      {
-        getValue: (datum) => datum.secondary,
-        stacked: true,
-      },
-    ],
-    []
-  );
-
-  // Create color mapping based on categories order
-  const getSeriesColor = useMemo(() => {
-    return (seriesIndex) => {
-      // Find the category by matching the dataset order
-      const categoryColors = allCategories
-        .filter((category) => {
-          // Only include categories that have data
-          const payload = summaryData?.data || summaryData || {};
-          if (!Array.isArray(payload.chart)) return false;
-          return payload.chart.some(
-            (entry) => entry.categories && entry.categories[category.name] > 0
-          );
-        })
-        .map((cat) => cat.foreground);
-
-      return categoryColors[seriesIndex] || "#3498DB";
-    };
+  // Get categories that have data for rendering bars
+  const categoriesWithData = useMemo(() => {
+    const payload = summaryData?.data || summaryData || {};
+    if (!Array.isArray(payload.chart)) return [];
+    
+    return allCategories.filter((category) => {
+      return payload.chart.some(
+        (entry) => entry.categories && entry.categories[category.name] > 0
+      );
+    });
   }, [summaryData]);
 
   // Helper: format start/end for chart axis (trim for daily mode)
@@ -126,12 +114,17 @@ function Summary() {
         "Des",
       ];
 
+      // Check if range is 'monthly' - show only month name
+      if (filters.range === "monthly") {
+        return monthNames[s.getMonth()];
+      }
+
       // Check if range is 'daily' - show only start date for chart axis
       if (filters.range === "daily") {
         return `${s.getDate()} ${monthNames[s.getMonth()]}`;
       }
 
-      // For other ranges, format like '6-12 Okt' if same month, otherwise '6 Okt - 12 Nov'
+      // For weekly ranges, format like '6-12 Okt' if same month, otherwise '6 Okt - 12 Nov'
       if (
         s.getMonth() === e.getMonth() &&
         s.getFullYear() === e.getFullYear()
@@ -349,32 +342,53 @@ function Summary() {
               Tidak ada data chart untuk ditampilkan
             </div>
           ) : (
-            <div style={{ width: "100%", height: "100%" }}>
-              <Chart
-                options={{
-                  data: chartData,
-                  primaryAxis,
-                  secondaryAxes,
-                  getSeriesStyle: (series) => ({
-                    color: getSeriesColor(series.index),
-                  }),
-                  getDatumStyle: (datum, status) => ({
-                    color: getSeriesColor(datum.seriesIndex),
-                  }),
-                  renderTooltip: ({ focusedDatum, getSeriesStyle }) => {
-                    if (!focusedDatum) return null;
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart
+                data={chartData}
+                margin={{
+                  top: 20,
+                  right: 20,
+                  left: 10,
+                  bottom: isMobile ? 50 : 25,
+                }}
+              >
+                <CartesianGrid strokeDasharray="3 3" />
+                <XAxis 
+                  dataKey="date" 
+                  tick={(props) => {
+                    return (
+                      <g>
+                        <text
+                          x={props.x}
+                          y={props.y}
+                          dy={16}
+                          textAnchor={isMobile ? "end" : "middle"}
+                          fill="#666"
+                          fontSize={isMobile ? 10 : 14}
+                          transform={isMobile ? `rotate(-45 ${props.x} ${props.y})` : ""}
+                        >
+                          {props.payload.value}
+                        </text>
+                      </g>
+                    );
+                  }}
+                  axisLine={false}
+                  tickLine={false}
+                  interval={0}
+                  height={isMobile ? 50 : 30}
+                />
+                <YAxis 
+                  tick={{ fontSize: 12 }}
+                  axisLine={false}
+                  tickLine={false}
+                />
+                <Tooltip 
+                  content={({ active, payload, label }) => {
+                    if (!active || !payload || !payload.length) return null;
                     
-                    // Get the series/category info from the focused datum
-                    const seriesLabel = focusedDatum.series?.label;
-                    const value = focusedDatum.secondaryValue;
-                    const dateLabel = focusedDatum.primaryValue;
-                    
-                    // Only show if the value is greater than 0
-                    if (!value || value <= 0) return null;
-                    
-                    // Find the category info
-                    const category = allCategories.find(cat => cat.label === seriesLabel);
-                    if (!category) return null;
+                    // Filter out categories with 0 values
+                    const nonZeroPayload = payload.filter(item => item.value > 0);
+                    if (nonZeroPayload.length === 0) return null;
                     
                     return (
                       <div style={{
@@ -391,52 +405,56 @@ function Summary() {
                           fontSize: '14px',
                           color: '#374151'
                         }}>
-                          {dateLabel}
+                          {label}
                         </div>
-                        <div style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'space-between',
-                          fontSize: '13px'
-                        }}>
-                          <div style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: '6px'
-                          }}>
-                            <div style={{
-                              width: '12px',
-                              height: '12px',
-                              backgroundColor: category.foreground,
-                              borderRadius: '2px'
-                            }}></div>
-                            <span style={{ color: '#6b7280' }}>{category.name}</span>
-                          </div>
-                          <span style={{ 
-                            fontWeight: '500', 
-                            color: '#374151' 
-                          }}>
-                            {filters.sort === 'frequency' ? `${value} kali` : formatDuration(value)}
-                          </span>
-                        </div>
+                        {nonZeroPayload.map((entry) => {
+                          const category = allCategories.find(cat => cat.name === entry.dataKey);
+                          if (!category) return null;
+                          
+                          return (
+                            <div key={entry.dataKey} style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'space-between',
+                              marginBottom: '4px',
+                              fontSize: '13px'
+                            }}>
+                              <div style={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: '6px'
+                              }}>
+                                <div style={{
+                                  width: '12px',
+                                  height: '12px',
+                                  backgroundColor: entry.color,
+                                  borderRadius: '2px'
+                                }}></div>
+                                <span style={{ color: '#6b7280' }}>{category.name}</span>
+                              </div>
+                              <span style={{ 
+                                fontWeight: '500', 
+                                color: '#374151' 
+                              }}>
+                                {filters.sort === 'frequency' ? `${entry.value} kali` : `${entry.value} menit`}
+                              </span>
+                            </div>
+                          );
+                        })}
                       </div>
                     );
-                  },
-                  defaultColors: allCategories
-                    .filter((category) => {
-                      // Only include categories that have data
-                      const payload = summaryData?.data || summaryData || {};
-                      if (!Array.isArray(payload.chart)) return false;
-                      return payload.chart.some(
-                        (entry) =>
-                          entry.categories &&
-                          entry.categories[category.name] > 0
-                      );
-                    })
-                    .map((cat) => cat.foreground),
-                }}
-              />
-            </div>
+                  }}
+                />
+                {categoriesWithData.map((category) => (
+                  <Bar 
+                    key={category.name}
+                    dataKey={category.name} 
+                    stackId="a" 
+                    fill={category.foreground}
+                  />
+                ))}
+              </BarChart>
+            </ResponsiveContainer>
           )}
         </div>
 
