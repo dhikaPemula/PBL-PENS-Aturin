@@ -395,9 +395,10 @@ function Summary() {
                         background: 'white',
                         border: '1px solid #e5e7eb',
                         borderRadius: '8px',
-                        padding: '12px',
+                        padding: '16px',
                         boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)',
-                        minWidth: '180px'
+                        minWidth: '220px',
+                        maxWidth: '280px'
                       }}>
                         <div style={{
                           fontWeight: '600',
@@ -416,25 +417,34 @@ function Summary() {
                               display: 'flex',
                               alignItems: 'center',
                               justifyContent: 'space-between',
-                              marginBottom: '4px',
-                              fontSize: '13px'
+                              marginBottom: '8px',
+                              fontSize: '13px',
+                              paddingLeft: '4px',
+                              paddingRight: '4px'
                             }}>
                               <div style={{
                                 display: 'flex',
                                 alignItems: 'center',
-                                gap: '6px'
+                                gap: '8px'
                               }}>
                                 <div style={{
                                   width: '12px',
                                   height: '12px',
                                   backgroundColor: entry.color,
-                                  borderRadius: '2px'
+                                  borderRadius: '2px',
+                                  flexShrink: 0
                                 }}></div>
-                                <span style={{ color: '#6b7280' }}>{category.name}</span>
+                                <span style={{ 
+                                  color: category.foreground,
+                                  textTransform: 'capitalize'
+                                }}>
+                                  {category.name}
+                                </span>
                               </div>
                               <span style={{ 
                                 fontWeight: '500', 
-                                color: '#374151' 
+                                color: '#374151',
+                                marginLeft: '12px'
                               }}>
                                 {filters.sort === 'frequency' ? `${entry.value} kali` : `${entry.value} menit`}
                               </span>
@@ -472,7 +482,12 @@ function Summary() {
                   alt={cat.name}
                   className={styles.legendIcon}
                 />
-                <span className={styles.legendName}>{cat.name}</span>
+                <span 
+                  className={styles.legendName}
+                  style={{ color: cat.color }}
+                >
+                  {cat.name}
+                </span>
               </div>
               <span className={styles.legendDuration}>
                 {formatDuration(cat.duration)}
