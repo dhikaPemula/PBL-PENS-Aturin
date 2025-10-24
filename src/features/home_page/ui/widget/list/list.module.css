@@ -57,7 +57,7 @@
 }
 
 .headerIcon {
-  @apply w-6 h-6 mr-2 flex-shrink-0;
+  @apply w-10 h-10 mr-2 flex-shrink-0;
 }
 
 .headerTitle {
@@ -81,16 +81,15 @@
   color: #5263F3;
 }
 
-.loadingState {
-  @apply text-center py-10 px-5 flex flex-col items-center gap-4;
+/* Loading State - same as task page */
+.loadingContainer {
+  @apply flex justify-center items-center py-12;
+  width: 100%;
+  min-height: 200px;
 }
 
-.loadingIcon {
-  @apply w-20 h-20 opacity-60;
-}
-
-.loadingText {
-  @apply text-gray-400 text-base font-medium;
+.loadingSpinner {
+  @apply animate-spin rounded-full h-8 w-8 border-b-2 border-[#5263F3];
 }
 
 .errorState {

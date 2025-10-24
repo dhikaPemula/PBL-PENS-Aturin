@@ -1,9 +1,51 @@
+@import "tailwindcss";
+
 .summaryContainer {
   padding-top: 20px;
   display: flex;
   gap: 1rem;
   width: 100%;
   min-height: 500px;
+}
+
+/* Loading State - same as task page */
+.loadingContainer {
+  @apply flex justify-center items-center py-12;
+  width: 100%;
+  min-height: 400px;
+}
+
+.loadingSpinner {
+  @apply animate-spin rounded-full h-8 w-8 border-b-2 border-[#5263F3];
+}
+
+/* Error State */
+.errorState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  background: white;
+  border-radius: 12px;
+  border: 1px solid #ef4444;
+  flex: 1;
+  text-align: center;
+}
+
+.retryButton {
+  margin-top: 1rem;
+  padding: 0.5rem 1rem;
+  background: #3b82f6;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.retryButton:hover {
+  background: #2563eb;
 }
 
 .summaryContainer > :first-child {
@@ -42,7 +84,14 @@
 }
 
 .chartIcon {
-  font-size: 20px;
+  width: 40px;
+  height: 40px;
+}
+
+.rightGroup {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 
 .dateRange {
@@ -51,24 +100,33 @@
 }
 
 .filterBtn {
-  background: #f3f4f6;
-  border: 1px solid #d1d5db;
+  background: white;
+  border: 1px solid #E4E4E7;
   border-radius: 8px;
   padding: 6px 12px;
   font-size: 14px;
   cursor: pointer;
-  color: #374151;
+  color: #999999;
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .filterBtn:hover {
-  background: #e5e7eb;
+  background: #f9f9f9;
+}
+
+.filterIcon {
+  width: 16px;
+  height: 16px;
 }
 
 /* Chart Area */
 .chartContainer {
   display: flex;
-  height: 300px;
+  height: 340px;
   margin-bottom: 24px;
+  width: 100%;
 }
 
 .yAxis {
@@ -92,7 +150,7 @@
   justify-content: space-around;
   border-left: 2px solid #e5e7eb;
   border-bottom: 2px solid #e5e7eb;
-  padding: 0 8px;
+  padding: 30px 8px 0 8px;
   gap: 8px;
 }
 
@@ -108,13 +166,31 @@
   flex-direction: column;
   width: 100%;
   max-width: 60px;
+  min-height: 2px; /* Ensure minimum visibility */
   border-radius: 4px 4px 0 0;
   overflow: hidden;
   margin-bottom: 8px;
+  position: relative;
+  background-color: #f3f4f6; /* Background color for empty bars */
 }
 
 .barSegment {
   width: 100%;
+}
+
+.barValue {
+  position: absolute;
+  top: -20px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 10px;
+  font-weight: 600;
+  color: #374151;
+  background: rgba(255, 255, 255, 0.9);
+  padding: 2px 6px;
+  border-radius: 4px;
+  border: 1px solid #e5e7eb;
+  white-space: nowrap;
 }
 
 .xLabel {
@@ -126,31 +202,96 @@
 /* Legend */
 .legend {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 12px;
+  margin-top: 16px;
 }
 
-.legendItem {
+@media (max-width: 768px) {
+  .legend {
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 8px;
+  }
+}
+
+.legendCard {
   display: flex;
   align-items: center;
-  gap: 8px;
+  justify-content: space-between;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 12px 16px;
+  transition: all 0.2s ease;
+}
+
+.legendCardEmpty {
+  background: #f8fafc;
+  opacity: 0.7;
+}
+
+@media (max-width: 768px) {
+  .legendCard {
+    padding: 10px 12px;
+  }
+}
+
+.legendCard:hover {
+  border-color: #cbd5e1;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.legendLeft {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+}
+
+@media (max-width: 768px) {
+  .legendLeft {
+    gap: 10px;
+  }
+}
+
+.legendIcon {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+@media (max-width: 768px) {
+  .legendIcon {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+.legendName {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1f2937;
+}
+
+@media (max-width: 768px) {
+  .legendName {
+    font-size: 13px;
+  }
+}
+
+.legendDuration {
   font-size: 12px;
-}
-
-.legendColor {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-}
-
-.legendText {
-  color: #374151;
-  font-weight: 500;
-}
-
-.legendTime {
   color: #6b7280;
-  margin-left: auto;
+  font-weight: 500;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+@media (max-width: 768px) {
+  .legendDuration {
+    font-size: 11px;
+  }
 }
 
 /* Bagian Kanan */
@@ -317,17 +458,6 @@
 }
 
 /* Responsive */
-/* Desktop visibility */
-.summaryDesktop {
-  display: none;
-}
-
-@media (min-width: 1024px) {
-  .summaryDesktop {
-    display: block;
-  }
-}
-
 @media (max-width: 1024px) {
   .summaryContainer {
     flex-direction: column;
