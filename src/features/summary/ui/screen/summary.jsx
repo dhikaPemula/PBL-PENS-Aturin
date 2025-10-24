@@ -1,40 +1,308 @@
-import React from "react";
+import React, { useState, useMemo } from "react";
+import { Chart } from "react-charts";
 import styles from "./summary.module.css";
+import { useSummary } from "../../../../core/hooks/useSummary.js";
+import { categories as allCategories } from "../../../../core/widgets/badge/categories/categories.jsx";
+import { useTaskAutoRefresh } from "../../../../core/hooks/useGlobalTaskRefresh";
+import SummaryFilter from "../widget/filter.jsx";
+import filterIcon from "../../../../../public/assets/home/filter-list.svg";
+import summaryIcon from "../../../../../public/assets/home/summary.svg";
 
 function Summary() {
-  // Data untuk chart distribusi waktu
-  const chartData = [
-    { day: 'Sen', akademik: 35, hiburan: 5, pekerjaan: 10, olahraga: 15, sosial: 8, spiritual: 12, pribadi: 10, istirahat: 5 },
-    { day: 'Sel', akademik: 30, hiburan: 8, pekerjaan: 12, olahraga: 10, sosial: 10, spiritual: 15, pribadi: 8, istirahat: 7 },
-    { day: 'Rab', akademik: 40, hiburan: 10, pekerjaan: 8, olahraga: 8, sosial: 6, spiritual: 10, pribadi: 12, istirahat: 6 },
-    { day: 'Kam', akademik: 25, hiburan: 15, pekerjaan: 20, olahraga: 5, sosial: 12, spiritual: 8, pribadi: 10, istirahat: 5 },
-    { day: 'Jum', akademik: 45, hiburan: 8, pekerjaan: 15, olahraga: 12, sosial: 10, spiritual: 5, pribadi: 3, istirahat: 2 },
-    { day: 'Sab', akademik: 20, hiburan: 20, pekerjaan: 5, olahraga: 15, sosial: 20, spiritual: 10, pribadi: 8, istirahat: 2 },
-    { day: 'Min', akademik: 15, hiburan: 25, pekerjaan: 3, olahraga: 10, sosial: 15, spiritual: 20, pribadi: 10, istirahat: 2 }
-  ];
+  const [isFilterOpen, setIsFilterOpen] = useState(false);
+  const [filters, setFilters] = useState({
+    type: "all",
+    range: "daily",
+    sort: "duration",
+  });
 
-  // Data kategori dengan warna
-  const categories = [
-    { name: 'Akademik', color: '#3B82F6', time: '1 jam, 3 menit' },
-    { name: 'Hiburan', color: '#8B5CF6', time: '32 menit' },
-    { name: 'Pekerjaan', color: '#DC2626', time: '4 jam, 3 menit' },
-    { name: 'Olahraga', color: '#F59E0B', time: '4 jam, 18 menit' },
-    { name: 'Sosial', color: '#F97316', time: '1 jam, 3 menit' },
-    { name: 'Spiritual', color: '#10B981', time: '1 jam, 3 menit' },
-    { name: 'Pribadi', color: '#EAB308', time: '1 jam, 3 menit' },
-    { name: 'Istirahat', color: '#6366F1', time: '1 jam, 3 menit' }
-  ];
+  // Fetch data from API with current filters
+  const {
+    data: summaryData,
+    loading,
+    error,
+    refresh,
+  } = useSummary({
+    ...filters,
+    autoFetch: true,
+  });
+
+  // Auto-refresh when data changes (tasks/activities added/updated)
+  useTaskAutoRefresh(refresh);
+
+  const handleFilterApply = (newFilters) => {
+    setFilters(newFilters);
+    // Refresh akan terjadi otomatis karena useSummary akan re-fetch ketika filters berubah
+  };
+
+  // Convert API data to react-charts format
+  const prepareChartData = (apiData) => {
+    if (!apiData) return [];
+
+    const payload = apiData.data || apiData;
+    if (!Array.isArray(payload.chart)) return [];
+
+    // Create datasets for each category that has data, maintain order from allCategories
+    const datasets = allCategories
+      .filter((category) => {
+        // Check if this category has any data in the chart
+        return payload.chart.some(
+          (entry) => entry.categories && entry.categories[category.name] > 0
+        );
+      })
+      .map((category, index) => ({
+        label: category.label,
+        data: payload.chart.map((entry) => {
+          const dateLabel = formatChartAxisLabel(entry.start, entry.end);
+          return {
+            primary: dateLabel,
+            secondary: entry.categories?.[category.name] || 0,
+          };
+        }),
+        // Add color directly to dataset for react-charts
+        color: category.foreground,
+      }));
+
+    console.log("Prepared datasets for react-charts with colors:", datasets);
+    return datasets;
+  };
+
+  // React Charts configuration
+  const primaryAxis = useMemo(
+    () => ({
+      getValue: (datum) => datum.primary,
+    }),
+    []
+  );
+
+  const secondaryAxes = useMemo(
+    () => [
+      {
+        getValue: (datum) => datum.secondary,
+        stacked: true,
+      },
+    ],
+    []
+  );
+
+  // Create color mapping based on categories order
+  const getSeriesColor = useMemo(() => {
+    return (seriesIndex) => {
+      // Find the category by matching the dataset order
+      const categoryColors = allCategories
+        .filter((category) => {
+          // Only include categories that have data
+          const payload = summaryData?.data || summaryData || {};
+          if (!Array.isArray(payload.chart)) return false;
+          return payload.chart.some(
+            (entry) => entry.categories && entry.categories[category.name] > 0
+          );
+        })
+        .map((cat) => cat.foreground);
+
+      return categoryColors[seriesIndex] || "#3498DB";
+    };
+  }, [summaryData]);
+
+  // Helper: format start/end for chart axis (trim for daily mode)
+  function formatChartAxisLabel(startStr, endStr) {
+    try {
+      const s = new Date(startStr);
+      const e = new Date(endStr);
+
+      // Indonesian month names mapping
+      const monthNames = [
+        "Jan",
+        "Feb",
+        "Mar",
+        "Apr",
+        "Mei",
+        "Jun",
+        "Jul",
+        "Agu",
+        "Sep",
+        "Okt",
+        "Nov",
+        "Des",
+      ];
+
+      // Check if range is 'daily' - show only start date for chart axis
+      if (filters.range === "daily") {
+        return `${s.getDate()} ${monthNames[s.getMonth()]}`;
+      }
+
+      // For other ranges, format like '6-12 Okt' if same month, otherwise '6 Okt - 12 Nov'
+      if (
+        s.getMonth() === e.getMonth() &&
+        s.getFullYear() === e.getFullYear()
+      ) {
+        return `${s.getDate()}-${e.getDate()} ${monthNames[s.getMonth()]}`;
+      }
+      return `${s.getDate()} ${monthNames[s.getMonth()]} - ${e.getDate()} ${
+        monthNames[e.getMonth()]
+      }`;
+    } catch (err) {
+      return startStr || "";
+    }
+  }
+
+  // Helper: format start/end for header (always show full range)
+  function formatDateRangeLabel(startStr, endStr) {
+    try {
+      const s = new Date(startStr);
+      const e = new Date(endStr);
+
+      // Indonesian month names mapping
+      const monthNames = [
+        "Jan",
+        "Feb",
+        "Mar",
+        "Apr",
+        "Mei",
+        "Jun",
+        "Jul",
+        "Agu",
+        "Sep",
+        "Okt",
+        "Nov",
+        "Des",
+      ];
+
+      // Always show full range for header (no daily trimming)
+      if (
+        s.getMonth() === e.getMonth() &&
+        s.getFullYear() === e.getFullYear()
+      ) {
+        return `${s.getDate()}-${e.getDate()} ${monthNames[s.getMonth()]}`;
+      }
+      return `${s.getDate()} ${monthNames[s.getMonth()]} - ${e.getDate()} ${
+        monthNames[e.getMonth()]
+      }`;
+    } catch (err) {
+      return startStr || "";
+    }
+  }
+
+  // Use API data if available
+  const chartData = prepareChartData(summaryData);
+
+  // Debug: log the data to check what we're receiving
+  console.log("Summary Data received:", summaryData);
+  console.log("Processed Chart Data (for react-charts):", chartData);
+  console.log(
+    "Color mapping for chart:",
+    chartData.map((dataset, index) => ({
+      category: dataset.label,
+      color: dataset.color,
+      index,
+    }))
+  );
+
+  // Data kategori - ONLY use chart data for categories mapping
+  const payload = summaryData?.data || summaryData || {};
+
+  // Create map of API data by category name FROM CHART DATA ONLY
+  const apiDataMap = {};
+  if (Array.isArray(payload.chart)) {
+    // Calculate totals from chart data only
+    payload.chart.forEach((entry) => {
+      if (entry.categories) {
+        Object.keys(entry.categories).forEach((categoryKey) => {
+          apiDataMap[categoryKey] =
+            (apiDataMap[categoryKey] || 0) + entry.categories[categoryKey];
+        });
+      }
+    });
+  }
+
+  // Generate categories using allCategories as master list
+  const categories = allCategories.map((cat) => ({
+    name: cat.label,
+    key: cat.name,
+    color: cat.foreground,
+    iconPath: cat.iconPath,
+    duration: apiDataMap[cat.name] || 0, // Use CHART data only
+    hasData: (apiDataMap[cat.name] || 0) > 0,
+  }))
+  // Sort categories by duration/frequency (descending order)
+  .sort((a, b) => b.duration - a.duration);
+
+  // Debug: log categories after initialization
+  console.log("Categories mapping (from CHART data only):", categories);
+  console.log("Chart data totals by category:", apiDataMap);
+  if (payload.summary) {
+    console.log("Summary data (NOT USED for visualization):", payload.summary);
+  }
+
+  function formatDuration(minutesRaw) {
+    if (!minutesRaw && minutesRaw !== 0) return "-";
+    const minutes = Number(minutesRaw) || 0;
+
+    // Check if current sort filter is 'frequency' to use 'kali' instead of 'menit'
+    const isFrequencyMode = filters.sort === "frequency";
+
+    if (isFrequencyMode) {
+      // For frequency mode, show as "X kali"
+      return `${minutes} kali`;
+    }
+
+    // Default time format
+    if (minutes < 60) return `${minutes} menit`;
+    const h = Math.floor(minutes / 60);
+    const m = minutes % 60;
+    if (m === 0) return `${h} jam`;
+    return `${h} jam, ${m} menit`;
+  }
 
   // Data rekomendasi
-  const recommendations = [
-    { title: 'Lari Pagi Konsisten', date: '12/02/2025', time: '19:00 - 22:00', priority: 'high' },
-    { title: 'Lari Pagi Konsisten', date: '13/02/2025', time: '19:00 - 22:00', priority: 'high' },
-    { title: 'Lari Pagi Konsisten', date: '14/02/2025', time: '19:00 - 22:00', priority: 'high' }
-  ];
+  const recommendations = payload.recommendations || [];
 
-  const maxValue = Math.max(...chartData.map(d => 
-    d.akademik + d.hiburan + d.pekerjaan + d.olahraga + d.sosial + d.spiritual + d.pribadi + d.istirahat
-  ));
+  // Compute dynamic date range from chart data
+  const getDateRangeLabel = () => {
+    if (!Array.isArray(payload.chart) || payload.chart.length === 0) {
+      return "Tidak ada data";
+    }
+
+    // Get the first and last dates from chart data
+    const firstEntry = payload.chart[0];
+    const lastEntry = payload.chart[payload.chart.length - 1];
+
+    if (!firstEntry || !lastEntry) {
+      return "Tidak ada data";
+    }
+
+    // Use existing formatDateRangeLabel function
+    return formatDateRangeLabel(firstEntry.start, lastEntry.end);
+  };
+
+  const dateRangeLabel = getDateRangeLabel();
+
+  console.log("Dynamic date range label:", dateRangeLabel);
+
+  // Loading state
+  if (loading) {
+    return (
+      <div className={styles.summaryContainer}>
+        <div className={styles.loadingContainer}>
+          <div className={styles.loadingSpinner}></div>
+        </div>
+      </div>
+    );
+  }
+
+  // Error state - only show if there's an error AND no data available
+  if (error && !summaryData) {
+    return (
+      <div className={styles.summaryContainer}>
+        <div className={styles.errorState}>
+          <p>❌ {error}</p>
+          <button onClick={refresh} className={styles.retryButton}>
+            Coba Lagi
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className={styles.summaryContainer}>
@@ -42,50 +310,155 @@ function Summary() {
       <div className={styles.leftSection}>
         <div className={styles.chartHeader}>
           <div className={styles.chartTitle}>
-            <span className={styles.chartIcon}>📊</span>
+            <img
+              src={summaryIcon}
+              alt="Chart"
+              className={styles.chartIcon}
+            />
             <span>Distribusi Waktu</span>
           </div>
-          <div className={styles.dateRange}>7-13 April 2025</div>
-          <button className={styles.filterBtn}>Filter</button>
+          <div className={styles.rightGroup}>
+            <div className={styles.dateRange}>{dateRangeLabel || "—"}</div>
+            <button
+              className={styles.filterBtn}
+              onClick={() => setIsFilterOpen(true)}
+            >
+              <img 
+                src={filterIcon} 
+                alt="Filter" 
+                className={styles.filterIcon} 
+              />
+              Filter
+            </button>
+          </div>
         </div>
 
         <div className={styles.chartContainer}>
-          <div className={styles.yAxis}>
-            {[60, 50, 40, 30, 20, 10, 0].map(val => (
-              <div key={val} className={styles.yLabel}>{val}</div>
-            ))}
-          </div>
-          
-          <div className={styles.chartArea}>
-            {chartData.map((data, index) => {
-              const total = data.akademik + data.hiburan + data.pekerjaan + data.olahraga + data.sosial + data.spiritual + data.pribadi + data.istirahat;
-              const heightPercent = (total / maxValue) * 100;
-              
-              return (
-                <div key={data.day} className={styles.chartBar}>
-                  <div className={styles.barContainer} style={{ height: `${heightPercent}%` }}>
-                    <div className={styles.barSegment} style={{ backgroundColor: '#3B82F6', height: `${(data.akademik/total)*100}%` }}></div>
-                    <div className={styles.barSegment} style={{ backgroundColor: '#8B5CF6', height: `${(data.hiburan/total)*100}%` }}></div>
-                    <div className={styles.barSegment} style={{ backgroundColor: '#DC2626', height: `${(data.pekerjaan/total)*100}%` }}></div>
-                    <div className={styles.barSegment} style={{ backgroundColor: '#F59E0B', height: `${(data.olahraga/total)*100}%` }}></div>
-                    <div className={styles.barSegment} style={{ backgroundColor: '#F97316', height: `${(data.sosial/total)*100}%` }}></div>
-                    <div className={styles.barSegment} style={{ backgroundColor: '#10B981', height: `${(data.spiritual/total)*100}%` }}></div>
-                    <div className={styles.barSegment} style={{ backgroundColor: '#EAB308', height: `${(data.pribadi/total)*100}%` }}></div>
-                    <div className={styles.barSegment} style={{ backgroundColor: '#6366F1', height: `${(data.istirahat/total)*100}%` }}></div>
-                  </div>
-                  <div className={styles.xLabel}>{data.day}</div>
-                </div>
-              );
-            })}
-          </div>
+          {chartData.length === 0 ? (
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                width: "100%",
+                height: "300px",
+                color: "#6b7280",
+                fontSize: "14px",
+              }}
+            >
+              Tidak ada data chart untuk ditampilkan
+            </div>
+          ) : (
+            <div style={{ width: "100%", height: "100%" }}>
+              <Chart
+                options={{
+                  data: chartData,
+                  primaryAxis,
+                  secondaryAxes,
+                  getSeriesStyle: (series) => ({
+                    color: getSeriesColor(series.index),
+                  }),
+                  getDatumStyle: (datum, status) => ({
+                    color: getSeriesColor(datum.seriesIndex),
+                  }),
+                  renderTooltip: ({ focusedDatum, getSeriesStyle }) => {
+                    if (!focusedDatum) return null;
+                    
+                    // Get the series/category info from the focused datum
+                    const seriesLabel = focusedDatum.series?.label;
+                    const value = focusedDatum.secondaryValue;
+                    const dateLabel = focusedDatum.primaryValue;
+                    
+                    // Only show if the value is greater than 0
+                    if (!value || value <= 0) return null;
+                    
+                    // Find the category info
+                    const category = allCategories.find(cat => cat.label === seriesLabel);
+                    if (!category) return null;
+                    
+                    return (
+                      <div style={{
+                        background: 'white',
+                        border: '1px solid #e5e7eb',
+                        borderRadius: '8px',
+                        padding: '12px',
+                        boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)',
+                        minWidth: '180px'
+                      }}>
+                        <div style={{
+                          fontWeight: '600',
+                          marginBottom: '8px',
+                          fontSize: '14px',
+                          color: '#374151'
+                        }}>
+                          {dateLabel}
+                        </div>
+                        <div style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          fontSize: '13px'
+                        }}>
+                          <div style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '6px'
+                          }}>
+                            <div style={{
+                              width: '12px',
+                              height: '12px',
+                              backgroundColor: category.foreground,
+                              borderRadius: '2px'
+                            }}></div>
+                            <span style={{ color: '#6b7280' }}>{category.name}</span>
+                          </div>
+                          <span style={{ 
+                            fontWeight: '500', 
+                            color: '#374151' 
+                          }}>
+                            {filters.sort === 'frequency' ? `${value} kali` : formatDuration(value)}
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  },
+                  defaultColors: allCategories
+                    .filter((category) => {
+                      // Only include categories that have data
+                      const payload = summaryData?.data || summaryData || {};
+                      if (!Array.isArray(payload.chart)) return false;
+                      return payload.chart.some(
+                        (entry) =>
+                          entry.categories &&
+                          entry.categories[category.name] > 0
+                      );
+                    })
+                    .map((cat) => cat.foreground),
+                }}
+              />
+            </div>
+          )}
         </div>
 
         <div className={styles.legend}>
-          {categories.map(cat => (
-            <div key={cat.name} className={styles.legendItem}>
-              <span className={styles.legendColor} style={{ backgroundColor: cat.color }}></span>
-              <span className={styles.legendText}>{cat.name}</span>
-              <span className={styles.legendTime}>{cat.time}</span>
+          {categories.map((cat) => (
+            <div
+              key={cat.key}
+              className={`${styles.legendCard} ${
+                !cat.hasData ? styles.legendCardEmpty : ""
+              }`}
+            >
+              <div className={styles.legendLeft}>
+                <img
+                  src={cat.iconPath}
+                  alt={cat.name}
+                  className={styles.legendIcon}
+                />
+                <span className={styles.legendName}>{cat.name}</span>
+              </div>
+              <span className={styles.legendDuration}>
+                {formatDuration(cat.duration)}
+              </span>
             </div>
           ))}
         </div>
@@ -100,17 +473,38 @@ function Summary() {
             <span>Ringkasan Produktivitas</span>
           </div>
           <div className={styles.productivityContent}>
-            <p className={styles.productivityText}>
-              Minggu ini kamu paling mendominasi adalah <span className={styles.highlight}>Akademik</span> dengan total <span className={styles.highlight}>12 jam</span>. Kamu berhasil fokus apa yang kamu inginkan, lanjutkan, tapi jangan lupa napas juga ya!
-            </p>
-            <div className={styles.topCategory}>
-              <span className={styles.categoryIcon}>🏆</span>
-              <span className={styles.categoryLabel}>Top Kategori</span>
-              <div className={styles.categoryInfo}>
-                <span className={styles.categoryName}>Akademik</span>
-                <span className={styles.categoryDuration}>1 jam, 3 menit</span>
-              </div>
-            </div>
+            {categories.length > 0 ? (
+              <>
+                <p className={styles.productivityText}>
+                  Minggu ini kamu paling mendominasi adalah{" "}
+                  <span className={styles.highlight}>
+                    {categories[0]?.name}
+                  </span>{" "}
+                  dengan total{" "}
+                  <span className={styles.highlight}>
+                    {formatDuration(categories[0]?.duration)}
+                  </span>
+                  . Kamu berhasil fokus apa yang kamu inginkan, lanjutkan, tapi
+                  jangan lupa napas juga ya!
+                </p>
+                <div className={styles.topCategory}>
+                  <span className={styles.categoryIcon}>🏆</span>
+                  <span className={styles.categoryLabel}>Top Kategori</span>
+                  <div className={styles.categoryInfo}>
+                    <span className={styles.categoryName}>
+                      {categories[0]?.name}
+                    </span>
+                    <span className={styles.categoryDuration}>
+                      {formatDuration(categories[0]?.duration)}
+                    </span>
+                  </div>
+                </div>
+              </>
+            ) : (
+              <p className={styles.productivityText}>
+                Belum ada data aktivitas minggu ini.
+              </p>
+            )}
           </div>
         </div>
 
@@ -121,21 +515,35 @@ function Summary() {
             <span>Rekomendasi untuk kamu</span>
           </div>
           <div className={styles.recommendationList}>
-            {recommendations.map((rec, index) => (
-              <div key={index} className={styles.recommendationItem}>
-                <div className={styles.recInfo}>
-                  <div className={styles.recTitle}>{rec.title}</div>
-                  <div className={styles.recDetails}>
-                    <span className={styles.recDate}>📅 {rec.date}</span>
-                    <span className={styles.recTime}>🕐 {rec.time}</span>
+            {recommendations.length > 0 ? (
+              recommendations.map((rec, index) => (
+                <div key={index} className={styles.recommendationItem}>
+                  <div className={styles.recInfo}>
+                    <div className={styles.recTitle}>{rec.title}</div>
+                    <div className={styles.recDetails}>
+                      <span className={styles.recDate}>📅 {rec.date}</span>
+                      <span className={styles.recTime}>🕐 {rec.time}</span>
+                    </div>
                   </div>
+                  <button className={styles.addBtn}>+ Tambah</button>
                 </div>
-                <button className={styles.addBtn}>+ Tambah</button>
-              </div>
-            ))}
+              ))
+            ) : (
+              <p className={styles.productivityText}>
+                Belum ada rekomendasi tersedia.
+              </p>
+            )}
           </div>
         </div>
       </div>
+
+      {/* Filter Modal */}
+      <SummaryFilter
+        isOpen={isFilterOpen}
+        onClose={() => setIsFilterOpen(false)}
+        onApply={handleFilterApply}
+        currentFilters={filters}
+      />
     </div>
   );
 }

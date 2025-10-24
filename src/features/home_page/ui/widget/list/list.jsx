@@ -11,6 +11,7 @@ import jadwalIcon from "/assets/home/list/jadwal.svg";
 import taskIcon from "/assets/home/list/task.svg";
 import activityIcon from "/assets/home/list/activity.svg";
 import Activity from "../../../../../core/models/activity";
+import calendarIcon from "/assets/home/calendar-jadwal.svg";
 
 function List({ currentIndex, searchQuery = "", selectedDate, refreshTrigger }) {
   const {
@@ -454,13 +455,13 @@ function List({ currentIndex, searchQuery = "", selectedDate, refreshTrigger }) 
   const getHeaderIcon = () => {
     switch (currentIndex) {
       case 0:
-        return jadwalIcon; // Jadwal icon
+        return calendarIcon; // Jadwal icon
       case 1:
-        return taskIcon; // Task icon
+        return calendarIcon; // Task icon
       case 2:
-        return activityIcon; // Activity icon
+        return calendarIcon; // Activity icon
       default:
-        return jadwalIcon;
+        return calendarIcon;
     }
   };
 
@@ -471,8 +472,8 @@ function List({ currentIndex, searchQuery = "", selectedDate, refreshTrigger }) 
           <span className={styles.headerTitle}>{title}</span>
         </div>
         <div className={styles.listContainer}>
-          <div className={styles.loadingState}>
-            <span className={styles.loadingText}>Memuat...</span>
+          <div className={styles.loadingContainer}>
+            <div className={styles.loadingSpinner}></div>
           </div>
         </div>
       </div>
