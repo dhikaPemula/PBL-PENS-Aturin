@@ -18,8 +18,12 @@ import {
   updateActivity,
   deleteActivity,
 } from "../../../../core/services/api/activity_api_service"
+import { useDataRefresh } from "../../../../core/context/DataRefreshContext"
 
 const ActivityPage = () => {
+  // Get refresh triggers from context
+  const { triggerActivityRefresh } = useDataRefresh();
+  
   // Ambil tanggal hari ini dengan timezone lokal (misal Asia/Jakarta)
   const today = (() => {
     const now = new Date();
@@ -183,6 +187,10 @@ const ActivityPage = () => {
       }
       
       await deleteActivity(slug)
+      
+      // Trigger global activity refresh
+      triggerActivityRefresh();
+      
       await loadActivities()
       hideAlert()
       showToast("Berhasil", "Aktivitas berhasil dihapus")
@@ -229,6 +237,9 @@ const ActivityPage = () => {
         await createActivity(activityData)
         showToast("Berhasil", "Aktivitas berhasil ditambahkan")
       }
+
+      // Trigger global activity refresh
+      triggerActivityRefresh();
 
       setIsModalOpen(false)
       setEditingActivity(null)
