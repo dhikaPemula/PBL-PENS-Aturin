@@ -1,24 +1,52 @@
 import React, { useState, useMemo, useEffect } from "react";
-import { 
-  BarChart, 
-  Bar, 
-  XAxis, 
-  YAxis, 
-  CartesianGrid, 
-  Tooltip, 
-  ResponsiveContainer 
+import {
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
 } from "recharts";
 import styles from "./summary.module.css";
 import { useSummary } from "../../../../core/hooks/useSummary.js";
+import { getProductivitySummary, getActivityRecommendations } from "../../../../core/services/api/summary_api_service.js";
+import { createActivity } from "../../../../core/services/api/activity_api_service.js";
 import { categories as allCategories } from "../../../../core/widgets/badge/categories/categories.jsx";
+import Badge from "../../../../core/widgets/badge/buildbadge/badge.jsx";
 import { useTaskAutoRefresh } from "../../../../core/hooks/useGlobalTaskRefresh";
+import { useDataRefresh } from "../../../../core/context/DataRefreshContext";
 import SummaryFilter from "../widget/filter.jsx";
+import UserPreference from "../../../user_preference/screen/user-preference.jsx";
+import ActivityCrudPage from "../../../crudactivity/screen/activity-crud-page.jsx";
+import Toast from "../../../../core/widgets/toast/toast.jsx";
 import filterIcon from "../../../../../public/assets/home/filter-list.svg";
 import summaryIcon from "../../../../../public/assets/home/summary.svg";
+import ringkasanIcon from "../../../../../public/assets/home/ringkasan.svg";
+import awardIcon from "../../../../../public/assets/home/award.svg";
+import lampIcon from "../../../../../public/assets/home/lamp-on.svg";
+import calendarIcon from "../../../../../public/assets/home/jadwal.svg";
+import clockIcon from "../../../../../public/assets/home/clock.svg";
 
 function Summary() {
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
+  const [productivityData, setProductivityData] = useState(null);
+  const [productivityLoading, setProductivityLoading] = useState(false);
+  const [productivityError, setProductivityError] = useState(null);
+  const [recommendationsData, setRecommendationsData] = useState(null);
+  const [recommendationsLoading, setRecommendationsLoading] = useState(false);
+  const [recommendationsError, setRecommendationsError] = useState(null);
+  const [showUserPreference, setShowUserPreference] = useState(false);
+  const [showActivityCrud, setShowActivityCrud] = useState(false);
+  const [selectedRecommendation, setSelectedRecommendation] = useState(null);
+  const [toastConfig, setToastConfig] = useState({
+    isOpen: false,
+    title: "",
+    message: "",
+    type: "success",
+    duration: 3000,
+  });
   const [filters, setFilters] = useState({
     type: "all",
     range: "daily",
@@ -30,11 +58,11 @@ function Summary() {
     const handleResize = () => {
       setIsMobile(window.innerWidth < 768);
     };
-    
+
     handleResize(); // Initial check
-    window.addEventListener('resize', handleResize);
-    
-    return () => window.removeEventListener('resize', handleResize);
+    window.addEventListener("resize", handleResize);
+
+    return () => window.removeEventListener("resize", handleResize);
   }, []);
 
   // Fetch data from API with current filters
@@ -48,12 +76,149 @@ function Summary() {
     autoFetch: true,
   });
 
-  // Auto-refresh when data changes (tasks/activities added/updated)
-  useTaskAutoRefresh(refresh);
+  // Get refresh triggers for both tasks and activities
+  const { taskRefreshTrigger, activityRefreshTrigger } = useDataRefresh();
+
+  // Fetch productivity summary with same filters as chart
+  const fetchProductivityData = async (filterParams = filters) => {
+    try {
+      setProductivityLoading(true);
+      setProductivityError(null);
+      
+      const result = await getProductivitySummary({
+        type: filterParams.type,
+        range: filterParams.range,
+        sort: filterParams.sort,
+      });
+      
+      console.log('Productivity Summary API Response:', result);
+      setProductivityData(result);
+    } catch (err) {
+      setProductivityError(err.message);
+      console.error('Productivity data fetch error:', err);
+    } finally {
+      setProductivityLoading(false);
+    }
+  };
+
+  // Fetch activity recommendations with same filters as chart
+  const fetchRecommendationsData = async (filterParams = filters) => {
+    try {
+      setRecommendationsLoading(true);
+      setRecommendationsError(null);
+      
+      const result = await getActivityRecommendations({
+        type: filterParams.type,
+        range: filterParams.range,
+        sort: filterParams.sort,
+      });
+      
+      console.log('Activity Recommendations API Response:', result);
+      setRecommendationsData(result);
+    } catch (err) {
+      setRecommendationsError(err.message);
+      console.error('Recommendations data fetch error:', err);
+    } finally {
+      setRecommendationsLoading(false);
+    }
+  };
+
+  // Auto-refresh when tasks or activities change
+  useEffect(() => {
+    refresh();
+    fetchProductivityData(filters);
+    fetchRecommendationsData(filters);
+  }, [taskRefreshTrigger, activityRefreshTrigger]);
+
+  // Fetch productivity and recommendations data when filters change
+  useEffect(() => {
+    fetchProductivityData(filters);
+    fetchRecommendationsData(filters);
+  }, [filters]);
 
   const handleFilterApply = (newFilters) => {
     setFilters(newFilters);
-    // Refresh akan terjadi otomatis karena useSummary akan re-fetch ketika filters berubah
+    // Both summary and productivity data will refresh automatically via useEffect
+  };
+
+  const handleUserPreferenceSave = () => {
+    setShowUserPreference(false);
+    // Refresh data after user preference is saved
+    refresh();
+    fetchProductivityData(filters);
+    fetchRecommendationsData(filters);
+  };
+
+  // Toast functions
+  const showToast = (title, message, type = "success", duration = 3000) => {
+    setToastConfig({
+      isOpen: true,
+      title,
+      message,
+      type,
+      duration,
+    });
+  };
+
+  const hideToast = () => {
+    setToastConfig((prev) => ({
+      ...prev,
+      isOpen: false,
+    }));
+  };
+
+  const handleAddRecommendation = (recommendation) => {
+    // Format data sesuai dengan struktur yang diharapkan ActivityCrudPage
+    const formattedData = {
+      judul: recommendation.activity_title || '',
+      tanggal: recommendation.activity_date || '',
+      waktuMulai: recommendation.activity_start_time || '',
+      waktuSelesai: recommendation.activity_complete_time || '',
+      kategori: recommendation.activity_category || 'Akademik',
+    };
+    
+    console.log('Formatted recommendation data for CRUD:', formattedData);
+    console.log('Original recommendation:', recommendation);
+    
+    setSelectedRecommendation(formattedData);
+    setShowActivityCrud(true);
+  };
+
+  const handleActivityCrudClose = () => {
+    setShowActivityCrud(false);
+    setSelectedRecommendation(null);
+  };
+
+  const handleActivityCrudSave = async (activityData) => {
+    try {
+      console.log('Saving activity data:', activityData);
+      
+      // Call API to create new activity
+      const response = await createActivity(activityData);
+      
+      console.log('Activity created successfully:', response);
+      
+      // Show success toast
+      showToast("Berhasil", "Aktivitas berhasil ditambahkan dari rekomendasi!", "success");
+      
+      // Close modal and reset state
+      setShowActivityCrud(false);
+      setSelectedRecommendation(null);
+      
+      // Refresh data after adding new activity
+      refresh();
+      fetchProductivityData(filters);
+      fetchRecommendationsData(filters);
+      
+    } catch (error) {
+      console.error('Error saving activity:', error);
+      
+      // Show error toast
+      showToast("Error", `Gagal menambahkan aktivitas: ${error.message}`, "error");
+      
+      // Re-throw error so ActivityCrudPage can handle it
+      throw error;
+    }
   };
 
   // Convert API data to recharts format
@@ -67,12 +232,12 @@ function Summary() {
     const chartData = payload.chart.map((entry) => {
       const dateLabel = formatChartAxisLabel(entry.start, entry.end);
       const dataPoint = { date: dateLabel };
-      
+
       // Add each category as a property
       allCategories.forEach((category) => {
         dataPoint[category.name] = entry.categories?.[category.name] || 0;
       });
-      
+
       return dataPoint;
     });
 
@@ -84,7 +249,7 @@ function Summary() {
   const categoriesWithData = useMemo(() => {
     const payload = summaryData?.data || summaryData || {};
     if (!Array.isArray(payload.chart)) return [];
-    
+
     return allCategories.filter((category) => {
       return payload.chart.some(
         (entry) => entry.categories && entry.categories[category.name] > 0
@@ -161,16 +326,30 @@ function Summary() {
         "Des",
       ];
 
-      // Always show full range for header (no daily trimming)
+      // Always show full range for header with year
       if (
         s.getMonth() === e.getMonth() &&
         s.getFullYear() === e.getFullYear()
       ) {
-        return `${s.getDate()}-${e.getDate()} ${monthNames[s.getMonth()]}`;
+        return `${s.getDate()}-${e.getDate()} ${
+          monthNames[s.getMonth()]
+        } ${s.getFullYear()}`;
       }
-      return `${s.getDate()} ${monthNames[s.getMonth()]} - ${e.getDate()} ${
-        monthNames[e.getMonth()]
-      }`;
+
+      // Different months or years
+      if (s.getFullYear() === e.getFullYear()) {
+        // Same year, different months
+        return `${s.getDate()} ${monthNames[s.getMonth()]} - ${e.getDate()} ${
+          monthNames[e.getMonth()]
+        } ${s.getFullYear()}`;
+      } else {
+        // Different years
+        return `${s.getDate()} ${
+          monthNames[s.getMonth()]
+        } ${s.getFullYear()} - ${e.getDate()} ${
+          monthNames[e.getMonth()]
+        } ${e.getFullYear()}`;
+      }
     } catch (err) {
       return startStr || "";
     }
@@ -209,16 +388,17 @@ function Summary() {
   }
 
   // Generate categories using allCategories as master list
-  const categories = allCategories.map((cat) => ({
-    name: cat.label,
-    key: cat.name,
-    color: cat.foreground,
-    iconPath: cat.iconPath,
-    duration: apiDataMap[cat.name] || 0, // Use CHART data only
-    hasData: (apiDataMap[cat.name] || 0) > 0,
-  }))
-  // Sort categories by duration/frequency (descending order)
-  .sort((a, b) => b.duration - a.duration);
+  const categories = allCategories
+    .map((cat) => ({
+      name: cat.label,
+      key: cat.name,
+      color: cat.foreground,
+      iconPath: cat.iconPath,
+      duration: apiDataMap[cat.name] || 0, // Use CHART data only
+      hasData: (apiDataMap[cat.name] || 0) > 0,
+    }))
+    // Sort categories by duration/frequency (descending order)
+    .sort((a, b) => b.duration - a.duration);
 
   // Debug: log categories after initialization
   console.log("Categories mapping (from CHART data only):", categories);
@@ -247,8 +427,8 @@ function Summary() {
     return `${h} jam, ${m} menit`;
   }
 
-  // Data rekomendasi
-  const recommendations = payload.recommendations || [];
+  // Data rekomendasi - use separate recommendations endpoint
+  const recommendations = recommendationsData?.data?.recommendations || [];
 
   // Compute dynamic date range from chart data
   const getDateRangeLabel = () => {
@@ -303,11 +483,7 @@ function Summary() {
       <div className={styles.leftSection}>
         <div className={styles.chartHeader}>
           <div className={styles.chartTitle}>
-            <img
-              src={summaryIcon}
-              alt="Chart"
-              className={styles.chartIcon}
-            />
+            <img src={summaryIcon} alt="Chart" className={styles.chartIcon} />
             <span>Distribusi Waktu</span>
           </div>
           <div className={styles.rightGroup}>
@@ -316,10 +492,10 @@ function Summary() {
               className={styles.filterBtn}
               onClick={() => setIsFilterOpen(true)}
             >
-              <img 
-                src={filterIcon} 
-                alt="Filter" 
-                className={styles.filterIcon} 
+              <img
+                src={filterIcon}
+                alt="Filter"
+                className={styles.filterIcon}
               />
               Filter
             </button>
@@ -353,8 +529,8 @@ function Summary() {
                 }}
               >
                 <CartesianGrid strokeDasharray="3 3" />
-                <XAxis 
-                  dataKey="date" 
+                <XAxis
+                  dataKey="date"
                   tick={(props) => {
                     return (
                       <g>
@@ -365,7 +541,9 @@ function Summary() {
                           textAnchor={isMobile ? "end" : "middle"}
                           fill="#666"
                           fontSize={isMobile ? 10 : 14}
-                          transform={isMobile ? `rotate(-45 ${props.x} ${props.y})` : ""}
+                          transform={
+                            isMobile ? `rotate(-45 ${props.x} ${props.y})` : ""
+                          }
                         >
                           {props.payload.value}
                         </text>
@@ -377,76 +555,97 @@ function Summary() {
                   interval={0}
                   height={isMobile ? 50 : 30}
                 />
-                <YAxis 
+                <YAxis
                   tick={{ fontSize: 12 }}
                   axisLine={false}
                   tickLine={false}
                 />
-                <Tooltip 
+                <Tooltip
                   content={({ active, payload, label }) => {
                     if (!active || !payload || !payload.length) return null;
-                    
+
                     // Filter out categories with 0 values
-                    const nonZeroPayload = payload.filter(item => item.value > 0);
+                    const nonZeroPayload = payload.filter(
+                      (item) => item.value > 0
+                    );
                     if (nonZeroPayload.length === 0) return null;
-                    
+
                     return (
-                      <div style={{
-                        background: 'white',
-                        border: '1px solid #e5e7eb',
-                        borderRadius: '8px',
-                        padding: '16px',
-                        boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)',
-                        minWidth: '220px',
-                        maxWidth: '280px'
-                      }}>
-                        <div style={{
-                          fontWeight: '600',
-                          marginBottom: '8px',
-                          fontSize: '14px',
-                          color: '#374151'
-                        }}>
+                      <div
+                        style={{
+                          background: "white",
+                          border: "1px solid #e5e7eb",
+                          borderRadius: "8px",
+                          padding: "16px",
+                          boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1)",
+                          minWidth: "220px",
+                          maxWidth: "280px",
+                        }}
+                      >
+                        <div
+                          style={{
+                            fontWeight: "600",
+                            marginBottom: "8px",
+                            fontSize: "14px",
+                            color: "#374151",
+                          }}
+                        >
                           {label}
                         </div>
                         {nonZeroPayload.map((entry) => {
-                          const category = allCategories.find(cat => cat.name === entry.dataKey);
+                          const category = allCategories.find(
+                            (cat) => cat.name === entry.dataKey
+                          );
                           if (!category) return null;
-                          
+
                           return (
-                            <div key={entry.dataKey} style={{
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'space-between',
-                              marginBottom: '8px',
-                              fontSize: '13px',
-                              paddingLeft: '4px',
-                              paddingRight: '4px'
-                            }}>
-                              <div style={{
-                                display: 'flex',
-                                alignItems: 'center',
-                                gap: '8px'
-                              }}>
-                                <div style={{
-                                  width: '12px',
-                                  height: '12px',
-                                  backgroundColor: entry.color,
-                                  borderRadius: '2px',
-                                  flexShrink: 0
-                                }}></div>
-                                <span style={{ 
-                                  color: category.foreground,
-                                  textTransform: 'capitalize'
-                                }}>
+                            <div
+                              key={entry.dataKey}
+                              style={{
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "space-between",
+                                marginBottom: "8px",
+                                fontSize: "13px",
+                                paddingLeft: "4px",
+                                paddingRight: "4px",
+                              }}
+                            >
+                              <div
+                                style={{
+                                  display: "flex",
+                                  alignItems: "center",
+                                  gap: "8px",
+                                }}
+                              >
+                                <div
+                                  style={{
+                                    width: "12px",
+                                    height: "12px",
+                                    backgroundColor: entry.color,
+                                    borderRadius: "2px",
+                                    flexShrink: 0,
+                                  }}
+                                ></div>
+                                <span
+                                  style={{
+                                    color: category.foreground,
+                                    textTransform: "capitalize",
+                                  }}
+                                >
                                   {category.name}
                                 </span>
                               </div>
-                              <span style={{ 
-                                fontWeight: '500', 
-                                color: '#374151',
-                                marginLeft: '12px'
-                              }}>
-                                {filters.sort === 'frequency' ? `${entry.value} kali` : `${entry.value} menit`}
+                              <span
+                                style={{
+                                  fontWeight: "500",
+                                  color: "#374151",
+                                  marginLeft: "12px",
+                                }}
+                              >
+                                {filters.sort === "frequency"
+                                  ? `${entry.value} kali`
+                                  : `${entry.value} menit`}
                               </span>
                             </div>
                           );
@@ -456,10 +655,10 @@ function Summary() {
                   }}
                 />
                 {categoriesWithData.map((category) => (
-                  <Bar 
+                  <Bar
                     key={category.name}
-                    dataKey={category.name} 
-                    stackId="a" 
+                    dataKey={category.name}
+                    stackId="a"
                     fill={category.foreground}
                   />
                 ))}
@@ -482,7 +681,7 @@ function Summary() {
                   alt={cat.name}
                   className={styles.legendIcon}
                 />
-                <span 
+                <span
                   className={styles.legendName}
                   style={{ color: cat.color }}
                 >
@@ -502,40 +701,124 @@ function Summary() {
         {/* Kanan Atas - Ringkasan Produktivitas */}
         <div className={styles.productivitySection}>
           <div className={styles.productivityHeader}>
-            <span className={styles.productivityIcon}>📈</span>
+            <img
+              src={ringkasanIcon}
+              alt="Ringkasan"
+              className={styles.chartIcon}
+            />
             <span>Ringkasan Produktivitas</span>
           </div>
           <div className={styles.productivityContent}>
-            {categories.length > 0 ? (
-              <>
-                <p className={styles.productivityText}>
-                  Minggu ini kamu paling mendominasi adalah{" "}
-                  <span className={styles.highlight}>
-                    {categories[0]?.name}
-                  </span>{" "}
-                  dengan total{" "}
-                  <span className={styles.highlight}>
-                    {formatDuration(categories[0]?.duration)}
-                  </span>
-                  . Kamu berhasil fokus apa yang kamu inginkan, lanjutkan, tapi
-                  jangan lupa napas juga ya!
+            {productivityLoading ? (
+              <div className={styles.productivityLoadingContainer}>
+                <div className={styles.loadingSpinner}></div>
+              </div>
+            ) : productivityError ? (
+              // Check if error is about missing preferences
+              productivityError.toLowerCase().includes('preferensi') || 
+              productivityError.toLowerCase().includes('preference') ? (
+                <div className={styles.noPreferenceContainer}>
+                  <p className={styles.noPreferenceText}>
+                    {productivityError}
+                  </p>
+                  <button 
+                    className={styles.preferenceButton}
+                    onClick={() => setShowUserPreference(true)}
+                  >
+                    Isi Preferensi
+                  </button>
+                </div>
+              ) : (
+                <div className={styles.noPreferenceContainer}>
+                  <p className={styles.noPreferenceText}>
+                    {productivityError.includes('500') || productivityError.toLowerCase().includes('internal server error') 
+                      ? 'Internal Server Error - Server sedang mengalami masalah'
+                      : productivityError.includes('404') 
+                      ? 'Data tidak ditemukan'
+                      : productivityError.includes('401') || productivityError.includes('403')
+                      ? 'Anda tidak memiliki akses untuk melihat data ini'
+                      : productivityError.includes('timeout') || productivityError.includes('network')
+                      ? 'Koneksi bermasalah, coba lagi'
+                      : `Error: ${productivityError}`
+                    }
+                  </p>
+                  <button 
+                    className={styles.preferenceButton}
+                    onClick={() => fetchProductivityData(filters)}
+                  >
+                    Coba Lagi
+                  </button>
+                </div>
+              )
+            ) : !productivityData?.data?.productivitySummary ? (
+              <div className={styles.noPreferenceContainer}>
+                <p className={styles.noPreferenceText}>
+                  Kamu belum mengisi preferensi, ayo isi sekarang!
                 </p>
-                <div className={styles.topCategory}>
-                  <span className={styles.categoryIcon}>🏆</span>
-                  <span className={styles.categoryLabel}>Top Kategori</span>
-                  <div className={styles.categoryInfo}>
-                    <span className={styles.categoryName}>
-                      {categories[0]?.name}
-                    </span>
-                    <span className={styles.categoryDuration}>
-                      {formatDuration(categories[0]?.duration)}
-                    </span>
-                  </div>
+                <button 
+                  className={styles.preferenceButton}
+                  onClick={() => setShowUserPreference(true)}
+                >
+                  Isi Preferensi
+                </button>
+              </div>
+            ) : productivityData?.data?.productivitySummary ? (
+              <>
+                <div className={styles.productivitySummaryText}>
+                  {productivityData.data.productivitySummary.split('\n').map((line, index) => {
+                    // Skip empty lines
+                    if (!line.trim()) return null;
+                    
+                    return (
+                      <p key={index} className={styles.productivityText}>
+                        {line}
+                      </p>
+                    );
+                  })}
+                </div>
+                
+                <div className={styles.separator}></div>
+                
+                {/* Top Category and Duration Display - Horizontal Layout with Separator */}
+                <div className={styles.topCategoriesContainer}>
+                  {categories.length > 0 && (
+                    <>
+                      {/* Top Category */}
+                      <div className={styles.categoryItem}>
+                        <div className={styles.topCategoryHeader}>
+                          <img src={awardIcon} alt="Award" className={styles.awardIcon} />
+                          <span>Kategori Teratas</span>
+                        </div>
+                        <Badge 
+                          name={categories[0].key}
+                          size="medium"
+                          className={styles.categoryBadge}
+                        />
+                      </div>
+                      
+                      {/* Separator */}
+                      <div className={styles.verticalSeparator}></div>
+                      
+                      {/* Duration Display */}
+                      <div className={styles.categoryItem}>
+                        <div className={styles.categoryDetails}>
+                          <span className={styles.categoryItemName}>
+                            Durasi
+                          </span>
+                          <span className={styles.categoryItemDuration}>
+                            {formatDuration(categories[0].duration)}
+                          </span>
+                        </div>
+                      </div>
+                    </>
+                  )}
                 </div>
               </>
             ) : (
               <p className={styles.productivityText}>
-                Belum ada data aktivitas minggu ini.
+                {filters.range === 'daily' ? 'Belum ada data aktivitas hari ini.' :
+                 filters.range === 'weekly' ? 'Belum ada data aktivitas minggu ini.' :
+                 'Belum ada data aktivitas bulan ini.'}
               </p>
             )}
           </div>
@@ -544,23 +827,101 @@ function Summary() {
         {/* Kanan Bawah - Rekomendasi */}
         <div className={styles.recommendationSection}>
           <div className={styles.recommendationHeader}>
-            <span className={styles.recommendationIcon}>💡</span>
+            <img src={lampIcon} alt="Rekomendasi" className={styles.recommendationIcon} />
             <span>Rekomendasi untuk kamu</span>
           </div>
           <div className={styles.recommendationList}>
-            {recommendations.length > 0 ? (
-              recommendations.map((rec, index) => (
-                <div key={index} className={styles.recommendationItem}>
-                  <div className={styles.recInfo}>
-                    <div className={styles.recTitle}>{rec.title}</div>
-                    <div className={styles.recDetails}>
-                      <span className={styles.recDate}>📅 {rec.date}</span>
-                      <span className={styles.recTime}>🕐 {rec.time}</span>
-                    </div>
-                  </div>
-                  <button className={styles.addBtn}>+ Tambah</button>
+            {recommendationsLoading ? (
+              <div className={styles.productivityLoadingContainer}>
+                <div className={styles.loadingSpinner}></div>
+              </div>
+            ) : recommendationsError ? (
+              // Check if error is about missing preferences
+              recommendationsError.toLowerCase().includes('preferensi') || 
+              recommendationsError.toLowerCase().includes('preference') ? (
+                <div className={styles.noPreferenceContainer}>
+                  <p className={styles.noPreferenceText}>
+                    {recommendationsError}
+                  </p>
                 </div>
-              ))
+              ) : (
+                <div className={styles.noPreferenceContainer}>
+                  <p className={styles.noPreferenceText}>
+                    {recommendationsError.includes('500') || recommendationsError.toLowerCase().includes('internal server error') 
+                      ? 'Internal Server Error - Server sedang mengalami masalah'
+                      : recommendationsError.includes('404') 
+                      ? 'Data tidak ditemukan'
+                      : recommendationsError.includes('401') || recommendationsError.includes('403')
+                      ? 'Anda tidak memiliki akses untuk melihat data ini'
+                      : recommendationsError.includes('timeout') || recommendationsError.includes('network')
+                      ? 'Koneksi bermasalah, coba lagi'
+                      : `Error: ${recommendationsError}`
+                    }
+                  </p>
+                </div>
+              )
+            ) : recommendations.length > 0 ? (
+              recommendations.map((rec, index) => {
+                // Format date to Indonesian format
+                const formatDate = (dateStr) => {
+                  try {
+                    const date = new Date(dateStr);
+                    const options = { 
+                      weekday: 'long', 
+                      year: 'numeric', 
+                      month: 'long', 
+                      day: 'numeric' 
+                    };
+                    return date.toLocaleDateString('id-ID', options);
+                  } catch (err) {
+                    return dateStr;
+                  }
+                };
+
+                // Format time range
+                const formatTimeRange = (startTime, endTime) => {
+                  return `${startTime} - ${endTime}`;
+                };
+
+                // Find category data for the recommendation
+                const categoryData = allCategories.find(cat => cat.name === rec.activity_category);
+                
+                return (
+                  <div key={index} className={styles.recommendationItem}>
+                    {/* Category Icon */}
+                    <div 
+                      className={styles.categoryIconContainer}
+                      style={{ backgroundColor: categoryData?.background || '#f3f4f6' }}
+                    >
+                      <img 
+                        src={categoryData?.iconPath || ''} 
+                        alt={categoryData?.label || rec.activity_category}
+                        className={styles.categoryIconRec}
+                      />
+                    </div>
+                    
+                    <div className={styles.recInfo}>
+                      <div className={styles.recTitle}>{rec.activity_title}</div>
+                      <div className={styles.recDetails}>
+                        <span className={styles.recDate}>
+                          <img src={calendarIcon} alt="Date" className={styles.recIcon} />
+                          {formatDate(rec.activity_date)}
+                        </span>
+                        <span className={styles.recTime}>
+                          <img src={clockIcon} alt="Time" className={styles.recIcon} />
+                          {formatTimeRange(rec.activity_start_time, rec.activity_complete_time)}
+                        </span>
+                      </div>
+                    </div>
+                    <button 
+                      className={styles.addBtn3D}
+                      onClick={() => handleAddRecommendation(rec)}
+                    >
+                      + Tambah
+                    </button>
+                  </div>
+                );
+              })
             ) : (
               <p className={styles.productivityText}>
                 Belum ada rekomendasi tersedia.
@@ -576,6 +937,33 @@ function Summary() {
         onClose={() => setIsFilterOpen(false)}
         onApply={handleFilterApply}
         currentFilters={filters}
+      />
+
+      {/* User Preference Modal */}
+      <UserPreference
+        isOpen={showUserPreference}
+        onClose={() => setShowUserPreference(false)}
+        onSave={handleUserPreferenceSave}
+      />
+
+      {/* Activity CRUD Modal */}
+      {showActivityCrud && (
+        <ActivityCrudPage
+          isOpen={showActivityCrud}
+          onClose={handleActivityCrudClose}
+          onSave={handleActivityCrudSave}
+          activity={selectedRecommendation}
+        />
+      )}
+
+      {/* Toast Notification */}
+      <Toast
+        isOpen={toastConfig.isOpen}
+        title={toastConfig.title}
+        message={toastConfig.message}
+        type={toastConfig.type}
+        duration={toastConfig.duration}
+        onClose={hideToast}
       />
     </div>
   );

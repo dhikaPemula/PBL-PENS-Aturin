@@ -36,7 +36,7 @@ export const getProductivitySummary = async (params = {}) => {
     }
 
     const queryString = queryParams.toString();
-    const url = queryString ? `${BASE_URL}/productivity-summary?${queryString}` : `${BASE_URL}/productivity-summary`;
+    const url = queryString ? `${BASE_URL}/summary/productivity?${queryString}` : `${BASE_URL}/summary/productivity`;
     
     const response = await axios.get(url, {
       headers: {
@@ -258,6 +258,112 @@ export const getWeeklyProductivitySummary = async (type = 'all', sort = 'frequen
  */
 export const getMonthlyProductivitySummary = async (type = 'all', sort = 'frequency') => {
   return getProductivitySummary({
+    type,
+    range: 'monthly',
+    sort
+  });
+};
+
+/**
+ * Get activity recommendations with optional filters
+ * @param {Object} params - Query parameters
+ * @param {string} params.type - Type filter: 'all', 'activity', 'task' (default: 'all')
+ * @param {string} params.range - Time range: 'daily', 'weekly', 'monthly' (default: 'daily')
+ * @param {string} params.sort - Sort by: 'duration', 'frequency' (default: 'frequency')
+ * @returns {Promise<Object>} Activity recommendations data
+ */
+export const getActivityRecommendations = async (params = {}) => {
+  try {
+    const queryParams = new URLSearchParams();
+    
+    // Add optional parameters if provided
+    if (params.type) {
+      queryParams.append('type', params.type);
+    }
+    if (params.range) {
+      queryParams.append('range', params.range);
+    }
+    if (params.sort) {
+      queryParams.append('sort', params.sort);
+    }
+
+    const queryString = queryParams.toString();
+    const url = queryString ? `${BASE_URL}/summary/recommendations?${queryString}` : `${BASE_URL}/summary/recommendations`;
+    
+    const response = await axios.get(url, {
+      headers: {
+        'Authorization': `Bearer ${getToken()}`,
+        'Content-Type': 'application/json',
+      }
+    });
+    
+    // Check for success based on your API response structure
+    if (response.data && (response.data.status === "Berhasil" || response.data.success)) {
+      return response.data; // Return the whole response
+    } else {
+      throw new Error(response.data?.message || 'Failed to fetch activity recommendations');
+    }
+  } catch (error) {
+    console.error('Activity Recommendations API Error:', error);
+    
+    if (error.response?.data?.message) {
+      throw new Error(error.response.data.message);
+    } else if (error.message) {
+      throw new Error(error.message);
+    } else {
+      throw new Error('Gagal mengambil rekomendasi aktivitas');
+    }
+  }
+};
+
+/**
+ * Get default activity recommendations (all types, daily range, frequency sort)
+ * @returns {Promise<Object>} Activity recommendations data
+ */
+export const getDefaultActivityRecommendations = async () => {
+  return getActivityRecommendations({
+    type: 'all',
+    range: 'daily',
+    sort: 'frequency'
+  });
+};
+
+/**
+ * Get daily activity recommendations
+ * @param {string} type - Type: 'all', 'activity', 'task'
+ * @param {string} sort - Sort by: 'duration', 'frequency'
+ * @returns {Promise<Object>} Daily activity recommendations data
+ */
+export const getDailyActivityRecommendations = async (type = 'all', sort = 'frequency') => {
+  return getActivityRecommendations({
+    type,
+    range: 'daily',
+    sort
+  });
+};
+
+/**
+ * Get weekly activity recommendations
+ * @param {string} type - Type: 'all', 'activity', 'task'
+ * @param {string} sort - Sort by: 'duration', 'frequency'
+ * @returns {Promise<Object>} Weekly activity recommendations data
+ */
+export const getWeeklyActivityRecommendations = async (type = 'all', sort = 'frequency') => {
+  return getActivityRecommendations({
+    type,
+    range: 'weekly',
+    sort
+  });
+};
+
+/**
+ * Get monthly activity recommendations
+ * @param {string} type - Type: 'all', 'activity', 'task'
+ * @param {string} sort - Sort by: 'duration', 'frequency'
+ * @returns {Promise<Object>} Monthly activity recommendations data
+ */
+export const getMonthlyActivityRecommendations = async (type = 'all', sort = 'frequency') => {
+  return getActivityRecommendations({
     type,
     range: 'monthly',
     sort

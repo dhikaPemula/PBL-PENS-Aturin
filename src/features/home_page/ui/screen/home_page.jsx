@@ -70,18 +70,20 @@ function HomePage() {
             <AddSection onTaskAdded={handleDataRefresh} />
           </div>
         </div>
-        
+        <Search 
+          onSearchChange={handleSearchChange}
+          value={searchQuery}
+          placeholder="Cari tugas, jadwal, atau aktivitas..."
+        />
         {/* Summary Full Width */}
         <Summary 
           selectedDate={calendarDate}
           refreshTrigger={refreshTrigger}
         />
         
-        <Search 
-          onSearchChange={handleSearchChange}
-          value={searchQuery}
-          placeholder="Cari tugas, jadwal, atau aktivitas..."
-        />
+        {/* Space untuk memberikan jarak antara Summary dan elemen selanjutnya */}
+        <div style={{ marginBottom: '24px' }}></div>
+        
         {/* <Filter currentIndex={filterIndex} setCurrentIndex={setFilterIndex} />
         {(filterIndex === 0 || filterIndex === 1) && <div className={styles.taskCountContainer}><TaskCount selectedDate={calendarDate} refreshTrigger={refreshTrigger} /></div>}
          */}
