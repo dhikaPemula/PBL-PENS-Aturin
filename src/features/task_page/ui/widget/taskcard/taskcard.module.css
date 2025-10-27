@@ -109,7 +109,8 @@
 }
 
 .deadlineIcon {
-  filter: brightness(0) saturate(100%);
+  filter: brightness(0) saturate(100%) invert(47%) sepia(0%) saturate(0%) hue-rotate(180deg) brightness(95%) contrast(100%);
+  /* Creates #7A7A7A color for deadline icon */
 }
 
 .durationIcon {
@@ -118,6 +119,7 @@
 
 .detailText {
   @apply text-sm md:text-base flex-1;
+  color: #7A7A7A;
 }
 
 .inlineActionButtons {
@@ -184,6 +186,7 @@
   
   .detailText {
     @apply text-xs;
+    color: #7A7A7A;
   }
   
   .detailIcon {
