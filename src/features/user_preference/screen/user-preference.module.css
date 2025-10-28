@@ -9,14 +9,19 @@
   @apply mb-6; /* Kembali ke ukuran normal karena padding khusus sudah mengatasi */
 }/* Backdrop */
 .backdrop {
-  @apply fixed inset-0 w-screen h-screen bg-black/50 backdrop-blur-sm flex items-center justify-center p-4;
+  @apply fixed inset-0 w-screen h-screen bg-black/50 backdrop-blur-sm flex items-center justify-center;
   z-index: 9999;
+  padding: 16px;
 }
 
 /* Modal */
 .modal {
-  @apply bg-white rounded-2xl w-full max-w-md max-h-screen overflow-hidden relative;
+  @apply bg-white rounded-2xl w-full overflow-hidden relative;
   z-index: 10000;
+  max-width: 480px;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
 }
 
 /* Close Button */
@@ -36,9 +41,10 @@
   }
 }
 
-/* Header */
+/* Header - Responsive */
 .header {
-  @apply flex items-center justify-between px-6 py-2 md:py-4;
+  @apply flex items-center justify-between px-4 md:px-6 py-3 md:py-4;
+  border-bottom: 1px solid #f3f4f6;
 }
 
 .title {
@@ -108,8 +114,7 @@
 
 /* Form */
 .form {
-  @apply px-6 pt-2 overflow-y-auto;
-  max-height: calc(90vh - 200px);
+  @apply px-4 md:px-6 pt-2 overflow-y-auto flex-1;
   padding-bottom: 0;
 }
 
@@ -166,16 +171,13 @@
   @apply text-sm text-red-600 mt-1;
 }
 
-/* Time Fields */
+/* Time Fields - Responsive Layout */
 .timeFields {
-  display: flex;
-  flex-direction: row;
-  gap: 12px;
-  width: 100%;
+  @apply flex flex-col sm:flex-row gap-3 sm:gap-4 w-full;
 }
 
 .timeFields > * {
-  flex: 1;
+  @apply flex-1 min-w-0;
 }
 
 /* Sleep Period Styles */
@@ -211,14 +213,14 @@
   @apply text-base font-medium;
 }
 
-/* Categories Grid */
+/* Categories Grid - Desktop: 1 per row, Mobile: 2 per row */
 .categoriesGrid {
-  @apply flex flex-col gap-3 mb-20 md:mb-4;
+  @apply grid grid-cols-2 md:grid-cols-1 gap-3 mb-20 md:mb-4;
 }
 
-/* Focus Period Grid - Vertical Layout */
+/* Focus Period Grid - Single Column Layout for All Devices */
 .focusPeriodGrid {
-  @apply flex flex-col gap-3 mb-4;
+  @apply grid grid-cols-1 gap-3 mb-4;
 }
 
 /* Checkbox Styles */
@@ -320,15 +322,16 @@
   @apply text-blue-800 font-medium;
 }
 
-/* Buttons */
+/* Buttons - Always Horizontal */
 .buttons {
-  @apply flex gap-3 px-6 pt-4 pb-8 bg-white;
+  @apply flex flex-row gap-3 px-4 md:px-6 pt-4 pb-6 md:pb-8 bg-white;
   position: sticky;
   bottom: 0;
+  border-top: 1px solid #f3f4f6;
 }
 
 .buttons > *:only-child {
-  margin-left: auto;
+  @apply ml-auto;
 }
 
 .cancelButton {
@@ -471,21 +474,60 @@
   @apply w-6 h-6 ml-auto flex-shrink-0;
 }
 
-/* Responsive */
+/* Responsive Breakpoints */
 @media (max-width: 640px) {
+  .backdrop {
+    padding: 12px;
+  }
+  
   .modal {
-    @apply mx-2 max-w-none;
+    @apply max-w-none;
+    margin: 0;
   }
   
   .form {
-    @apply p-4;
+    @apply px-3 pt-2;
   }
   
   .title {
-    @apply text-lg;
+    @apply text-base;
   }
   
   .categoriesGrid {
+    @apply grid-cols-2;
+  }
+  
+  .focusPeriodGrid {
+    @apply grid-cols-1;
+  }
+  
+  .timeFields {
+    @apply flex-col gap-3;
+  }
+  
+  .buttons {
+    @apply px-3 pt-3 pb-4 gap-2 flex-row;
+  }
+  
+  /* Mobile button styling - Horizontal layout */
+  .cancelButton,
+  .saveButton {
+    @apply text-sm py-3 flex-1;
+    min-height: 44px;
+  }
+}
+
+/* Tablet responsive */
+@media (min-width: 641px) and (max-width: 1023px) {
+  .modal {
+    max-width: 500px;
+  }
+  
+  .categoriesGrid {
+    @apply grid-cols-1;
+  }
+  
+  .focusPeriodGrid {
     @apply grid-cols-1;
   }
 }

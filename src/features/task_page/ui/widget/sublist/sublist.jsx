@@ -105,11 +105,7 @@ function SubList({
             <div 
               className={styles.taskList}
               style={{
-                backgroundColor: 
-                  task_status === 'selesai' ? '#ECF8EF' :
-                  task_status === 'terlambat' ? '#F5F5F5' :
-                  task_status === 'belum_selesai' ? '#FFF3E6' :
-                  '#FFFFFF' // default fallback
+                backgroundColor: getTaskListBackground(task_status)
               }}
             >
               {showEmpty ? (
