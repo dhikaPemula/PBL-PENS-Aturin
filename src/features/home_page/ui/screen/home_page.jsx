@@ -8,6 +8,7 @@ import TaskCount from "../widget/taskcount/taskcount.jsx";
 import List from "../widget/list/list.jsx";
 import Quote from "../widget/quote/quote.jsx";
 import Summary from "../../../summary/ui/screen/summary.jsx";
+import PageToggle from "../widget/page_toggle/page_toggle.jsx";
 import React from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../../../../core/auth/AuthContext.jsx"; 
@@ -18,6 +19,7 @@ function HomePage() {
   const [searchQuery, setSearchQuery] = React.useState('');
   const [currentTime, setCurrentTime] = React.useState(new Date());
   const [refreshTrigger, setRefreshTrigger] = React.useState(0); // Trigger untuk refresh data
+  const [pageIndex, setPageIndex] = React.useState(0); // 0 = Ringkasan, 1 = Jadwal
   const today = React.useMemo(() => new Date(), []);
   const { login } = useAuth();
   const location = useLocation();
@@ -70,61 +72,86 @@ function HomePage() {
             <AddSection onTaskAdded={handleDataRefresh} />
           </div>
         </div>
-        <Search 
-          onSearchChange={handleSearchChange}
-          value={searchQuery}
-          placeholder="Cari tugas, jadwal, atau aktivitas..."
-        />
-        {/* Summary Full Width */}
-        <Summary 
-          selectedDate={calendarDate}
-          refreshTrigger={refreshTrigger}
-        />
-        
-        {/* Space untuk memberikan jarak antara Summary dan elemen selanjutnya */}
-        <div style={{ marginBottom: '24px' }}></div>
-        
-        {/* <Filter currentIndex={filterIndex} setCurrentIndex={setFilterIndex} />
-        {(filterIndex === 0 || filterIndex === 1) && <div className={styles.taskCountContainer}><TaskCount selectedDate={calendarDate} refreshTrigger={refreshTrigger} /></div>}
-         */}
-        <div className={styles.calendarMobile}>
-          <Calendar
-            today={today}
-            currentDate={calendarDate}
-            onDateChange={handleCalendarChange}
+
+        {/* PageToggle - hanya tampil di mobile */}
+        <div className={styles.pageToggleMobile}>
+          <PageToggle 
+            currentIndex={pageIndex} 
+            setCurrentIndex={setPageIndex}
           />
         </div>
-        <div className={styles.listandCalendar}>
-            <List 
-              currentIndex={filterIndex} 
-              selectedDate={calendarDate}
-              searchQuery={searchQuery}
-              refreshTrigger={refreshTrigger}
+
+        {/* Mode Ringkasan - Mobile - Always rendered, visibility controlled by CSS */}
+        <div className={`${styles.summaryMobile} ${pageIndex === 0 ? styles.activeTab : styles.hiddenTab}`}>
+          <Summary 
+            selectedDate={calendarDate}
+            refreshTrigger={refreshTrigger}
+          />
+        </div>
+
+        {/* Mode Jadwal - Mobile - Always rendered, visibility controlled by CSS */}
+        <div className={`${styles.scheduleMobile} ${pageIndex === 1 ? styles.activeTab : styles.hiddenTab}`}>
+          <Search 
+            onSearchChange={handleSearchChange}
+            value={searchQuery}
+            placeholder="Cari tugas, jadwal, atau aktivitas..."
+          />
+          <div className={styles.calendarMobile}>
+            <Calendar
+              today={today}
+              currentDate={calendarDate}
+              onDateChange={handleCalendarChange}
             />
-            <div className={styles.calendarDesktop}>
-              <Calendar
-                today={today}
-                currentDate={calendarDate}
-                onDateChange={handleCalendarChange}
+          </div>
+          <List 
+            currentIndex={filterIndex} 
+            selectedDate={calendarDate}
+            searchQuery={searchQuery}
+            refreshTrigger={refreshTrigger}
+          />
+        </div>
+
+        {/* Desktop - tampilkan semua seperti biasa */}
+        <div className={styles.desktopView}>
+          <Search 
+            onSearchChange={handleSearchChange}
+            value={searchQuery}
+            placeholder="Cari tugas, jadwal, atau aktivitas..."
+          />
+          {/* Summary Full Width */}
+          <Summary 
+            selectedDate={calendarDate}
+            refreshTrigger={refreshTrigger}
+          />
+          
+          {/* Space untuk memberikan jarak antara Summary dan elemen selanjutnya */}
+          <div style={{ marginBottom: '24px' }}></div>
+          
+          <div className={styles.calendarMobile}>
+            <Calendar
+              today={today}
+              currentDate={calendarDate}
+              onDateChange={handleCalendarChange}
+            />
+          </div>
+          <div className={styles.listandCalendar}>
+              <List 
+                currentIndex={filterIndex} 
+                selectedDate={calendarDate}
+                searchQuery={searchQuery}
+                refreshTrigger={refreshTrigger}
               />
-            </div>
+              <div className={styles.calendarDesktop}>
+                <Calendar
+                  today={today}
+                  currentDate={calendarDate}
+                  onDateChange={handleCalendarChange}
+                />
+              </div>
+          </div>
         </div>
         
         <Quote />
-        
-        {/* <p>Tanggal kalender: {calendarDate.toLocaleDateString('id-ID')}</p>
-        <p>Filter index: {filterIndex}</p>
-        <p>TaskCount akan menghitung untuk tanggal: {calendarDate.toLocaleDateString('id-ID')}</p>
-        <p>Search query: "{searchQuery}"</p>
-        <p>Waktu sekarang: {currentTime.toLocaleString('id-ID', {
-          weekday: 'long',
-          year: 'numeric',
-          month: 'long',
-          day: 'numeric',
-          hour: '2-digit',
-          minute: '2-digit',
-          second: '2-digit'
-        })}</p> */}
       </div>
     </>
   );

@@ -27,8 +27,13 @@
 }
 
 .subListContainer.isDraggingOver {
-  min-height: 400px;
-  transition: min-height 0.2s;
+  /* Hapus min-height untuk mencegah tambahan panjang saat drag over */
+  /* min-height: 400px; */
+  /* Hapus transition untuk performa drag yang lebih smooth */
+  /* transition: all 0.2s; */
+  /* Berikan sedikit visual feedback tanpa mengubah tinggi berlebihan */
+  border-color: #3B82F6;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
 }
 
 .headerSection {

@@ -92,6 +92,7 @@ function Summary() {
       });
       
       console.log('Productivity Summary API Response:', result);
+      console.log('Productivity Summary Text:', result?.data?.productivity_summary);
       setProductivityData(result);
     } catch (err) {
       setProductivityError(err.message);
@@ -143,6 +144,12 @@ function Summary() {
 
   const handleUserPreferenceSave = () => {
     setShowUserPreference(false);
+    // Show success toast
+    showToast(
+      "Berhasil Tersimpan!",
+      "Pengaturan preferensi telah diperbarui",
+      "success"
+    );
     // Refresh data after user preference is saved
     refresh();
     fetchProductivityData(filters);
@@ -750,7 +757,7 @@ function Summary() {
                   </button>
                 </div>
               )
-            ) : !productivityData?.data?.productivitySummary ? (
+            ) : !productivityData?.data?.productivity_summary ? (
               <div className={styles.noPreferenceContainer}>
                 <p className={styles.noPreferenceText}>
                   Kamu belum mengisi preferensi, ayo isi sekarang!
@@ -762,10 +769,11 @@ function Summary() {
                   Isi Preferensi
                 </button>
               </div>
-            ) : productivityData?.data?.productivitySummary ? (
+            ) : productivityData?.data?.productivity_summary ? (
               <>
+                {console.log('Rendering productivity summary:', productivityData.data.productivity_summary)}
                 <div className={styles.productivitySummaryText}>
-                  {productivityData.data.productivitySummary.split('\n').map((line, index) => {
+                  {(productivityData.data.productivity_summary || '').split('\n').map((line, index) => {
                     // Skip empty lines
                     if (!line.trim()) return null;
                     

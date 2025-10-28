@@ -54,4 +54,60 @@
   @apply mb-6;
 }
 
+/* Mobile-specific styles */
+.pageToggleMobile {
+  display: block;
+}
+
+.summaryMobile {
+  display: block;
+}
+
+.scheduleMobile {
+  display: block;
+}
+
+/* Desktop view - hide on mobile when using toggle */
+.desktopView {
+  display: none;
+}
+
+/* Tab visibility control - prevents remounting (only for mobile) */
+.activeTab {
+  display: block !important;
+}
+
+.hiddenTab {
+  display: none !important;
+}
+
+/* Ensure desktop overrides mobile tab controls */
+@media (min-width: 768px) {
+  .summaryMobile.activeTab,
+  .summaryMobile.hiddenTab,
+  .scheduleMobile.activeTab,
+  .scheduleMobile.hiddenTab {
+    display: none !important;
+  }
+}
+
+/* Responsive behavior */
+@media (min-width: 768px) {
+  .pageToggleMobile {
+    display: none !important;
+  }
+  
+  .summaryMobile {
+    display: none !important;
+  }
+  
+  .scheduleMobile {
+    display: none !important;
+  }
+  
+  .desktopView {
+    display: block !important;
+  }
+}
+
 /* Summary positioned at top, full width */
