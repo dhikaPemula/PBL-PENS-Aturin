@@ -80,13 +80,13 @@ const UserPreference = ({ isOpen, onClose, onSave }) => {
     fetchUserPreference();
   }, [isOpen]);
 
-  // Frequency options for case 3
-  const frequencyOptions = [
-    { value: "1", label: "1x seminggu", description: "Santai aja ~" },
-    { value: "2", label: "2x seminggu", description: "Lumayan nih ~" },
-    { value: "3", label: "3x seminggu", description: "Keren~" },
-    { value: "4", label: "4x seminggu", description: "Si paling konsisten ~" }
-  ]
+  // Frequency options - removed for case 3 (no longer used)
+  // const frequencyOptions = [
+  //   { value: "1", label: "1x seminggu", description: "Santai aja ~" },
+  //   { value: "2", label: "2x seminggu", description: "Lumayan nih ~" },
+  //   { value: "3", label: "3x seminggu", description: "Keren~" },
+  //   { value: "4", label: "4x seminggu", description: "Si paling konsisten ~" }
+  // ]
 
   // Steps configuration
   const steps = [
@@ -104,11 +104,6 @@ const UserPreference = ({ isOpen, onClose, onSave }) => {
       title: "Prioritas Aktivitas",
       key: "categories",
       question: "Aktivitas apa yang penting untuk kamu jaga dalam hidupmu tiap minggu?"
-    },
-    {
-      title: "Target Frekuensi Aktivitas",
-      key: "notifications",
-      question: "Kalau untuk Hiburan, kamu mau ngerjainnya berapa kali seminggu nih?"
     }
   ]
 
@@ -238,13 +233,13 @@ const UserPreference = ({ isOpen, onClose, onSave }) => {
     });
   };
 
-  // Handle frequency selection
-  const handleFrequencyToggle = (frequency) => {
-    setFormData((prev) => ({
-      ...prev,
-      targetFrequency: prev.targetFrequency === frequency ? "" : frequency
-    }));
-  };
+  // Handle frequency selection - removed for case 3 (no longer used)
+  // const handleFrequencyToggle = (frequency) => {
+  //   setFormData((prev) => ({
+  //     ...prev,
+  //     targetFrequency: prev.targetFrequency === frequency ? "" : frequency
+  //   }));
+  // };
 
   // Validate current step
   const validateCurrentStep = () => {
@@ -305,13 +300,6 @@ const UserPreference = ({ isOpen, onClose, onSave }) => {
           newErrors.categories = "Pilih maksimal 4 kategori aktivitas";
         }
         break;
-        
-      case 3: // Target Frekuensi
-        // Validasi frekuensi harus dipilih
-        if (!formData.targetFrequency) {
-          newErrors.frequency = "Pilih minimal 1 opsi";
-        }
-        break;
     }
 
     setErrors(newErrors);
@@ -328,8 +316,6 @@ const UserPreference = ({ isOpen, onClose, onSave }) => {
         return selectedFocusPeriods.length > 0 && selectedFocusPeriods.length <= 2;
       case 2: // Kategori
         return formData.preferredCategories.length > 0 && formData.preferredCategories.length <= 4;
-      case 3: // Target Frekuensi
-        return !!formData.targetFrequency;
       default:
         return true;
     }
@@ -614,35 +600,6 @@ const UserPreference = ({ isOpen, onClose, onSave }) => {
           </div>
         );
 
-      case 3:
-        return (
-          <div className={styles.section}>
-            {/* Target Frekuensi Aktivitas Header */}
-            <div className={styles.sleepPeriodHeader}>
-              <h3 className={styles.sleepPeriodTitle}>Target Frekuensi Aktivitas</h3>
-            </div>
-            
-            <div className={styles.categoriesGrid}>
-              {frequencyOptions.map((option) => (
-                <div 
-                  key={option.value}
-                  className={`${styles.categoryCard} ${formData.targetFrequency === option.value ? styles.categoryCardSelected : ''}`}
-                  onClick={() => handleFrequencyToggle(option.value)}
-                >
-                  <div className={styles.frequencyText}>
-                    <span className={styles.checkboxText}>{option.label}</span>
-                    <span className={styles.frequencyDescription}>{option.description}</span>
-                  </div>
-                  {formData.targetFrequency === option.value && (
-                    <img src={checkCircleIcon} alt="Selected" className={styles.checkIcon} />
-                  )}
-                </div>
-              ))}
-            </div>
-            {errors.frequency && <span className={styles.errorText}>{errors.frequency}</span>}
-          </div>
-        );
-
       default:
         return null;
     }
@@ -666,12 +623,6 @@ const UserPreference = ({ isOpen, onClose, onSave }) => {
         <div className={styles.progressContainer}>
           <h2 className={styles.progressTitle}>
             Pertanyaan {currentStep + 1} dari {steps.length}
-            {existingPreferenceId && (
-              <span className={styles.statusBadge}>• Memperbarui Preferensi</span>
-            )}
-            {!existingPreferenceId && (
-              <span className={styles.statusBadge}>• Preferensi Baru</span>
-            )}
           </h2>
           <div className={styles.progressBar}>
             <div 
@@ -727,7 +678,7 @@ const UserPreference = ({ isOpen, onClose, onSave }) => {
             className={`${styles.saveButton} ${!isCurrentStepValid() ? styles.disabledButton : ''}`}
           >
             {currentStep === steps.length - 1 
-              ? (existingPreferenceId ? 'Perbarui Preferensi' : 'Simpan Preferensi')
+              ? 'Selesai'
               : 'Lanjut'
             }
             {currentStep < steps.length - 1 && (

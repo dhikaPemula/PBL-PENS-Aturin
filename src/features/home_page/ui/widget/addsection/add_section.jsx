@@ -5,6 +5,7 @@ import AddEditForm from '../../../../crudtask/screen/addeditform.jsx';
 import Toast from '../../../../../core/widgets/toast/toast.jsx';
 import { createTask } from '../../../../../core/services/api/task_api_service.js';
 import { createActivity } from '../../../../../core/services/api/activity_api_service.js';
+import { useDataRefresh } from '../../../../../core/context/DataRefreshContext';
 import React from 'react';
 import { createPortal } from 'react-dom';
 import ActivityCrudPage from '../../../../crudactivity/screen/activity-crud-page.jsx';
@@ -15,6 +16,9 @@ function AddSection({ onTaskAdded }) {
   const [toastConfig, setToastConfig] = React.useState({ title: '', message: '' });
   const [isActivityModalOpen, setIsActivityModalOpen] = React.useState(false);
   const [fabMenuOpen, setFabMenuOpen] = React.useState(false);
+  
+  // Get refresh triggers from context
+  const { triggerTaskRefresh, triggerActivityRefresh } = useDataRefresh();
   
   // Cek jika layar <= 640px (max-sm)
   // Initialize to false and set actual value on mount to avoid SSR/render mismatch
@@ -62,6 +66,9 @@ function AddSection({ onTaskAdded }) {
       // Call API to create task
       const response = await createTask(apiData);
       
+      // Trigger global task refresh
+      triggerTaskRefresh();
+      
       // Call the callback to refresh the task list if provided
       if (onTaskAdded) {
         onTaskAdded();
@@ -94,6 +101,10 @@ function AddSection({ onTaskAdded }) {
   const handleActivitySave = async (activityData) => {
     try {
       await createActivity(activityData);
+      
+      // Trigger global activity refresh
+      triggerActivityRefresh();
+      
       setIsActivityModalOpen(false);
       setToastConfig({ title: 'Berhasil', message: 'Aktivitas berhasil ditambahkan' });
       setShowToast(true);

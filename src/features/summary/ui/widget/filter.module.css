@@ -1,0 +1,141 @@
+@import "tailwindcss";
+
+/* Custom Properties - same as crudtask */
+:root {
+  --primary-color: #5263F3;
+  --primary-hover: #4B5CEA;
+}
+
+.overlay {
+  @apply fixed inset-0 w-screen h-screen bg-black/50 backdrop-blur-sm flex items-center justify-center p-4;
+  z-index: 9999;
+}
+
+.modal {
+  @apply bg-white rounded-2xl w-full max-w-md max-h-screen overflow-hidden;
+  z-index: 10000;
+}
+
+/* Responsive modal width - same as crudtask */
+@media (min-width: 1024px) {
+  .modal {
+    @apply max-w-xl; /* Lebih lebar untuk lg screen */
+  }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.header {
+  @apply flex items-center justify-between px-5 py-2 border-b border-gray-100;
+}
+
+.title {
+  @apply text-lg font-semibold text-gray-800 m-0;
+}
+
+.closeBtn {
+  @apply bg-transparent border-0 text-lg text-gray-500 cursor-pointer p-1 rounded transition-colors duration-200;
+}
+
+.closeBtn:hover {
+  @apply bg-gray-100 text-gray-700;
+}
+
+.content {
+  @apply px-5 pt-4;
+}
+
+.section {
+  @apply mb-6;
+}
+
+.sectionTitle {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 600;
+  font-style: normal;
+  font-size: 14px;
+  line-height: 150%;
+  letter-spacing: 0%;
+  color: #999999;
+  @apply mb-3;
+}
+
+.radioGroup {
+  @apply flex flex-col gap-1;
+}
+
+.radioOption {
+  @apply flex items-center cursor-pointer py-1;
+}
+
+.radioOption input[type="radio"] {
+  @apply w-4 h-4 mr-3 cursor-pointer;
+  accent-color: var(--primary-color);
+}
+
+.radioLabel {
+  font-size: 14px;
+  @apply text-gray-800 cursor-pointer select-none;
+}
+
+.radioOption input[type="radio"]:checked + .radioLabel {
+  color: var(--primary-color);
+  font-weight: 500;
+}
+
+.footer {
+  @apply p-5 border-t border-gray-100;
+}
+
+.applyBtn {
+  @apply w-full px-4 py-3 rounded-2xl font-medium border-0 cursor-pointer transition-all duration-200 text-base;
+  background-color: var(--primary-color);
+  color: white;
+  /* 3D effect - same as crudtask submitButton */
+  box-shadow: 0 6px 0 #3d4db3, 0 8px 12px rgba(0, 0, 0, 0.15);
+  transform: translateY(0);
+}
+
+.applyBtn:hover {
+  background-color: var(--primary-hover);
+  /* Pressed effect - move down and reduce shadow */
+  transform: translateY(3px);
+  box-shadow: 0 3px 0 #3d4db3, 0 5px 8px rgba(0, 0, 0, 0.2);
+}
+
+.applyBtn:active {
+  /* Full pressed effect */
+  transform: translateY(6px);
+  box-shadow: 0 0 0 #3d4db3, 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.applyBtn:disabled {
+  @apply opacity-50 cursor-not-allowed;
+  /* Reset 3D effect when disabled */
+  transform: translateY(0);
+  box-shadow: 0 2px 0 #9ca3af, 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+/* Mobile responsiveness */
+@media (max-width: 480px) {
+  .modal {
+    @apply w-full mx-2;
+  }
+  
+  .title {
+    @apply text-base;
+  }
+  
+  .radioLabel {
+    @apply text-sm;
+  }
+}

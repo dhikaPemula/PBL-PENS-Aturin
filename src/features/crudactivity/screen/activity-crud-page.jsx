@@ -55,6 +55,61 @@ const isPastTime = (timeString) => {
   return timeString < currentTime
 }
 
+// Helper function to format time to HH:MM (remove seconds if present)
+const formatTimeToHHMM = (timeString) => {
+  if (!timeString) return ""
+  
+  // Convert to string in case it's not
+  const timeStr = String(timeString).trim()
+  
+  // If empty after trim, return empty
+  if (!timeStr) return ""
+  
+  // Handle various time formats for edit popup
+  try {
+    // Case 1: Already in HH:MM format (e.g., "14:30")
+    if (/^\d{1,2}:\d{2}$/.test(timeStr)) {
+      const [hours, minutes] = timeStr.split(':')
+      return `${hours.padStart(2, '0')}:${minutes}`
+    }
+    
+    // Case 2: HH:MM:SS format (e.g., "14:30:00")
+    if (/^\d{1,2}:\d{2}:\d{2}$/.test(timeStr)) {
+      const [hours, minutes] = timeStr.split(':')
+      return `${hours.padStart(2, '0')}:${minutes}`
+    }
+    
+    // Case 3: ISO time format (e.g., "14:30:00.000Z" or "2024-01-01T14:30:00")
+    if (timeStr.includes('T') || timeStr.includes('Z')) {
+      const date = new Date(timeStr)
+      if (!isNaN(date.getTime())) {
+        const hours = String(date.getHours()).padStart(2, '0')
+        const minutes = String(date.getMinutes()).padStart(2, '0')
+        return `${hours}:${minutes}`
+      }
+    }
+    
+    // Case 4: Time only with milliseconds (e.g., "14:30:00.000")
+    if (/^\d{1,2}:\d{2}:\d{2}\.\d+$/.test(timeStr)) {
+      const [hours, minutes] = timeStr.split(':')
+      return `${hours.padStart(2, '0')}:${minutes}`
+    }
+    
+    // If none of the above patterns match, try to extract HH:MM from the beginning
+    const timeMatch = timeStr.match(/^(\d{1,2}):(\d{2})/)
+    if (timeMatch) {
+      return `${timeMatch[1].padStart(2, '0')}:${timeMatch[2]}`
+    }
+    
+    console.warn('Unrecognized time format:', timeStr)
+    return timeStr // Return as-is if we can't parse it
+    
+  } catch (error) {
+    console.error('Error formatting time:', error, 'Original value:', timeString)
+    return timeStr // Return as-is on error
+  }
+}
+
 const ActivityCrudPage = ({ isOpen, onClose, onSave, activity, defaultDate }) => {
   // State untuk form data
   const [formData, setFormData] = useState({
@@ -146,13 +201,25 @@ const ActivityCrudPage = ({ isOpen, onClose, onSave, activity, defaultDate }) =>
   useEffect(() => {
     if (activity && isOpen) {
       // Mode edit - isi form dengan data aktivitas
+      console.log('Original activity data for edit:', activity)
+      console.log('Original start time:', activity.waktuMulai)
+      console.log('Original end time:', activity.waktuSelesai)
+      
+      const formattedStartTime = formatTimeToHHMM(activity.waktuMulai || "")
+      const formattedEndTime = formatTimeToHHMM(activity.waktuSelesai || "")
+      
+      console.log('Formatted start time:', formattedStartTime)
+      console.log('Formatted end time:', formattedEndTime)
+      
       const normalizedData = {
         judul: activity.judul || "",
         tanggal: normalizeDate(activity.tanggal),
-        waktuMulai: activity.waktuMulai || "",
-        waktuSelesai: activity.waktuSelesai || "",
+        waktuMulai: formattedStartTime,
+        waktuSelesai: formattedEndTime,
         kategori: normalizeCategory(activity.kategori) || "Akademik", // default Akademik jika kosong
       }
+      
+      console.log('Final normalized data for edit form:', normalizedData)
       setFormData(normalizedData)
     } else if (isOpen) {
       // Mode tambah - reset form dengan waktu default
@@ -287,7 +354,10 @@ const ActivityCrudPage = ({ isOpen, onClose, onSave, activity, defaultDate }) =>
         const dataForBackend = {
           ...formData,
           kategori: formData.kategori.toLowerCase(),
+          waktuMulai: formatTimeToHHMM(formData.waktuMulai),
+          waktuSelesai: formatTimeToHHMM(formData.waktuSelesai),
         }
+        console.log('Data being sent to backend:', dataForBackend)
         await onSave(dataForBackend)
       } catch (error) {
         console.error('Error saving activity:', error)
