@@ -60,6 +60,10 @@ export default defineConfig({
         ]
       },
       workbox: {
+        // increase precache size limit (10 MiB) to allow larger assets if you want them precached
+        maximumFileSizeToCacheInBytes: 10 * 1024 * 1024,
+        // or exclude large folders/files from precache (recommended)
+        globIgnores: ['**/assets/landing_page/**'],
         globPatterns: ['**/*.{js,css,html,ico,png,svg}'],
         runtimeCaching: [
           {
