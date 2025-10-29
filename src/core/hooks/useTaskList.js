@@ -72,6 +72,7 @@ export default function useTaskList() {
           if (updateData.deadline) updatedTask.task_deadline = updateData.deadline;
           if (updateData.category) updatedTask.task_category = updateData.category;
           if (updateData.estimatedDuration) updatedTask.estimated_task_duration = updateData.estimatedDuration;
+          if (updateData.task_completed_at !== undefined) updatedTask.task_completed_at = updateData.task_completed_at;
           
           // Also merge any direct response data if available
           if (result?.data) {

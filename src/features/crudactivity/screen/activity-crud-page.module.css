@@ -161,6 +161,9 @@
 .cancelButton:active {
   @apply translate-y-2 shadow-[0_0_0_#9ca3af,0_2px_4px_rgba(0,0,0,0.3)];
 }
+.cancelButton:disabled {
+  @apply opacity-50 cursor-not-allowed translate-y-0 shadow-[0_2px_0_#9ca3af,0_4px_6px_rgba(0,0,0,0.1)];
+}
 
 .submitButton {
   @apply flex-1 px-4 py-3 bg-[#5263F3] text-white rounded-2xl font-medium border-0 cursor-pointer transition-all duration-200 shadow-[0_6px_0_#3d4db3,0_8px_12px_rgba(0,0,0,0.15)] translate-y-0;

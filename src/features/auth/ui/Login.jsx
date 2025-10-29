@@ -6,6 +6,7 @@ import { loginUser, loginWithGoogle } from "../services/authService";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../../../core/auth/AuthContext.jsx";
 import backButton from "../../../../public/assets/auth/kembali.svg";
+import TermsDisclaimer from "./components/TermsDisclaimer.jsx";
 
 // Heroicons components
 const EyeIcon = ({ className }) => (
@@ -300,6 +301,9 @@ const Login = ({ onSwitchView }) => {
             Lanjutkan dengan Google
           </div>
         </button>
+
+        {/* Terms and Privacy Disclaimer */}
+        <TermsDisclaimer />
       </form>
     </div>
   );

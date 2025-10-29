@@ -13,7 +13,10 @@ import ActivityPage from "./features/activity_page/ui/screen/activity_page.jsx";
 import Header from "./core/widgets/header/header.jsx";
 import ProtectedRoute from "./core/auth/ProtectedRoute.jsx";
 import { AuthProvider, useAuth } from "./core/auth/AuthContext.jsx";
+import TermsAndConditions from "./features/legal/ui/TermsAndConditions.jsx";
+import PrivacyPolicy from "./features/legal/ui/PrivacyPolicy.jsx";
 import { DataRefreshProvider } from './core/context/DataRefreshContext'
+import { CalendarProvider } from './core/context/CalendarContext.jsx'
 import { DragDropContext } from "@hello-pangea/dnd";
 import React, { useState, useEffect } from "react";
 import "./App.css";
@@ -22,6 +25,7 @@ import {
   requestPermissionAndToken,
   listenForForegroundMessages,
 } from "./core/utils/fcm.js";
+import DebugTokenInfo from "./core/widgets/google_calendar_banner/debug_token_info.jsx";
 
 function TokenHandler() {
   const { login } = useAuth();
@@ -82,6 +86,7 @@ function AppContent() {
   const [deferredPrompt, setDeferredPrompt] = useState(null);
   const [showInstallPrompt, setShowInstallPrompt] = useState(false);
   const [headerHeight, setHeaderHeight] = useState('16vh');
+  const [bannerHeight, setBannerHeight] = useState(0);
 
   const routeToIndex = {
     "/home": 0,
@@ -94,19 +99,21 @@ function AppContent() {
     setCurrentIndex(newIndex);
   }, [location.pathname]);
 
-  // Handle responsive header height based on screen height
+  // Handle responsive header height based on screen height and banner presence
   useEffect(() => {
     const updateHeaderHeight = () => {
       const screenHeight = window.innerHeight;
+      const headerBaseHeight = 80; // Approximate header height
+      const totalTopSpace = bannerHeight + headerBaseHeight + 16; // Banner + Header + margin
       
       if (screenHeight < 600) {
-        setHeaderHeight('80px'); // Small screens (phones in landscape)
+        setHeaderHeight(`${totalTopSpace}px`); // Small screens
       } else if (screenHeight < 800) {
-        setHeaderHeight('18vh'); // Medium screens (tablets, small laptops)
+        setHeaderHeight(`${Math.max(totalTopSpace, screenHeight * 0.18)}px`); // Medium screens
       } else if (screenHeight < 1024) {
-        setHeaderHeight('18vh'); // Large screens (laptops)
+        setHeaderHeight(`${Math.max(totalTopSpace, screenHeight * 0.18)}px`); // Large screens
       } else {
-        setHeaderHeight('20vh'); // Extra large screens (desktops)
+        setHeaderHeight(`${Math.max(totalTopSpace, screenHeight * 0.20)}px`); // Extra large screens
       }
     };
 
@@ -114,7 +121,12 @@ function AppContent() {
     window.addEventListener('resize', updateHeaderHeight);
     
     return () => window.removeEventListener('resize', updateHeaderHeight);
-  }, []);
+  }, [bannerHeight]);
+
+  // Handle banner height change from header component
+  const handleBannerHeightChange = (height) => {
+    setBannerHeight(height);
+  };
 
   useEffect(() => {
     
@@ -167,11 +179,14 @@ function AppContent() {
   };
 
   const isAuthPage =
-    location.pathname.startsWith("/auth") || location.pathname === "/";
+    location.pathname.startsWith("/auth") || 
+    location.pathname === "/" ||
+    location.pathname === "/terms-and-conditions" ||
+    location.pathname === "/privacy-policy";
 
   return (
     <>
-      {/* Debug info di development */}
+
 
       {isAuthPage ? (
         <Routes>
@@ -193,13 +208,18 @@ function AppContent() {
             path="/auth/reset-password/:token"
             element={<AuthPage initialView="reset-password" />}
           />
+          <Route path="/terms-and-conditions" element={<TermsAndConditions />} />
+          <Route path="/privacy-policy" element={<PrivacyPolicy />} />
         </Routes>
       ) : (
         <ProtectedRoute>
           <DragDropContext>
-
-            <Header currentIndex={currentIndex} setCurrentIndex={setCurrentIndex} />
-            <div style={{ height: headerHeight, minHeight: '80px', maxHeight: '120px' }} />
+            <Header 
+              currentIndex={currentIndex} 
+              setCurrentIndex={setCurrentIndex}
+              onBannerHeightChange={handleBannerHeightChange}
+            />
+            <div style={{ height: headerHeight, minHeight: '80px', maxHeight: '200px' }} />
             <div className="overflow-hidden w-full" style={{ margin: 0, padding: 0 }}>
               <div
                 className="flex transition-transform duration-500 ease-in-out"
@@ -239,9 +259,11 @@ function App() {
      <BrowserRouter>
       <AuthProvider>
         <DataRefreshProvider>
-          <FCMInitializer />
-          <TokenHandler />
-          <AppContent />
+          <CalendarProvider>
+            <FCMInitializer />
+            <TokenHandler />
+            <AppContent />
+          </CalendarProvider>
         </DataRefreshProvider>
       </AuthProvider>
     </BrowserRouter>

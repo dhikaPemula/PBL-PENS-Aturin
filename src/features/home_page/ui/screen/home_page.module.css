@@ -18,6 +18,10 @@
   @apply w-full md:w-auto md:flex-shrink-0;
 }
 
+.calendarConnectionSection {
+  @apply my-6 flex justify-center md:justify-start;
+}
+
 .calendarMobile {
   @apply block lg:hidden mb-6;
 }
@@ -41,6 +45,13 @@
   @apply hidden lg:block;
 }
 
+.summaryAndDesktop {
+  margin-top: 24px;
+  margin-bottom: 24px;
+}
+
 .taskCountContainer {
   @apply mb-6;
 }
+
+/* Summary positioned at top, full width */

@@ -45,7 +45,8 @@ export async function updateTask(slug, {
   estimatedDuration,
   status,
   category,
-  alarmId
+  alarmId,
+  task_completed_at
 }) {
   const updateData = {};
   if (title !== undefined) updateData.task_title = title;
@@ -55,6 +56,7 @@ export async function updateTask(slug, {
   if (status !== undefined) updateData.task_status = status;
   if (category !== undefined) updateData.task_category = category;
   if (alarmId !== undefined) updateData.alarm_id = alarmId;
+  if (task_completed_at !== undefined) updateData.task_completed_at = task_completed_at;
 
   const token = getToken();
   const res = await axios.patch(`${BASE_URL}/${slug}`, updateData, {

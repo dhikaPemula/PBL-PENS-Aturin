@@ -1,5 +1,6 @@
 import { AturinIcon } from "../../../../public/assets/landing_page/icon.jsx";
 import { useState } from "react";
+import { Link } from "react-router-dom";
 
 function Footer() {
   return (
@@ -24,8 +25,24 @@ function Footer() {
             © Copyright 2025 Aturin. All rights reserved.
           </div>
 
+          <div className="flex flex-row justify-center md:justify-start items-center gap-4">
+            <Link
+              to="/terms-and-conditions"
+              className="text-blue-500 hover:text-blue-700 cursor-pointer"
+            >
+              Terms
+            </Link>
+
+            <Link
+              to="/privacy-policy"
+              className="text-blue-500 hover:text-blue-700 cursor-pointer"
+            >
+              Privacy
+            </Link>
+          </div>
+
           <div className="text-blue-500 flex text-center md:items-center font-medium">
-            Contact for support @emailaturin
+            Contact for support b3.pt.aturinjaya.tbk@gmail.com
           </div>
         </div>
       </footer>

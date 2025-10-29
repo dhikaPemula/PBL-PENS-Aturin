@@ -1,0 +1,33 @@
+.text-type {
+  display: inline-block;
+  white-space: pre-wrap;
+}
+
+.text-type__content {
+  color: #5263F3; /* blue-600 */
+  font-weight: 700;
+  font-size: 24px; /* 32px default */
+  line-height: 2;
+}
+
+@media (min-width: 1024px) {
+  .text-type__content {
+    font-size: 1.5rem; /* 24px on large screens */
+  }
+}
+
+@media (min-width: 1480px) {
+  .text-type__content {
+    font-size: 48px; /* 32px large screens */
+  }
+}
+
+.text-type__cursor {
+  margin-left: 0.25rem;
+  display: inline-block;
+  opacity: 1;
+}
+
+.text-type__cursor--hidden {
+  display: none;
+}

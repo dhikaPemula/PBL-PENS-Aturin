@@ -31,13 +31,29 @@ export const AuthProvider = ({ children }) => {
   }, []);
 
   const login = (token) => {
+    // Reset banner dismissal untuk session baru
+    const keysToRemove = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key && key.startsWith('google_calendar_banner_dismissed_')) {
+        keysToRemove.push(key);
+      }
+    }
+    keysToRemove.forEach(key => localStorage.removeItem(key));
+    
     localStorage.setItem('token', token);
     setIsAuthenticated(true);
+    
+    // Trigger custom event untuk banner reset
+    window.dispatchEvent(new CustomEvent('userLoggedIn', { detail: { token } }));
   };
 
   const logout = () => {
     localStorage.removeItem('token');
     setIsAuthenticated(false);
+    
+    // Trigger custom event untuk cleanup
+    window.dispatchEvent(new CustomEvent('userLoggedOut'));
   };
 
   const value = {

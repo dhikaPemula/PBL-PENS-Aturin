@@ -1,65 +1,89 @@
-import { Icon1, Icon2, Icon3 } from "../../../../public/assets/landing_page/icon.jsx";
+import {
+  Icon1,
+  Icon2,
+  Icon3,
+  Icon4,
+} from "../../../../public/assets/landing_page/icon.jsx";
 import AnimatedContent from "../lib/AnimatedContent.jsx";
+import {
+  IconPengguna,
+  IconProduktivitas,
+  IconRating,
+  IconKeamanan,
+} from "../../../../public/assets/landing_page/iconFeature.jsx";
 
 function FeatureSection() {
   return (
-    <section id="tentang" className="font-family-poppins px-6 bg-white">
-      <div className="pt-20 pb-5 mx-auto border border-blue-100 rounded-3xl bg-blue-100 max-w-[1400px]">
-        <div className="max-w-6xl mx-auto">
-          <h2 className="text-4xl md:text-5xl text-center text-gray-800 mb-16">
-            Yuk, Kenalan Dengan <span className="text-blue-600">Aturin</span>
+    <section
+      id="tentang"
+      className="font-family-poppins bg-white px-6 text-center"
+    >
+      <div className="max-w-[1200px] mx-auto">
+        {/* ==== HEADING ==== */}
+        <div className="mb-10">
+          <h2 className="text-xl md:text-2xl font-normal text-blue-600 mb-3">
+            Bangun Rutinitas yang Lebih Terarah
           </h2>
+          <h3 className="text-3xl md:text-4xl font-semibold text-black mb-5">
+            Atur Waktu, Nikmati Harimu.
+          </h3>
+          <p className="text-gray-600 text-base md:text-lg max-w-4.9xl mx-auto leading-relaxed">
+            Sering ngerasa sibuk tapi hasilnya belum sebanding? Aplikasi ini
+            bantu kamu ngatur jadwal, mencatat aktivitas dan tugas, serta kasih
+            rekomendasi harian biar semuanya lebih terarah. Dengan insight
+            produktivitas yang simpel dan personal ,<br />
+            kamu bisa fokus ke hal yang benar-benar berarti — tanpa stres
+            mikirin detail kecil.
+          </p>
+        </div>
 
-          <div className="grid md:grid-cols-3 gap-8">
-            <AnimatedContent>
-              <div className="bg-blue-100 p-8 text-center">
-                <div className="flex justify-center mx-auto mb-2">
-                  <img src={Icon1} />
-                </div>
-                <h3 className="text-3xl text-gray-800 mb-4">
-                  Apasih aturin itu?
-                </h3>
-                <p className="text-gray-600 text-lg leading-relaxed">
-                  Aplikasi manajemen waktu berbasis personal insight yang
-                  mendukung perencanaan jadwal, pengelolaan tugas, serta
-                  evaluasi aktivitas untuk membantu kamu mencapai keseimbangan
-                  hidup.
-                </p>
+        {/* ==== FEATURE STATS ==== */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mt-8">
+          <AnimatedContent>
+            <div className="bg-white shadow-md border border-blue-100 rounded-2xl py-8 px-4 flex flex-col items-center hover:shadow-lg transition">
+              <div className="p-4 bg-blue-100 rounded-2xl mb-4">
+                <img src={IconPengguna} alt="Icon 1" className="w-10 h-10" />
               </div>
-            </AnimatedContent>
+              <h3 className="text-3xl font-bold text-gray-900 mb-1">300</h3>
+              <p className="text-gray-600 text-sm">Pengguna Aktif</p>
+            </div>
+          </AnimatedContent>
 
-            <AnimatedContent>
-              <div className="bg-blue-100 p-8 text-center">
-                <div className="flex justify-center mx-auto mb-2">
-                  <img src={Icon2} />
-                </div>
-                <h3 className="text-3xl text-gray-800 mb-4">
-                  Ga hanya mengelola
-                </h3>
-                <p className="text-gray-600 text-lg leading-relaxed">
-                  Aturin ga hanya mengelola tapi bakal evaluasi kamu lewat
-                  insight mingguan yang keren banget dan kamu bakal dapat
-                  rekomendasi harian.
-                </p>
+          <AnimatedContent>
+            <div className="bg-white shadow-md border border-blue-100 rounded-2xl py-8 px-4 flex flex-col items-center hover:shadow-lg transition">
+              <div className="p-4 bg-blue-100 rounded-2xl mb-4">
+                <img
+                  src={IconProduktivitas}
+                  alt="Icon 2"
+                  className="w-10 h-10"
+                />
               </div>
-            </AnimatedContent>
+              <h3 className="text-3xl font-bold text-gray-900 mb-1">130</h3>
+              <p className="text-gray-600 text-sm">
+                Produktivitas Terselesaikan
+              </p>
+            </div>
+          </AnimatedContent>
 
-            <AnimatedContent>
-              <div className="bg-blue-100 p-8 text-center">
-                <div className="flex justify-center mx-auto mb-2">
-                  <img src={Icon3} />
-                </div>
-                <h3 className="text-3xl text-gray-800 mb-4">
-                  +80% Pengguna puas
-                </h3>
-                <p className="text-gray-600 text-lg leading-relaxed">
-                  Aturin membantu mereka mengelola waktu, menyelesaikan tugas
-                  tepat waktu, dan menjaga keseimbangan antara aktivitas dan
-                  istirahat.
-                </p>
+          <AnimatedContent>
+            <div className="bg-white shadow-md border border-blue-100 rounded-2xl py-8 px-4 flex flex-col items-center hover:shadow-lg transition">
+              <div className="p-4 bg-blue-100 rounded-2xl mb-4">
+                <img src={IconKeamanan} alt="Icon 3" className="w-10 h-10" />
               </div>
-            </AnimatedContent>
-          </div>
+              <h3 className="text-3xl font-bold text-gray-900 mb-1">100%</h3>
+              <p className="text-gray-600 text-sm">Keamanan Terjamin</p>
+            </div>
+          </AnimatedContent>
+
+          <AnimatedContent>
+            <div className="bg-white shadow-md border border-blue-100 rounded-2xl py-8 px-4 flex flex-col items-center hover:shadow-lg transition">
+              <div className="p-4 bg-blue-100 rounded-2xl mb-4">
+                <img src={IconRating} alt="Icon 4" className="w-10 h-10" />
+              </div>
+              <h3 className="text-3xl font-bold text-gray-900 mb-1">4.5</h3>
+              <p className="text-gray-600 text-sm">Rating Pengguna</p>
+            </div>
+          </AnimatedContent>
         </div>
       </div>
     </section>

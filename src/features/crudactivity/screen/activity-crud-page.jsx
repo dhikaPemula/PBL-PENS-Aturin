@@ -69,6 +69,7 @@ const ActivityCrudPage = ({ isOpen, onClose, onSave, activity, defaultDate }) =>
   const [showCategoryDropdown, setShowCategoryDropdown] = useState(false)
   const [errors, setErrors] = useState({})
   const [focusedField, setFocusedField] = useState("")
+  const [isSubmitting, setIsSubmitting] = useState(false)
 
   // ESC key & backdrop click handler
   useEffect(() => {
@@ -278,14 +279,22 @@ const ActivityCrudPage = ({ isOpen, onClose, onSave, activity, defaultDate }) =>
   }
 
   // Handle submit form
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
     if (validateForm()) {
-      const dataForBackend = {
-        ...formData,
-        kategori: formData.kategori.toLowerCase(),
+      setIsSubmitting(true)
+      try {
+        const dataForBackend = {
+          ...formData,
+          kategori: formData.kategori.toLowerCase(),
+        }
+        await onSave(dataForBackend)
+      } catch (error) {
+        console.error('Error saving activity:', error)
+        // Error akan dihandle di parent component
+      } finally {
+        setIsSubmitting(false)
       }
-      onSave(dataForBackend)
     }
   }
 
@@ -469,11 +478,20 @@ const ActivityCrudPage = ({ isOpen, onClose, onSave, activity, defaultDate }) =>
 
             {/* Tombol Aksi */}
             <div className={styles.buttons}>
-              <button type="button" onClick={onClose} className={styles.cancelButton}>
+              <button 
+                type="button" 
+                onClick={onClose} 
+                className={styles.cancelButton}
+                disabled={isSubmitting}
+              >
                 Batal
               </button>
-              <button type="submit" className={styles.submitButton}>
-                {activity ? "Simpan" : "Tambah"}
+              <button 
+                type="submit" 
+                className={styles.submitButton}
+                disabled={isSubmitting}
+              >
+                {isSubmitting ? 'Menyimpan...' : (activity ? "Simpan" : "Tambah")}
               </button>
             </div>
           </form>

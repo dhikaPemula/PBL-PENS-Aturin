@@ -1,5 +1,3 @@
-"use client"
-
 import React, { useRef, useState, useEffect, useLayoutEffect } from "react"
 import { useNavigate } from "react-router-dom"
 import styles from "./header.module.css"
@@ -24,7 +22,7 @@ import UserPreference from "../../../features/user_preference/screen/user-prefer
 import Toast from "../../widgets/toast/toast"
 import { logoutUser } from "../../../features/auth/services/authService"
 
-function Header({ currentIndex: propCurrentIndex, setCurrentIndex: propSetCurrentIndex }) {
+function Header({ currentIndex: propCurrentIndex, setCurrentIndex: propSetCurrentIndex, onBannerHeightChange }) {
   const navigate = useNavigate()
   const token = localStorage.getItem("token")
   const { banner, refreshBanner } = useBannerProfile(token)
@@ -43,6 +41,7 @@ function Header({ currentIndex: propCurrentIndex, setCurrentIndex: propSetCurren
   const [currentIndex, setCurrentIndex] = useState(propCurrentIndex || 0)
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 1280)
   const [showMobileNav, setShowMobileNav] = useState(false)
+  const [bannerHeight, setBannerHeight] = useState(0)
   
   // User data and statistics
   const [userData, setUserData] = useState({
@@ -259,6 +258,15 @@ function Header({ currentIndex: propCurrentIndex, setCurrentIndex: propSetCurren
     setShowToast(false);
   };
 
+  // Handle banner height change
+  const handleBannerHeightChange = (height) => {
+    setBannerHeight(height);
+    // Pass the height up to App component
+    if (onBannerHeightChange) {
+      onBannerHeightChange(height);
+    }
+  };
+
   if (isMobile) {
     const vw = Math.max(window.innerWidth, 320)
     const iconSize = Math.max(30, Math.min(36, vw * 0.08))
@@ -269,24 +277,26 @@ function Header({ currentIndex: propCurrentIndex, setCurrentIndex: propSetCurren
     const iconMargin = Math.max(20, Math.min(40, vw * 0.6))
 
     return (
-      <header
-        className={styles.headerContainer}
-        style={{
-          width: "92vw",
-          borderRadius: 9999,
-          boxSizing: "border-box",
-          position: "fixed",
-          top: 0,
-          left: 0,
-          right: 0,
-          zIndex: 100,
-          background: "#fff",
-          paddingLeft: "4vw",
-          paddingRight: "4vw",
-          marginLeft: "4vw",
-          marginRight: "4vw",
-        }}
-      >
+      <>
+        <header
+          className={styles.headerContainer}
+          style={{
+            width: "92vw",
+            borderRadius: 9999,
+            boxSizing: "border-box",
+            position: "fixed",
+            top: bannerHeight > 0 ? `${bannerHeight + 6}px` : '8px', // Tambah 6px margin jika ada banner
+            left: 0,
+            right: 0,
+            zIndex: 50,
+            background: "#fff",
+            paddingLeft: "4vw",
+            paddingRight: "4vw",
+            marginLeft: "4vw",
+            marginRight: "4vw",
+            transition: 'top 0.3s ease-in-out',
+          }}
+        >
         <div style={{ display: "flex", alignItems: "center", gap: "4vw" }}>
           <img
             src={menuIcon || "/placeholder.svg"}
@@ -424,12 +434,20 @@ function Header({ currentIndex: propCurrentIndex, setCurrentIndex: propSetCurren
           onSave={handleSaveProfile}
           onShowToast={handleShowToast}
         />
-      </header>
+        </header>
+      </>
     )
   }
 
   return (
-    <header className={`${styles.headerContainer}`}>
+    <>
+      <header 
+        className={`${styles.headerContainer}`}
+        style={{ 
+          top: bannerHeight > 0 ? `${bannerHeight + 6}px` : '16px', // Tambah 6px margin jika ada banner
+          transition: 'top 0.3s ease-in-out'
+        }}
+      >
       <div className={`${styles.leftSection}`}>
         <img
           src={logoAturin}
@@ -570,6 +588,7 @@ function Header({ currentIndex: propCurrentIndex, setCurrentIndex: propSetCurren
         duration={3000}
       />
     </header>
+    </>
   )
 }
 export default Header

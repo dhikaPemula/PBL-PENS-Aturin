@@ -26,5 +26,21 @@ jobs:
             cd /var/www/aturin_web
             git pull origin main
             npm install 
+            
+            # Create environment file with Google Calendar credentials
+            cat > .env << EOF
+            VITE_API_BASE_URL=https://aturin-app.com/api/v1
+            VITE_APP_NAME=Aturin Web
+            VITE_APP_ENV=production
+            VITE_DEV_MODE=false
+            VITE_DEBUG=false
+            VITE_FEATURE_NOTIFICATIONS=true
+            VITE_FEATURE_ANALYTICS=true
+            VITE_FEATURE_BETA=false
+            VITE_GOOGLE_API_KEY=${{ secrets.VITE_GOOGLE_API_KEY }}
+            VITE_GOOGLE_CLIENT_ID=${{ secrets.VITE_GOOGLE_CLIENT_ID }}
+            VITE_FEATURE_GOOGLE_CALENDAR=true
+            EOF
+            
             npm run build
             

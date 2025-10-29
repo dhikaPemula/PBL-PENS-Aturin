@@ -7,6 +7,7 @@ import Calendar from "../widget/calendar/calendar.jsx";
 import TaskCount from "../widget/taskcount/taskcount.jsx";
 import List from "../widget/list/list.jsx";
 import Quote from "../widget/quote/quote.jsx";
+import Summary from "../../../summary/ui/screen/summary.jsx";
 import React from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../../../../core/auth/AuthContext.jsx"; 
@@ -69,13 +70,21 @@ function HomePage() {
             <AddSection onTaskAdded={handleDataRefresh} />
           </div>
         </div>
+        
+        {/* Summary Full Width */}
+        <Summary 
+          selectedDate={calendarDate}
+          refreshTrigger={refreshTrigger}
+        />
+        
         <Search 
           onSearchChange={handleSearchChange}
           value={searchQuery}
           placeholder="Cari tugas, jadwal, atau aktivitas..."
         />
-        <Filter currentIndex={filterIndex} setCurrentIndex={setFilterIndex} />
+        {/* <Filter currentIndex={filterIndex} setCurrentIndex={setFilterIndex} />
         {(filterIndex === 0 || filterIndex === 1) && <div className={styles.taskCountContainer}><TaskCount selectedDate={calendarDate} refreshTrigger={refreshTrigger} /></div>}
+         */}
         <div className={styles.calendarMobile}>
           <Calendar
             today={today}
@@ -98,6 +107,7 @@ function HomePage() {
               />
             </div>
         </div>
+        
         <Quote />
       </div>
 

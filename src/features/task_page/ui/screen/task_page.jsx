@@ -84,10 +84,29 @@ function TaskPage() {
   // Function untuk update server di background tanpa refresh
   const updateTaskInBackground = async (taskSlug, newStatus) => {
     try {
-      // Gunakan silent: true untuk update tanpa loading state dan tanpa mempengaruhi UI
-      const result = await updateTask(taskSlug, {
+      // Siapkan data untuk update
+      const updateData = {
         status: newStatus,
-      }, { silent: true }); // <- Silent update untuk drag & drop
+      };
+
+      // Atur task_completed_at berdasarkan status baru
+      if (newStatus === 'selesai') {
+        // Jika status diubah ke 'selesai', set task_completed_at ke hari ini dengan waktu sekarang
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = String(now.getMonth() + 1).padStart(2, '0');
+        const day = String(now.getDate()).padStart(2, '0');
+        const hours = String(now.getHours()).padStart(2, '0');
+        const minutes = String(now.getMinutes()).padStart(2, '0');
+        const seconds = String(now.getSeconds()).padStart(2, '0');
+        updateData.task_completed_at = `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+      } else if (newStatus === 'belum_selesai') {
+        // Jika status diubah ke 'belum_selesai', set task_completed_at ke null
+        updateData.task_completed_at = null;
+      }
+      
+      // Gunakan silent: true untuk update tanpa loading state dan tanpa mempengaruhi UI
+      const result = await updateTask(taskSlug, updateData, { silent: true }); // <- Silent update untuk drag & drop
       
       if (result && result.success !== false) {
         displayToast({
@@ -146,6 +165,21 @@ function TaskPage() {
 
     // Update status secara optimistic (langsung update UI)
     const updatedTask = { ...draggedTask, task_status: destination.droppableId };
+    
+    // Update task_completed_at berdasarkan status baru untuk optimistic update
+    if (destination.droppableId === 'selesai') {
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = String(now.getMonth() + 1).padStart(2, '0');
+      const day = String(now.getDate()).padStart(2, '0');
+      const hours = String(now.getHours()).padStart(2, '0');
+      const minutes = String(now.getMinutes()).padStart(2, '0');
+      const seconds = String(now.getSeconds()).padStart(2, '0');
+      updatedTask.task_completed_at = `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+    } else if (destination.droppableId === 'belum_selesai') {
+      updatedTask.task_completed_at = null;
+    }
+    
     const newTaskList = taskList.map(task => 
       task.id === draggedTask.id ? updatedTask : task
     );
