@@ -18,6 +18,7 @@ function UpperSection() {
         <Header />
 
         {/* Hero Section */}
+
         <HeroSectionBaru />
       </div>
 
