@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { getProfile } from "../services/api/profile_api_service";
 
 export default function useProfile() {
@@ -6,19 +6,35 @@ export default function useProfile() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  useEffect(() => {
-    async function fetchProfile() {
-      try {
-        const data = await getProfile();
-        setProfile(data);
-      } catch (err) {
-        setError(err);
-      } finally {
-        setLoading(false);
-      }
+  // Fungsi untuk fetch profile data
+  const fetchProfile = useCallback(async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      const data = await getProfile();
+      setProfile(data);
+    } catch (err) {
+      setError(err);
+    } finally {
+      setLoading(false);
     }
-    fetchProfile();
   }, []);
 
-  return { profile, loading, error };
+  // Fungsi untuk refresh profile
+  const refreshProfile = useCallback(() => {
+    return fetchProfile();
+  }, [fetchProfile]);
+
+  // Initial fetch
+  useEffect(() => {
+    fetchProfile();
+  }, [fetchProfile]);
+
+  return { 
+    profile, 
+    loading, 
+    error, 
+    refreshProfile,
+    fetchProfile 
+  };
 }

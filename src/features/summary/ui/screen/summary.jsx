@@ -286,14 +286,25 @@ function Summary() {
         "Des",
       ];
 
+      // Indonesian day names mapping
+      const dayNames = [
+        "Min", // Minggu
+        "Sen", // Senin  
+        "Sel", // Selasa
+        "Rab", // Rabu
+        "Kam", // Kamis
+        "Jum", // Jumat
+        "Sab", // Sabtu
+      ];
+
       // Check if range is 'monthly' - show only month name
       if (filters.range === "monthly") {
         return monthNames[s.getMonth()];
       }
 
-      // Check if range is 'daily' - show only start date for chart axis
+      // Check if range is 'daily' - show day name for chart axis
       if (filters.range === "daily") {
-        return `${s.getDate()} ${monthNames[s.getMonth()]}`;
+        return dayNames[s.getDay()];
       }
 
       // For weekly ranges, format like '6-12 Okt' if same month, otherwise '6 Okt - 12 Nov'
@@ -529,10 +540,8 @@ function Summary() {
               <BarChart
                 data={chartData}
                 margin={{
-                  top: 20,
-                  right: 20,
-                  left: 10,
-                  bottom: isMobile ? 50 : 25,
+                  right: isMobile? 25 : 10,
+                  bottom: isMobile ? 5 : 10,
                 }}
               >
                 <CartesianGrid strokeDasharray="3 3" />
@@ -789,7 +798,7 @@ function Summary() {
                 
                 {/* Top Category and Duration Display - Horizontal Layout with Separator */}
                 <div className={styles.topCategoriesContainer}>
-                  {categories.length > 0 && (
+                  {categories.length > 0 && categories[0].hasData && (
                     <>
                       {/* Top Category */}
                       <div className={styles.categoryItem}>

@@ -23,7 +23,7 @@
 }
 
 .calendarMobile {
-  @apply block lg:hidden mb-6;
+  @apply block lg:hidden;
 }
 
 .listandCalendar {
@@ -50,9 +50,7 @@
   margin-bottom: 24px;
 }
 
-.taskCountContainer {
-  @apply mb-6;
-}
+/* Removed redundant taskCountContainer - using componentSpacing instead */
 
 /* Mobile-specific styles */
 .pageToggleMobile {
@@ -107,6 +105,22 @@
   
   .desktopView {
     display: block !important;
+  }
+}
+
+/* Consistent spacing between components */
+.componentSpacing {
+  @apply mb-6; /* 24px bottom margin for consistency */
+}
+
+.componentSpacingMobile {
+  @apply mb-4; /* 16px bottom margin for mobile */
+}
+
+/* Desktop specific spacing */
+@media (min-width: 768px) {
+  .componentSpacingMobile {
+    @apply mb-6; /* Use consistent 24px on desktop */
   }
 }
 

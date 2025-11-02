@@ -74,7 +74,7 @@ function HomePage() {
         </div>
 
         {/* PageToggle - hanya tampil di mobile */}
-        <div className={styles.pageToggleMobile}>
+        <div className={`${styles.pageToggleMobile} ${styles.componentSpacingMobile}`}>
           <PageToggle 
             currentIndex={pageIndex} 
             setCurrentIndex={setPageIndex}
@@ -91,12 +91,14 @@ function HomePage() {
 
         {/* Mode Jadwal - Mobile - Always rendered, visibility controlled by CSS */}
         <div className={`${styles.scheduleMobile} ${pageIndex === 1 ? styles.activeTab : styles.hiddenTab}`}>
-          <Search 
-            onSearchChange={handleSearchChange}
-            value={searchQuery}
-            placeholder="Cari tugas, jadwal, atau aktivitas..."
-          />
-          <div className={styles.calendarMobile}>
+          <div className={styles.componentSpacingMobile}>
+            <Search 
+              onSearchChange={handleSearchChange}
+              value={searchQuery}
+              placeholder="Cari tugas, jadwal, atau aktivitas..."
+            />
+          </div>
+          <div className={`${styles.calendarMobile} ${styles.componentSpacingMobile}`}>
             <Calendar
               today={today}
               currentDate={calendarDate}
@@ -113,28 +115,30 @@ function HomePage() {
 
         {/* Desktop - tampilkan semua seperti biasa */}
         <div className={styles.desktopView}>
-          <Search 
-            onSearchChange={handleSearchChange}
-            value={searchQuery}
-            placeholder="Cari tugas, jadwal, atau aktivitas..."
-          />
-          {/* Summary Full Width */}
-          <Summary 
-            selectedDate={calendarDate}
-            refreshTrigger={refreshTrigger}
-          />
+          <div className={styles.componentSpacing}>
+            <Search 
+              onSearchChange={handleSearchChange}
+              value={searchQuery}
+              placeholder="Cari tugas, jadwal, atau aktivitas..."
+            />
+          </div>
           
-          {/* Space untuk memberikan jarak antara Summary dan elemen selanjutnya */}
-          <div style={{ marginBottom: '24px' }}></div>
+          <div className={styles.componentSpacing}>
+            <Summary 
+              selectedDate={calendarDate}
+              refreshTrigger={refreshTrigger}
+            />
+          </div>
           
-          <div className={styles.calendarMobile}>
+          <div className={`${styles.calendarMobile} ${styles.componentSpacing}`}>
             <Calendar
               today={today}
               currentDate={calendarDate}
               onDateChange={handleCalendarChange}
             />
           </div>
-          <div className={styles.listandCalendar}>
+          
+          <div className={`${styles.listandCalendar} ${styles.componentSpacing}`}>
               <List 
                 currentIndex={filterIndex} 
                 selectedDate={calendarDate}
@@ -151,7 +155,9 @@ function HomePage() {
           </div>
         </div>
         
-        <Quote />
+        <div className={styles.componentSpacing}>
+          <Quote />
+        </div>
       </div>
 
   {/* AddSection is rendered inside headerSection for desktop; mobile FAB renders via portal inside AddSection itself. */}

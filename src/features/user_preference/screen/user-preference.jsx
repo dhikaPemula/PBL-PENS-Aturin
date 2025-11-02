@@ -22,7 +22,7 @@ const UserPreference = ({ isOpen, onClose, onSave }) => {
     workEndTime: "17:00",
     breakDuration: "60",
     maxTasksPerDay: "5",
-    preferredCategories: [],
+    categoryPriorities: {}, // Object untuk menyimpan kategori dengan prioritasnya: {kategoriName: priority}
     targetFrequency: "",
     notificationEnabled: true,
     reminderTime: "10",
@@ -49,6 +49,7 @@ const UserPreference = ({ isOpen, onClose, onSave }) => {
   })
 
   const [errors, setErrors] = useState({})
+  const [timeValidationErrors, setTimeValidationErrors] = useState({})
   const [focusedField, setFocusedField] = useState("")
   const [currentStep, setCurrentStep] = useState(0)
   const [existingPreferenceId, setExistingPreferenceId] = useState(null)
@@ -62,8 +63,10 @@ const UserPreference = ({ isOpen, onClose, onSave }) => {
       
       try {
         const existingPreference = await userPreferenceAPI.getCurrentUserPreference();
+        console.log('� Transformed Data from API Service:', existingPreference);
         
         if (existingPreference) {
+          console.log('✅ Setting form data:', existingPreference);
           setFormData(existingPreference);
           setExistingPreferenceId(existingPreference.id);
         } else {
@@ -79,6 +82,20 @@ const UserPreference = ({ isOpen, onClose, onSave }) => {
 
     fetchUserPreference();
   }, [isOpen]);
+
+  // Debug formData changes
+  useEffect(() => {
+    if (Object.keys(formData.categoryPriorities).length > 0) {
+      console.log('🔍 FormData State Updated - categoryPriorities:', formData.categoryPriorities);
+    }
+    if (formData.sleepPeriods.malam || formData.sleepPeriods.siang) {
+      console.log('🔍 FormData State Updated - sleepPeriods:', formData.sleepPeriods);
+      console.log('🔍 FormData State Updated - sleepTimes:', formData.sleepTimes);
+    }
+    if (Object.values(formData.focusPeriods).some(Boolean)) {
+      console.log('🔍 FormData State Updated - focusPeriods:', formData.focusPeriods);
+    }
+  }, [formData.categoryPriorities, formData.sleepPeriods, formData.sleepTimes, formData.focusPeriods]);
 
   // Frequency options - removed for case 3 (no longer used)
   // const frequencyOptions = [
@@ -147,6 +164,8 @@ const UserPreference = ({ isOpen, onClose, onSave }) => {
 
   // Handle sleep period toggle
   const handleSleepPeriodToggle = (period) => {
+    const isCurrentlySelected = formData.sleepPeriods[period];
+    
     setFormData((prev) => ({
       ...prev,
       sleepPeriods: {
@@ -154,6 +173,30 @@ const UserPreference = ({ isOpen, onClose, onSave }) => {
         [period]: !prev.sleepPeriods[period]
       }
     }));
+
+    // Clear time validation errors when unchecking a sleep period
+    if (isCurrentlySelected) {
+      const errorKeysToRemove = [
+        `${period}JamTidur`,
+        `${period}JamBangun`
+      ];
+      
+      setTimeValidationErrors(prev => {
+        const newErrors = { ...prev };
+        errorKeysToRemove.forEach(key => {
+          delete newErrors[key];
+        });
+        return newErrors;
+      });
+
+      // Also clear form validation errors for this period
+      setErrors(prev => {
+        const newErrors = { ...prev };
+        delete newErrors[`${period}Tidur`];
+        delete newErrors[`${period}Bangun`];
+        return newErrors;
+      });
+    }
   };
 
   // Handle focus period toggle
@@ -191,44 +234,132 @@ const UserPreference = ({ isOpen, onClose, onSave }) => {
     });
   };
 
+  // Validate sleep time for night period
+  const validateNightSleepTime = (timeType, value) => {
+    if (timeType === 'jamTidur') {
+      // Jam tidur harus antara 18:00-23:59
+      const [hours] = value.split(':').map(Number);
+      if (hours < 18 || hours > 23) {
+        return 'Waktu tidur tidak boleh kurang dari 18:00 dan tidak boleh lebih dari 23:59';
+      }
+    } else if (timeType === 'jamBangun') {
+      // Jam bangun harus antara 00:00-11:59
+      const [hours] = value.split(':').map(Number);
+      if (hours < 0 || hours > 11) {
+        return 'Waktu bangun tidak boleh kurang dari 00:00 dan tidak boleh lebih dari 11:59';
+      }
+    }
+    return null;
+  };
+
+  // Validate sleep time for afternoon period
+  const validateAfternoonSleepTime = (timeType, value) => {
+    // Jam tidur dan bangun siang harus antara 12:00-16:59
+    const [hours] = value.split(':').map(Number);
+    if (hours < 12 || hours > 16) {
+      return 'Waktu tidak boleh kurang dari 12:00 dan tidak boleh lebih dari 16:59';
+    }
+    return null;
+  };
+
+  // Validate that sleep time is not greater than wake time for afternoon
+  const validateAfternoonSleepOrder = (jamTidur, jamBangun) => {
+    if (!jamTidur || !jamBangun) return null;
+    
+    const [tidurHours, tidurMinutes] = jamTidur.split(':').map(Number);
+    const [bangunHours, bangunMinutes] = jamBangun.split(':').map(Number);
+    
+    const tidurTime = tidurHours * 60 + tidurMinutes;
+    const bangunTime = bangunHours * 60 + bangunMinutes;
+    
+    if (tidurTime >= bangunTime) {
+      return 'Waktu tidur tidak boleh lebih besar atau sama dengan waktu bangun';
+    }
+    
+    return null;
+  };
+
   // Handle sleep time changes
   const handleSleepTimeChange = (period, timeType, value) => {
-    setFormData((prev) => ({
-      ...prev,
+    const newFormData = {
+      ...formData,
       sleepTimes: {
-        ...prev.sleepTimes,
+        ...formData.sleepTimes,
         [period]: {
-          ...prev.sleepTimes[period],
+          ...formData.sleepTimes[period],
           [timeType]: value
         }
       }
+    };
+
+    setFormData(newFormData);
+
+    // Validate sleep time based on period
+    const errorKey = `${period}${timeType.charAt(0).toUpperCase()}${timeType.slice(1)}`;
+    let validationError = null;
+
+    if (period === 'malam') {
+      validationError = validateNightSleepTime(timeType, value);
+    } else if (period === 'siang') {
+      validationError = validateAfternoonSleepTime(timeType, value);
+      
+      // Additional validation for afternoon sleep order
+      if (!validationError) {
+        const currentSiangTimes = newFormData.sleepTimes.siang;
+        const orderError = validateAfternoonSleepOrder(
+          currentSiangTimes.jamTidur, 
+          currentSiangTimes.jamBangun
+        );
+        if (orderError && timeType === 'jamTidur') {
+          validationError = orderError;
+        } else if (orderError && timeType === 'jamBangun') {
+          validationError = orderError;
+        }
+      }
+    }
+    
+    setTimeValidationErrors(prev => ({
+      ...prev,
+      [errorKey]: validationError
     }));
   };
 
-  // Handle category selection
+  // Handle category selection with priority system
   const handleCategoryToggle = (categoryName) => {
     setFormData((prev) => {
-      const currentCategories = prev.preferredCategories;
-      const isCurrentlySelected = currentCategories.includes(categoryName);
+      const currentPriorities = prev.categoryPriorities;
+      const isCurrentlySelected = categoryName in currentPriorities;
       
-      // Jika sedang unselect, langsung izinkan
+      // Jika sedang unselect, hapus dari priorities
       if (isCurrentlySelected) {
+        const newPriorities = { ...currentPriorities };
+        delete newPriorities[categoryName];
         return {
           ...prev,
-          preferredCategories: currentCategories.filter(c => c !== categoryName)
+          categoryPriorities: newPriorities
         };
       }
       
       // Jika sedang select, cek apakah sudah ada 4 yang terpilih
-      if (currentCategories.length >= 4) {
+      if (Object.keys(currentPriorities).length >= 4) {
         // Sudah mencapai maksimal, tidak bisa select lagi
         return prev;
       }
       
-      // Boleh select
+      // Cari prioritas terkecil yang belum digunakan (1-4)
+      const usedPriorities = Object.values(currentPriorities);
+      let nextPriority = 1;
+      while (usedPriorities.includes(nextPriority) && nextPriority <= 4) {
+        nextPriority++;
+      }
+      
+      // Boleh select dengan prioritas yang ditemukan
       return {
         ...prev,
-        preferredCategories: [...currentCategories, categoryName]
+        categoryPriorities: {
+          ...currentPriorities,
+          [categoryName]: nextPriority
+        }
       };
     });
   };
@@ -256,9 +387,22 @@ const UserPreference = ({ isOpen, onClose, onSave }) => {
         if (formData.sleepPeriods.malam) {
           if (!formData.sleepTimes.malam.jamTidur) {
             newErrors.malamTidur = "Jam tidur malam harus diisi";
+          } else {
+            // Validasi range jam tidur malam (18:00-23:59)
+            const validationError = validateNightSleepTime('jamTidur', formData.sleepTimes.malam.jamTidur);
+            if (validationError) {
+              newErrors.malamTidur = validationError;
+            }
           }
+          
           if (!formData.sleepTimes.malam.jamBangun) {
             newErrors.malamBangun = "Jam bangun malam harus diisi";
+          } else {
+            // Validasi range jam bangun malam (00:00-11:59)
+            const validationError = validateNightSleepTime('jamBangun', formData.sleepTimes.malam.jamBangun);
+            if (validationError) {
+              newErrors.malamBangun = validationError;
+            }
           }
         }
         
@@ -266,17 +410,32 @@ const UserPreference = ({ isOpen, onClose, onSave }) => {
         if (formData.sleepPeriods.siang) {
           if (!formData.sleepTimes.siang.jamTidur) {
             newErrors.siangTidur = "Jam tidur siang harus diisi";
-          }
-          if (!formData.sleepTimes.siang.jamBangun) {
-            newErrors.siangBangun = "Jam bangun siang harus diisi";
+          } else {
+            // Validasi range jam tidur siang (12:00-16:59)
+            const validationError = validateAfternoonSleepTime('jamTidur', formData.sleepTimes.siang.jamTidur);
+            if (validationError) {
+              newErrors.siangTidur = validationError;
+            }
           }
           
-          // Validasi durasi tidur siang tidak terlalu lama
+          if (!formData.sleepTimes.siang.jamBangun) {
+            newErrors.siangBangun = "Jam bangun siang harus diisi";
+          } else {
+            // Validasi range jam bangun siang (12:00-16:59)
+            const validationError = validateAfternoonSleepTime('jamBangun', formData.sleepTimes.siang.jamBangun);
+            if (validationError) {
+              newErrors.siangBangun = validationError;
+            }
+          }
+          
+          // Validasi urutan waktu tidur siang
           if (formData.sleepTimes.siang.jamTidur && formData.sleepTimes.siang.jamBangun) {
-            const startTime = new Date(`2000-01-01 ${formData.sleepTimes.siang.jamTidur}`);
-            const endTime = new Date(`2000-01-01 ${formData.sleepTimes.siang.jamBangun}`);
-            if (startTime >= endTime) {
-              newErrors.siangBangun = "Jam bangun harus lebih besar dari jam tidur";
+            const orderError = validateAfternoonSleepOrder(
+              formData.sleepTimes.siang.jamTidur, 
+              formData.sleepTimes.siang.jamBangun
+            );
+            if (orderError) {
+              newErrors.siangBangun = orderError;
             }
           }
         }
@@ -294,9 +453,10 @@ const UserPreference = ({ isOpen, onClose, onSave }) => {
         
       case 2: // Kategori
         // Validasi minimal satu kategori harus dipilih
-        if (formData.preferredCategories.length === 0) {
-          newErrors.categories = "Pilih minimal 1 opsi";
-        } else if (formData.preferredCategories.length > 4) {
+        const selectedCategoriesCount = Object.keys(formData.categoryPriorities).length;
+        if (selectedCategoriesCount === 0) {
+          newErrors.categories = "Pilih minimal 1 kategori aktivitas";
+        } else if (selectedCategoriesCount > 4) {
           newErrors.categories = "Pilih maksimal 4 kategori aktivitas";
         }
         break;
@@ -310,12 +470,57 @@ const UserPreference = ({ isOpen, onClose, onSave }) => {
   const isCurrentStepValid = () => {
     switch (currentStep) {
       case 0: // Periode Tidur
-        return formData.sleepPeriods.malam || formData.sleepPeriods.siang;
+        // Check if at least one sleep period is selected
+        const hasSleepPeriod = formData.sleepPeriods.malam || formData.sleepPeriods.siang;
+        if (!hasSleepPeriod) return false;
+
+        // Check if there are any time validation errors for selected periods only
+        const relevantErrorKeys = [];
+        if (formData.sleepPeriods.malam) {
+          relevantErrorKeys.push('malamJamTidur', 'malamJamBangun');
+        }
+        if (formData.sleepPeriods.siang) {
+          relevantErrorKeys.push('siangJamTidur', 'siangJamBangun');
+        }
+        
+        const hasRelevantTimeValidationErrors = relevantErrorKeys.some(
+          key => timeValidationErrors[key] !== null && timeValidationErrors[key] !== undefined
+        );
+        if (hasRelevantTimeValidationErrors) return false;
+
+        // Check specific validations for selected periods
+        if (formData.sleepPeriods.malam) {
+          if (!formData.sleepTimes.malam.jamTidur || !formData.sleepTimes.malam.jamBangun) return false;
+          
+          // Check night time validation
+          const nightTidurError = validateNightSleepTime('jamTidur', formData.sleepTimes.malam.jamTidur);
+          const nightBangunError = validateNightSleepTime('jamBangun', formData.sleepTimes.malam.jamBangun);
+          if (nightTidurError || nightBangunError) return false;
+        }
+
+        if (formData.sleepPeriods.siang) {
+          if (!formData.sleepTimes.siang.jamTidur || !formData.sleepTimes.siang.jamBangun) return false;
+          
+          // Check afternoon time validation
+          const afternoonTidurError = validateAfternoonSleepTime('jamTidur', formData.sleepTimes.siang.jamTidur);
+          const afternoonBangunError = validateAfternoonSleepTime('jamBangun', formData.sleepTimes.siang.jamBangun);
+          if (afternoonTidurError || afternoonBangunError) return false;
+
+          // Check sleep time order for afternoon
+          const orderError = validateAfternoonSleepOrder(
+            formData.sleepTimes.siang.jamTidur, 
+            formData.sleepTimes.siang.jamBangun
+          );
+          if (orderError) return false;
+        }
+
+        return true;
       case 1: // Jam Fokus Ideal
         const selectedFocusPeriods = Object.values(formData.focusPeriods || {}).filter(Boolean);
         return selectedFocusPeriods.length > 0 && selectedFocusPeriods.length <= 2;
       case 2: // Kategori
-        return formData.preferredCategories.length > 0 && formData.preferredCategories.length <= 4;
+        const categoriesCount = Object.keys(formData.categoryPriorities).length;
+        return categoriesCount > 0 && categoriesCount <= 4;
       default:
         return true;
     }
@@ -333,17 +538,13 @@ const UserPreference = ({ isOpen, onClose, onSave }) => {
     }
   };
 
-  // Handle click on disabled button to show validation errors
-  const handleDisabledButtonClick = () => {
-    // Force validation to show error messages
-    validateCurrentStep();
-  };
-
   // Function to save user preference data
   const saveUserPreference = async () => {   
     setIsLoading(true);
     
     try {
+      console.log('💾 Saving Form Data:', formData);
+      
       if (existingPreferenceId) {
         const result = await userPreferenceAPI.updateUserPreference(existingPreferenceId, formData);
       } else {
@@ -444,9 +645,10 @@ const UserPreference = ({ isOpen, onClose, onSave }) => {
                       onFocus={() => handleFocus("malamTidur")}
                       onBlur={handleBlur}
                       placeholder="-- : --"
-                      error={!!errors.malamTidur}
+                      error={!!errors.malamTidur || !!timeValidationErrors.malamJamTidur}
                     />
                     {errors.malamTidur && <span className={styles.errorText}>{errors.malamTidur}</span>}
+                    {timeValidationErrors.malamJamTidur && <span className={styles.errorText}>{timeValidationErrors.malamJamTidur}</span>}
                   </div>
                   <div className={styles.field}>
                     <label className={styles.label}>Jam Bangun</label>
@@ -456,9 +658,10 @@ const UserPreference = ({ isOpen, onClose, onSave }) => {
                       onFocus={() => handleFocus("malamBangun")}
                       onBlur={handleBlur}
                       placeholder="-- : --"
-                      error={!!errors.malamBangun}
+                      error={!!errors.malamBangun || !!timeValidationErrors.malamJamBangun}
                     />
                     {errors.malamBangun && <span className={styles.errorText}>{errors.malamBangun}</span>}
+                    {timeValidationErrors.malamJamBangun && <span className={styles.errorText}>{timeValidationErrors.malamJamBangun}</span>}
                   </div>
                 </div>
               </div>
@@ -480,9 +683,10 @@ const UserPreference = ({ isOpen, onClose, onSave }) => {
                       onFocus={() => handleFocus("siangTidur")}
                       onBlur={handleBlur}
                       placeholder="-- : --"
-                      error={!!errors.siangTidur}
+                      error={!!errors.siangTidur || !!timeValidationErrors.siangJamTidur}
                     />
                     {errors.siangTidur && <span className={styles.errorText}>{errors.siangTidur}</span>}
+                    {timeValidationErrors.siangJamTidur && <span className={styles.errorText}>{timeValidationErrors.siangJamTidur}</span>}
                   </div>
                   <div className={styles.field}>
                     <label className={styles.label}>Jam Bangun</label>
@@ -492,9 +696,10 @@ const UserPreference = ({ isOpen, onClose, onSave }) => {
                       onFocus={() => handleFocus("siangBangun")}
                       onBlur={handleBlur}
                       placeholder="-- : --"
-                      error={!!errors.siangBangun}
+                      error={!!errors.siangBangun || !!timeValidationErrors.siangJamBangun}
                     />
                     {errors.siangBangun && <span className={styles.errorText}>{errors.siangBangun}</span>}
+                    {timeValidationErrors.siangJamBangun && <span className={styles.errorText}>{timeValidationErrors.siangJamBangun}</span>}
                   </div>
                 </div>
               </div>
@@ -583,15 +788,17 @@ const UserPreference = ({ isOpen, onClose, onSave }) => {
               {categories.map((category) => (
                 <div 
                   key={category.name}
-                  className={`${styles.categoryCard} ${formData.preferredCategories.includes(category.name) ? styles.categoryCardSelected : ''}`}
+                  className={`${styles.categoryCard} ${category.name in formData.categoryPriorities ? styles.categoryCardSelected : ''}`}
                   onClick={() => handleCategoryToggle(category.name)}
                 >
                   <img src={category.iconPath} alt={category.label} className={styles.categoryIcon} />
                   <div className={styles.categoryText}>
                     <span className={styles.checkboxText}>{category.label}</span>
                   </div>
-                  {formData.preferredCategories.includes(category.name) && (
-                    <img src={checkCircleIcon} alt="Selected" className={styles.checkIcon} />
+                  {category.name in formData.categoryPriorities && (
+                    <div className={styles.priorityBadge}>
+                      {formData.categoryPriorities[category.name]}
+                    </div>
                   )}
                 </div>
               ))}
@@ -674,8 +881,9 @@ const UserPreference = ({ isOpen, onClose, onSave }) => {
           )}
           <button 
             type="button"
-            onClick={isCurrentStepValid() ? handleNext : handleDisabledButtonClick}
+            onClick={isCurrentStepValid() ? handleNext : undefined}
             className={`${styles.saveButton} ${!isCurrentStepValid() ? styles.disabledButton : ''}`}
+            disabled={!isCurrentStepValid()}
           >
             {currentStep === steps.length - 1 
               ? 'Selesai'

@@ -313,6 +313,21 @@
   color: rgba(255, 255, 255, 0.8);
 }
 
+/* Priority Badge */
+.priorityBadge {
+  @apply ml-auto w-6 h-6 flex items-center justify-center text-sm font-bold rounded-full;
+  background-color: white;
+  color: var(--primary-color);
+  border: 2px solid var(--primary-color);
+  min-width: 24px;
+}
+
+.categoryCardSelected .priorityBadge {
+  background-color: white;
+  color: var(--primary-color);
+  border-color: white;
+}
+
 /* Checkbox checked state */
 .checkboxLabel:has(.checkbox:checked) {
   @apply border-[var(--primary-color)] bg-blue-50;

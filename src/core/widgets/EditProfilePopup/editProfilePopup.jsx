@@ -8,6 +8,7 @@ import useProfile from "../../hooks/useProfile"
 import useTaskList from "../../hooks/useTaskList"
 import useActivity from "../../hooks/useActivity"
 import { editProfile } from "../../services/api/profile_api_service"
+import { getAvatarSrc } from "../avatars/avatars"
 import editIcon from "../../../../public/assets/task/edit.svg"
 
 const EditProfilePopup = ({ isOpen, onClose, onBack, user, statistics, onSave, onShowToast }) => {
@@ -153,8 +154,9 @@ const EditProfilePopup = ({ isOpen, onClose, onBack, user, statistics, onSave, o
     }
   }
 
-  const handleAvatarSelect = (avatar) => {
-    setSelectedAvatar(avatar)
+  const handleAvatarSelect = (avatarPath) => {
+    // Store the standardized path received from AvatarSelectionPopup
+    setSelectedAvatar(avatarPath)
   }
 
   return (
@@ -172,7 +174,10 @@ const EditProfilePopup = ({ isOpen, onClose, onBack, user, statistics, onSave, o
           {/* User Info */}
           <div className={styles.userInfo}>
             <div className={styles.avatar} onClick={() => setShowAvatarSelection(true)} style={{ cursor: "pointer" }}>
-              <img src={selectedAvatar || currentUser?.avatar || "/placeholder.svg"} alt={currentUser?.name || "Avatar"} />
+              <img 
+                src={getAvatarSrc(selectedAvatar || currentUser?.avatar)} 
+                alt={currentUser?.name || "Avatar"} 
+              />
               <div className={styles.editIcon}>
                 <img src={editIcon} alt="Edit" />
               </div>

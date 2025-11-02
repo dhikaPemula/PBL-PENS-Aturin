@@ -3,14 +3,17 @@
 import useProfile from "../../hooks/useProfile";
 import useTaskList from "../../hooks/useTaskList";
 import useActivity from "../../hooks/useActivity";
+import { useDataRefresh } from "../../context/DataRefreshContext";
+import { getAvatarSrc } from "../avatars/avatars";
 import React from "react";
 import PropTypes from "prop-types";
 import styles from "./ProfilePopup.module.css";
 
 const ProfilePopup = ({ isOpen, onClose, user, onEditProfile }) => {
-  const { profile } = useProfile();
-  const { tasks } = useTaskList(); // Menggunakan useTaskList untuk mendapatkan semua tasks
+  const { profile, refreshProfile } = useProfile();
+  const { tasks, fetchTasks } = useTaskList(); // Menggunakan useTaskList untuk mendapatkan semua tasks
   const { fetchActivities, activities, loading: activityLoading, error: activityError } = useActivity();
+  const { taskRefreshTrigger, activityRefreshTrigger } = useDataRefresh();
 
   // Hitung statistik tugas berdasarkan task_status langsung dari data tasks
   const taskStats = React.useMemo(() => {
@@ -41,10 +44,9 @@ const ProfilePopup = ({ isOpen, onClose, user, onEditProfile }) => {
     totalActivities: activities.length || 0,
   }), [activities.length]);
 
-  // Fetch activities hanya ketika popup terbuka dan data belum ada
+  // Fetch activities ketika popup terbuka
   React.useEffect(() => {
     if (!isOpen) return;
-    if (activities.length > 0) return; // Skip jika data sudah ada
     
     const fetchActivityStats = async () => {
       try {
@@ -55,7 +57,26 @@ const ProfilePopup = ({ isOpen, onClose, user, onEditProfile }) => {
     };
 
     fetchActivityStats();
-  }, [isOpen, activities.length, fetchActivities]); // Fetch hanya jika popup buka dan data kosong
+  }, [isOpen, fetchActivities]);
+
+  // Refresh data ketika ada perubahan global - untuk tasks
+  React.useEffect(() => {
+    if (!isOpen) return;
+    fetchTasks();
+  }, [taskRefreshTrigger, isOpen, fetchTasks]);
+
+  // Refresh data ketika ada perubahan global - untuk activities
+  React.useEffect(() => {
+    if (!isOpen) return;
+    fetchActivities();
+  }, [activityRefreshTrigger, isOpen, fetchActivities]);
+
+  // Refresh profile ketika popup terbuka (untuk memastikan data terbaru)
+  React.useEffect(() => {
+    if (isOpen) {
+      refreshProfile();
+    }
+  }, [isOpen, refreshProfile]);
 
   if (!isOpen) return null;
 
@@ -78,7 +99,7 @@ const ProfilePopup = ({ isOpen, onClose, user, onEditProfile }) => {
         {/* User Info */}
         <div className={styles.userInfo}>
           <div className={styles.avatar}>
-            <img src={user.avatar || "/placeholder.svg"} alt={user.name} />
+            <img src={getAvatarSrc(user.avatar)} alt={user.name} />
           </div>
           <div className={styles.userDetails}>
             <h3 className={styles.userName}>{profile.name}</h3>

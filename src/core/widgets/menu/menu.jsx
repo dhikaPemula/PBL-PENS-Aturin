@@ -1,14 +1,15 @@
 import React, { useRef, useEffect } from 'react';
 import useProfile from '../../hooks/useProfile';
-import { avatarMap, defaultAvatar } from '../avatars/avatars';
+import { getAvatarSrc } from '../avatars/avatars';
 import User from '/assets/home/user.svg';
 import logoutIcon from '/assets/home/log-out.svg';
 import styles from './menu.module.css';
 
 function Menu({ open, onClose, anchorRef, onLogout, onPreferenceClick, isPreferenceLoading }) {
-  const { profile, loading, error } = useProfile();
+  const { profile, loading, error, refreshProfile } = useProfile();
   const popupRef = useRef(null);
 
+  // Position menu when opened
   useEffect(() => {
     if (open && anchorRef?.current && popupRef.current) {
       const anchorRect = anchorRef.current.getBoundingClientRect();
@@ -19,14 +20,14 @@ function Menu({ open, onClose, anchorRef, onLogout, onPreferenceClick, isPrefere
     }
   }, [open, anchorRef]);
 
-  if (!open) return null;
+  // Refresh profile data when menu opens
+  useEffect(() => {
+    if (open) {
+      refreshProfile();
+    }
+  }, [open, refreshProfile]);
 
-  // Tentukan avatar dari avatarMap jika tersedia, fallback ke defaultAvatar
-  let avatarUrl = defaultAvatar;
-  if (profile && profile.avatar) {
-    const avatarFile = profile.avatar.split('/').pop();
-    avatarUrl = avatarMap[avatarFile] || defaultAvatar;
-  }
+  if (!open) return null;
 
   return (
     <div className={styles.menuOverlay} onClick={onClose}>
@@ -35,12 +36,10 @@ function Menu({ open, onClose, anchorRef, onLogout, onPreferenceClick, isPrefere
         ref={popupRef}
         onClick={e => e.stopPropagation()}
       >
-        {loading && <div className={styles.menuLoading}>Loading profile...</div>}
-        {error && <div className={styles.menuError}>Error loading profile</div>}
         {profile && (
           <div className={styles.profileInfo}>
             <img
-              src={avatarUrl}
+              src={getAvatarSrc(profile.avatar)}
               alt="avatar"
             />
             <div className={styles.profileDetail}>

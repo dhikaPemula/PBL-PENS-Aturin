@@ -63,12 +63,12 @@ function transformToBackend(data) {
     }
   });
   
-  // Transform activity preferences (preferred categories)
-  if (data.preferredCategories && data.preferredCategories.length > 0) {
-    data.preferredCategories.forEach((category, index) => {
+  // Transform activity preferences (category priorities)
+  if (data.categoryPriorities && Object.keys(data.categoryPriorities).length > 0) {
+    Object.entries(data.categoryPriorities).forEach(([category, priority]) => {
       backendData.activity_preferences.push({
         activity_category: category,
-        priority: index + 1 // Priority starts from 1
+        priority: priority
       });
     });
   }
@@ -91,8 +91,8 @@ function transformToFrontend(data) {
     // Transform focus preferences  
     focusPeriods: {},
     
-    // Transform activity preferences (preferred categories)
-    preferredCategories: [],
+    // Transform activity preferences (category priorities)
+    categoryPriorities: {},
     
     // Default values for other fields
     workStartTime: "09:00",
@@ -138,12 +138,16 @@ function transformToFrontend(data) {
     });
   }
   
-  // Process activity preferences (preferred categories)
+  // Process activity preferences (category priorities)
+  transformedData.categoryPriorities = {};
   if (data.activity_preferences && data.activity_preferences.length > 0) {
-    transformedData.preferredCategories = data.activity_preferences
-      .sort((a, b) => a.priority - b.priority) // Sort by priority
-      .map(activity => activity.activity_category);
+    data.activity_preferences.forEach(activity => {
+      if (activity.activity_category && activity.priority) {
+        transformedData.categoryPriorities[activity.activity_category] = activity.priority;
+      }
+    });
   }
+  
   return transformedData;
 }
 

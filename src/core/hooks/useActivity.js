@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect, useCallback } from "react"
+import { useDataRefresh } from "../context/DataRefreshContext"
 import {
   getActivities,
   createActivity as createActivityAPI,
@@ -12,6 +13,7 @@ const useActivity = () => {
   const [activities, setActivities] = useState([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
+  const { activityRefreshTrigger, triggerActivityRefresh } = useDataRefresh()
 
   // Fetch activities from API
   const fetchActivities = useCallback(async () => {
@@ -39,8 +41,9 @@ const useActivity = () => {
         const result = await createActivityAPI(activityData)
 
         if (result) {
-          // Refresh activities list
+          // Refresh activities list and trigger global refresh
           await fetchActivities()
+          triggerActivityRefresh()
           return { success: true, data: result }
         }
 
@@ -54,7 +57,7 @@ const useActivity = () => {
         setLoading(false)
       }
     },
-    [fetchActivities],
+    [fetchActivities, triggerActivityRefresh],
   )
 
   // Update existing activity
@@ -67,8 +70,9 @@ const useActivity = () => {
         const result = await updateActivityAPI(slug, activityData)
 
         if (result) {
-          // Refresh activities list
+          // Refresh activities list and trigger global refresh
           await fetchActivities()
+          triggerActivityRefresh()
           return { success: true, data: result }
         }
 
@@ -82,7 +86,7 @@ const useActivity = () => {
         setLoading(false)
       }
     },
-    [fetchActivities],
+    [fetchActivities, triggerActivityRefresh],
   )
 
   // Delete activity
@@ -95,8 +99,9 @@ const useActivity = () => {
         const result = await deleteActivityAPI(slug)
 
         if (result) {
-          // Refresh activities list
+          // Refresh activities list and trigger global refresh
           await fetchActivities()
+          triggerActivityRefresh()
           return { success: true, data: result }
         }
 
@@ -110,7 +115,7 @@ const useActivity = () => {
         setLoading(false)
       }
     },
-    [fetchActivities],
+    [fetchActivities, triggerActivityRefresh],
   )
 
   // Helper function to extract date from timestamp
@@ -208,6 +213,11 @@ const useActivity = () => {
     fetchActivities()
   }, []) // Hanya dijalankan sekali saat mount
 
+  // Listen to global activity refresh trigger
+  useEffect(() => {
+    fetchActivities()
+  }, [activityRefreshTrigger, fetchActivities])
+
   return {
     activities,
     loading,
@@ -222,6 +232,7 @@ const useActivity = () => {
     getActivitiesByDate,
     getActivitiesByCategory,
     clearError,
+    triggerActivityRefresh, // Export trigger function
   }
 }
 

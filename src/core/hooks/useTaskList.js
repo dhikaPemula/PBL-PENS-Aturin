@@ -1,10 +1,12 @@
 import { useEffect, useState, useCallback } from 'react';
+import { useDataRefresh } from '../context/DataRefreshContext';
 import { getAllTasks, createTask, updateTask, deleteTask } from '../services/api/task_api_service';
 
 export default function useTaskList() {
   const [tasks, setTasks] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const { taskRefreshTrigger, triggerTaskRefresh } = useDataRefresh();
 
   // Clear error
   const clearError = useCallback(() => {
@@ -36,6 +38,9 @@ export default function useTaskList() {
       // Add new task to the list
       setTasks(prev => [result.data, ...prev]);
       
+      // Trigger global refresh
+      triggerTaskRefresh();
+      
       return { success: true, data: result };
     } catch (err) {
       const errorMessage = err.response?.data?.message || 'Gagal membuat tugas baru';
@@ -45,7 +50,7 @@ export default function useTaskList() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [triggerTaskRefresh]);
 
   // Update task - MODIFIED: Support skipRefresh and silent update
   const handleUpdateTask = useCallback(async (slug, updateData, options = {}) => {
@@ -84,6 +89,11 @@ export default function useTaskList() {
         return task;
       }));
       
+      // Trigger global refresh if not silent
+      if (!silent) {
+        triggerTaskRefresh();
+      }
+      
       return { success: true, data: result };
     } catch (err) {
       const errorMessage = err.response?.data?.message || err.message || 'Gagal mengupdate tugas';
@@ -98,7 +108,7 @@ export default function useTaskList() {
         setLoading(false);
       }
     }
-  }, []);
+  }, [triggerTaskRefresh]);
 
   // Delete task
   const handleDeleteTask = useCallback(async (slug) => {
@@ -110,6 +120,9 @@ export default function useTaskList() {
       // Remove task from the list
       setTasks(prev => prev.filter(task => task.slug !== slug));
       
+      // Trigger global refresh
+      triggerTaskRefresh();
+      
       return { success: true, message: 'Tugas berhasil dihapus' };
     } catch (err) {
       const errorMessage = err.response?.data?.message || 'Gagal menghapus tugas';
@@ -119,7 +132,7 @@ export default function useTaskList() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [triggerTaskRefresh]);
 
   // Toggle task status
   const toggleTaskStatus = useCallback(async (slug) => {
@@ -135,6 +148,11 @@ export default function useTaskList() {
     fetchTasks();
   }, []); // Hanya dijalankan sekali saat mount
 
+  // Listen to global task refresh trigger
+  useEffect(() => {
+    fetchTasks();
+  }, [taskRefreshTrigger, fetchTasks]);
+
   return {
     // State
     tasks,
@@ -149,5 +167,6 @@ export default function useTaskList() {
     updateTask: handleUpdateTask,
     deleteTask: handleDeleteTask,
     toggleTaskStatus,
+    triggerTaskRefresh, // Export trigger function
   };
 }

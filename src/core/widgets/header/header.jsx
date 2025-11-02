@@ -12,7 +12,7 @@ import logoutIcon from "/assets/home/log-out.svg"
 import useBannerProfile from "../../hooks/useBannerProfile"
 import useTask from "../../hooks/useTask"
 import useActivity from "../../hooks/useActivity"
-import { avatarMap, defaultAvatar } from "../avatars/avatars"
+import { getAvatarSrc, defaultAvatar } from "../avatars/avatars"
 import Menu from "../menu/menu"
 import NotificationList from "../notificationlist/notification_list"
 import Alert from "../alert/alert"
@@ -66,13 +66,10 @@ function Header({ currentIndex: propCurrentIndex, setCurrentIndex: propSetCurren
   // Update user data ketika banner berubah
   useEffect(() => {
     if (banner && banner.data && banner.data.user) {
-      const avatarFile = banner.data.user.avatar.split("/").pop()
-      const bannerAvatar = avatarMap[avatarFile] || defaultAvatar
-      
       setUserData({
         name: banner.data.user.name || "Aturin Jaya",
         email: banner.data.user.email || "user@example.com",
-        avatar: bannerAvatar,
+        avatar: getAvatarSrc(banner.data.user.avatar),
       })
     }
   }, [banner])
