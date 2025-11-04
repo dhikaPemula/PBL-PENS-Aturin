@@ -5,7 +5,7 @@ import User from '/assets/home/user.svg';
 import logoutIcon from '/assets/home/log-out.svg';
 import styles from './menu.module.css';
 
-function Menu({ open, onClose, anchorRef, onLogout, onPreferenceClick, isPreferenceLoading }) {
+function Menu({ open, onClose, anchorRef, onLogout, onPreferenceClick, isPreferenceLoading, onProfileClick }) {
   const { profile, loading, error, refreshProfile } = useProfile();
   const popupRef = useRef(null);
 
@@ -37,7 +37,16 @@ function Menu({ open, onClose, anchorRef, onLogout, onPreferenceClick, isPrefere
         onClick={e => e.stopPropagation()}
       >
         {profile && (
-          <div className={styles.profileInfo}>
+          <div 
+            className={styles.profileInfo}
+            onClick={() => {
+              onClose();
+              onProfileClick && onProfileClick();
+            }}
+            style={{ cursor: 'pointer' }}
+            role="button"
+            tabIndex={0}
+          >
             <img
               src={getAvatarSrc(profile.avatar)}
               alt="avatar"

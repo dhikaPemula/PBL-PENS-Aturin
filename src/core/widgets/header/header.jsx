@@ -541,6 +541,7 @@ function Header({ currentIndex: propCurrentIndex, setCurrentIndex: propSetCurren
           anchorRef={arrowRef}
           onLogout={() => setShowLogoutAlert(true)}
           onPreferenceClick={handleUserPreferenceClick}
+          onProfileClick={() => setShowProfilePopup(true)}
         />
       </div>
       <Alert
