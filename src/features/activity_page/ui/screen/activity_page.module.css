@@ -40,25 +40,24 @@
   filter: brightness(0) saturate(100%) invert(39%) sepia(99%) saturate(4682%) hue-rotate(229deg) brightness(96%) contrast(96%);
 }
 
+/* Filtering Section - Container */
+.filteringSection {
+  @apply my-6 md:grid md:grid-cols-3 md:gap-4;
+}
+
+/* Search Section */
+.searchSection {
+  @apply my-6 md:my-0;
+}
+
+/* Filter Section */
 .filterSection {
-  @apply w-full mb-6 md:mb-7 lg:mb-8;
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 16px;
+  @apply my-6 md:my-0;
 }
 
-/* Desktop and tablet: 3 columns */
-@media (min-width: 768px) {
-  .filterSection {
-    grid-template-columns: 1fr 1fr 1fr;
-    gap: 18px;
-  }
-}
-
-@media (min-width: 1024px) {
-  .filterSection {
-    gap: 20px;
-  }
+/* Category Section */
+.categorySection {
+  @apply my-6 md:my-0;
 }
 
 .filterGrid {

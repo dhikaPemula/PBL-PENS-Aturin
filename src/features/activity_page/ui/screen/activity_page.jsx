@@ -296,15 +296,21 @@ const ActivityPage = () => {
         </div>
 
         {/* Filters */}
-        <div className={styles.filterSection}>
-          <SearchWidget value={searchTerm} onChange={setSearchTerm} placeholder="Cari aktivitas..." />
-          <FilterWidget type="date" value={selectedDate} onChange={setSelectedDate} placeholder="Pilih tanggal" />
-          <FilterWidget
-            type="category"
-            value={selectedCategory}
-            onChange={setSelectedCategory}
-            placeholder="Semua kategori"
-          />
+        <div className={styles.filteringSection}>
+          <div className={styles.searchSection}>
+            <SearchWidget value={searchTerm} onChange={setSearchTerm} placeholder="Cari aktivitas..." />
+          </div>
+          <div className={styles.filterSection}>
+            <FilterWidget type="date" value={selectedDate} onChange={setSelectedDate} placeholder="Pilih tanggal" />
+          </div>
+          <div className={styles.categorySection}>
+            <FilterWidget
+              type="category"
+              value={selectedCategory}
+              onChange={setSelectedCategory}
+              placeholder="Semua kategori"
+            />
+          </div>
         </div>
 
         {/* Date and Activity Count Display */}
