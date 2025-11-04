@@ -1,6 +1,7 @@
 // authService.js - Fixed Implementation
 import axios from 'axios';
 import API_CONFIG from './config/api.js';
+import { formatGoogleUsername } from '../../../core/utils/userUtils.js';
 
 const api = axios.create(API_CONFIG);
 
@@ -119,4 +120,9 @@ export const handleGoogleCallback = async (token) => {
   } catch (error) {
     throw new Error('Failed to process Google login');
   }
+};
+
+// UTILITY: Preview username yang akan disimpan untuk Google OAuth
+export const previewGoogleUsername = (fullName) => {
+  return formatGoogleUsername(fullName);
 };

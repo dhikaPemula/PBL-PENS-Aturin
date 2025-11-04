@@ -122,11 +122,11 @@ function transformToFrontend(data) {
   // Set default sleep periods for unset types
   if (!transformedData.sleepPeriods.malam) {
     transformedData.sleepPeriods.malam = false;
-    transformedData.sleepTimes.malam = { jamTidur: "22:00", jamBangun: "06:00" };
+    transformedData.sleepTimes.malam = { jamTidur: "", jamBangun: "" };
   }
   if (!transformedData.sleepPeriods.siang) {
     transformedData.sleepPeriods.siang = false;
-    transformedData.sleepTimes.siang = { jamTidur: "13:00", jamBangun: "15:00" };
+    transformedData.sleepTimes.siang = { jamTidur: "", jamBangun: "" };
   }
   
   // Process focus preferences

@@ -32,12 +32,12 @@ const UserPreference = ({ isOpen, onClose, onSave }) => {
     },
     sleepTimes: {
       malam: {
-        jamTidur: "22:00",
-        jamBangun: "06:00"
+        jamTidur: "",
+        jamBangun: ""
       },
       siang: {
-        jamTidur: "13:00",
-        jamBangun: "15:00"
+        jamTidur: "",
+        jamBangun: ""
       }
     },
     focusPeriods: {

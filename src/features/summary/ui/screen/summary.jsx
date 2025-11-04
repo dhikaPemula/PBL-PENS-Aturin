@@ -860,6 +860,12 @@ function Summary() {
                   <p className={styles.noPreferenceText}>
                     {recommendationsError}
                   </p>
+                  <button 
+                    className={styles.preferenceButton}
+                    onClick={() => setShowUserPreference(true)}
+                  >
+                    Isi Preferensi
+                  </button>
                 </div>
               ) : (
                 <div className={styles.noPreferenceContainer}>
@@ -875,8 +881,26 @@ function Summary() {
                       : `Error: ${recommendationsError}`
                     }
                   </p>
+                  <button 
+                    className={styles.preferenceButton}
+                    onClick={() => fetchRecommendationsData(filters)}
+                  >
+                    Coba Lagi
+                  </button>
                 </div>
               )
+            ) : !recommendationsData?.data?.recommendations ? (
+              <div className={styles.noPreferenceContainer}>
+                <p className={styles.noPreferenceText}>
+                  Kamu belum mengisi preferensi, ayo isi sekarang untuk mendapatkan rekomendasi!
+                </p>
+                <button 
+                  className={styles.preferenceButton}
+                  onClick={() => setShowUserPreference(true)}
+                >
+                  Isi Preferensi
+                </button>
+              </div>
             ) : recommendations.length > 0 ? (
               recommendations.map((rec, index) => {
                 // Format date to Indonesian format

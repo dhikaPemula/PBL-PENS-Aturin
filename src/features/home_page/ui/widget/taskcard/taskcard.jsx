@@ -65,11 +65,6 @@ function TaskCard({
 
               {/* Badge untuk task */}
               <Badge name="task" size="small" />
-
-              {/* Badge untuk alarm (hanya jika alarm_id tidak null dan bukan 0) */}
-              {alarm_id && alarm_id !== null && alarm_id !== 0 && (
-                <Badge name="alarm" size="small" />
-              )}
             </div>
           </div>
 

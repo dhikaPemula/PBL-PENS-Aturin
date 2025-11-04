@@ -15,6 +15,7 @@ import ProtectedRoute from "./core/auth/ProtectedRoute.jsx";
 import { AuthProvider, useAuth } from "./core/auth/AuthContext.jsx";
 import TermsAndConditions from "./features/legal/ui/TermsAndConditions.jsx";
 import PrivacyPolicy from "./features/legal/ui/PrivacyPolicy.jsx";
+import UserPreference from "./features/user_preference/screen/user-preference.jsx";
 import { DataRefreshProvider } from './core/context/DataRefreshContext'
 import { CalendarProvider } from './core/context/CalendarContext.jsx'
 import { DragDropContext } from "@hello-pangea/dnd";
@@ -33,16 +34,51 @@ function TokenHandler() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    const params = new URLSearchParams(location.search);
-    const token = params.get("token");
+    const handleLogin = async () => {
+      const params = new URLSearchParams(location.search);
+      const token = params.get("token");
 
-    if (token) {
-      login(token);
-      navigate(location.pathname, { replace: true });
-    }
+      if (token) {
+        await login(token);
+        
+        // Cek apakah ini login via Google OAuth dan perlu trim username
+        await handleGoogleUsernameCheck(token);
+        
+        navigate(location.pathname, { replace: true });
+      }
+    };
+
+    handleLogin();
   }, [location, login, navigate]);
 
   return null;
+}
+
+// Helper function untuk handle Google OAuth username trimming
+async function handleGoogleUsernameCheck(token) {
+  try {
+    // Import service untuk handle Google username processing
+    const { processGoogleUsername, checkGoogleUsernameStatus } = await import('./core/services/googleUsernameService.js');
+    
+    // Expose ke window untuk debugging (development only)
+    if (import.meta.env.DEV) {
+      window.debugGoogleUsername = {
+        process: () => processGoogleUsername(token),
+        check: () => checkGoogleUsernameStatus(token),
+        token: token.substring(0, 20) + '...'
+      };
+      console.log('🔧 Debug tools available: window.debugGoogleUsername');
+    }
+    
+    // Proses username dengan delay kecil untuk memastikan token sudah tersimpan
+    setTimeout(async () => {
+      await processGoogleUsername(token);
+    }, 100);
+    
+  } catch (error) {
+    console.error('❌ Error importing Google username service:', error);
+    // Jangan throw error, biarkan login tetap berhasil
+  }
 }
 
 function FCMInitializer() {
@@ -81,7 +117,7 @@ function FCMInitializer() {
 
 function AppContent() {
   const location = useLocation();
-  const { isAuthenticated, loading } = useAuth();
+  const { isAuthenticated, isLoading, showUserPreference, hideUserPreference } = useAuth();
   const [currentIndex, setCurrentIndex] = useState(0);
   const [deferredPrompt, setDeferredPrompt] = useState(null);
   const [showInstallPrompt, setShowInstallPrompt] = useState(false);
@@ -178,11 +214,50 @@ function AppContent() {
     setShowInstallPrompt(true);
   };
 
+  const handleUserPreferenceSave = () => {
+    hideUserPreference();
+    // Optionally, you can add any additional logic here after user saves preferences
+    console.log('User preferences saved successfully');
+  };
+
   const isAuthPage =
     location.pathname.startsWith("/auth") || 
     location.pathname === "/" ||
     location.pathname === "/terms-and-conditions" ||
     location.pathname === "/privacy-policy";
+
+  // Show loading screen while checking authentication
+  if (isLoading) {
+    return (
+      <div style={{ 
+        display: 'flex', 
+        justifyContent: 'center', 
+        alignItems: 'center', 
+        height: '100vh',
+        backgroundColor: '#f8fafc'
+      }}>
+        <div style={{
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          gap: '1rem'
+        }}>
+          <div style={{
+            width: '40px',
+            height: '40px',
+            border: '4px solid #e2e8f0',
+            borderTop: '4px solid #5263F3',
+            borderRadius: '50%',
+            animation: 'spin 1s linear infinite'
+          }} />
+          <span style={{
+            color: '#64748b',
+            fontSize: '14px'
+          }}>Memuat...</span>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <>
@@ -249,6 +324,15 @@ function AppContent() {
             </div>
           </DragDropContext>
         </ProtectedRoute>
+      )}
+
+      {/* User Preference Modal - shown when user doesn't have preferences */}
+      {isAuthenticated && (
+        <UserPreference
+          isOpen={showUserPreference}
+          onClose={hideUserPreference}
+          onSave={handleUserPreferenceSave}
+        />
       )}
     </>
   );
