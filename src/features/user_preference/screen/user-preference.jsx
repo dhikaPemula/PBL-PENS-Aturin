@@ -723,7 +723,7 @@ const UserPreference = ({ isOpen, onClose, onSave }) => {
                 <img src={seaAndSunIcon} alt="Pagi" className={styles.focusPeriodIcon} />
                 <div className={styles.focusPeriodText}>
                   <span className={styles.checkboxText}>Pagi</span>
-                  <span className={styles.timeText}>(06:00 - 10:00)</span>
+                  <span className={styles.timeText}>(05:00 - 10:59)</span>
                 </div>
                 {formData.focusPeriods?.pagi && (
                   <img src={checkCircleIcon} alt="Selected" className={styles.checkIcon} />
@@ -737,7 +737,7 @@ const UserPreference = ({ isOpen, onClose, onSave }) => {
                 <img src={sunLightIcon} alt="Siang" className={styles.focusPeriodIcon} />
                 <div className={styles.focusPeriodText}>
                   <span className={styles.checkboxText}>Siang</span>
-                  <span className={styles.timeText}>(10:00 - 14:00)</span>
+                  <span className={styles.timeText}>(11:00 - 14:59)</span>
                 </div>
                 {formData.focusPeriods?.siang && (
                   <img src={checkCircleIcon} alt="Selected" className={styles.checkIcon} />
@@ -751,7 +751,7 @@ const UserPreference = ({ isOpen, onClose, onSave }) => {
                 <img src={cloudSunnyIcon} alt="Sore" className={styles.focusPeriodIcon} />
                 <div className={styles.focusPeriodText}>
                   <span className={styles.checkboxText}>Sore</span>
-                  <span className={styles.timeText}>(14:00 - 18:00)</span>
+                  <span className={styles.timeText}>(15:00 - 18:59)</span>
                 </div>
                 {formData.focusPeriods?.sore && (
                   <img src={checkCircleIcon} alt="Selected" className={styles.checkIcon} />
@@ -765,7 +765,7 @@ const UserPreference = ({ isOpen, onClose, onSave }) => {
                 <img src={halfMoonIcon} alt="Malam" className={styles.focusPeriodIcon} />
                 <div className={styles.focusPeriodText}>
                   <span className={styles.checkboxText}>Malam</span>
-                  <span className={styles.timeText}>(18:00 - 22:00)</span>
+                  <span className={styles.timeText}>(19:00 - 04:59)</span>
                 </div>
                 {formData.focusPeriods?.malam && (
                   <img src={checkCircleIcon} alt="Selected" className={styles.checkIcon} />

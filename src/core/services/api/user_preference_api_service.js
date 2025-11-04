@@ -36,20 +36,20 @@ function transformToBackend(data) {
       // Map focus periods to specific times as per Laravel validation
       switch (focusType) {
         case 'pagi':
-          focusStartHour = "06:00:00";
-          focusEndHour = "11:59:59";
+          focusStartHour = "05:00:00";
+          focusEndHour = "10:59:59";
           break;
         case 'siang':
-          focusStartHour = "12:00:00";
-          focusEndHour = "17:59:59";
+          focusStartHour = "11:00:00";
+          focusEndHour = "14:59:59";
           break;
         case 'sore':
-          focusStartHour = "18:00:00";
-          focusEndHour = "21:59:59";
+          focusStartHour = "15:00:00";
+          focusEndHour = "18:59:59";
           break;
         case 'malam':
-          focusStartHour = "22:00:00";
-          focusEndHour = "05:59:59";
+          focusStartHour = "19:00:00";
+          focusEndHour = "04:59:59";
           break;
       }
       
@@ -122,11 +122,11 @@ function transformToFrontend(data) {
   // Set default sleep periods for unset types
   if (!transformedData.sleepPeriods.malam) {
     transformedData.sleepPeriods.malam = false;
-    transformedData.sleepTimes.malam = { jamTidur: "", jamBangun: "" };
+    transformedData.sleepTimes.malam = { jamTidur: "22:00", jamBangun: "06:00" };
   }
   if (!transformedData.sleepPeriods.siang) {
     transformedData.sleepPeriods.siang = false;
-    transformedData.sleepTimes.siang = { jamTidur: "", jamBangun: "" };
+    transformedData.sleepTimes.siang = { jamTidur: "13:00", jamBangun: "15:00" };
   }
   
   // Process focus preferences
