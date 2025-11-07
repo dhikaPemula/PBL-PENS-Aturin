@@ -203,13 +203,13 @@ function SpecialFeatureSection() {
         <div className="w-full flex flex-col items-center justify-center mb-6 sm:mb-8">
           <div className="relative max-w-4xl mx-auto">
             <img
-              src="/assets/landing_page/special_feature/rightArrow.png"
+              src="/assets/landing_page/special_feature/RightArrow.webp"
               alt="Right Arrow"
               className="absolute -right-18 sm:-right-16 md:-right-36 top-1/2 -translate-y-1/2 w-20 h-20 sm:w-22 sm:h-22 md:w-36 md:h-36 object-contain -rotate-90"
             />
 
             <img
-              src="/assets/landing_page/special_feature/leftArrow.png"
+              src="/assets/landing_page/special_feature/LeftArrow.webp"
               alt="Left Arrow"
               className="absolute -left-18 sm:-left-16 md:-left-36 top-1/2 -translate-y-1/2 w-20 h-20 sm:w-22 sm:h-22 md:w-36 md:h-36 object-contain -rotate-90"
             />

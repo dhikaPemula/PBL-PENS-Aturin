@@ -95,13 +95,13 @@ function HeroSection() {
             {/* TaskCard di atas Arsip */}
             <img
               className="absolute top-7 left-8 transform w-[250px] sm:w-[300px] transition-all duration-300 hover:scale-110 hover:z-20 hover:-translate-y-2 cursor-pointer"
-              src="/assets/landing_page/hero_section/taskCardBadge.png"
+              src="/assets/landing_page/hero_section/TaskCardBadge.webp"
               alt="Task Card"
             />
 
             <img
               className="absolute top-25 left-9 transform w-[250px] sm:w-[300px] transition-all duration-300 hover:scale-110 hover:z-20 hover:-translate-y-2 cursor-pointer"
-              src="/assets/landing_page/hero_section/taskCardBadge.png"
+              src="/assets/landing_page/hero_section/TaskCardBadge.webp"
               alt="Task Card"
             />
           </div>
