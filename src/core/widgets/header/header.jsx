@@ -21,9 +21,11 @@ import EditProfilePopup from "../EditProfilePopup/editProfilePopup"
 import UserPreference from "../../../features/user_preference/screen/user-preference"
 import Toast from "../../widgets/toast/toast"
 import { logoutUser } from "../../../features/auth/services/authService"
+import { useAuth } from "../../auth/AuthContext";
 
 function Header({ currentIndex: propCurrentIndex, setCurrentIndex: propSetCurrentIndex, onBannerHeightChange }) {
   const navigate = useNavigate()
+  const { logout } = useAuth();
   const token = localStorage.getItem("token")
   const { banner, refreshBanner } = useBannerProfile(token)
   const { fetchDashboardSummary } = useTask()
@@ -182,9 +184,22 @@ function Header({ currentIndex: propCurrentIndex, setCurrentIndex: propSetCurren
   const handleLogout = async () => {
     try {
       await logoutUser()
+      // Update auth context so app state updates immediately
+      try {
+        logout();
+      } catch (err) {
+        // Fallback: dispatch event that AuthProvider can listen to
+        window.dispatchEvent(new CustomEvent('userLoggedOut'));
+      }
       navigate("/")
     } catch (e) {
+      // If API call fails, still perform local logout
       localStorage.removeItem("token")
+      try {
+        logout();
+      } catch (err) {
+        window.dispatchEvent(new CustomEvent('userLoggedOut'));
+      }
       navigate("/")
     }
   }
