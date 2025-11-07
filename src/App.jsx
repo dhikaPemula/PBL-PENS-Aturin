@@ -4,6 +4,7 @@ import {
   useLocation,
   useNavigate,
   BrowserRouter,
+  Navigate,
 } from "react-router-dom";
 import LandingPage from "./features/landing_page/ui/LandingPage.jsx";
 import AuthPage from "./features/auth/AuthPage.jsx";
@@ -12,6 +13,7 @@ import TaskPage from "./features/task_page/ui/screen/task_page.jsx";
 import ActivityPage from "./features/activity_page/ui/screen/activity_page.jsx";
 import Header from "./core/widgets/header/header.jsx";
 import ProtectedRoute from "./core/auth/ProtectedRoute.jsx";
+import PublicRoute from "./core/auth/PublicRoute.jsx";
 import { AuthProvider, useAuth } from "./core/auth/AuthContext.jsx";
 import TermsAndConditions from "./features/legal/ui/TermsAndConditions.jsx";
 import PrivacyPolicy from "./features/legal/ui/PrivacyPolicy.jsx";
@@ -264,6 +266,7 @@ function AppContent() {
 
 
       {isAuthPage ? (
+        <PublicRoute>
         <Routes>
           <Route path="/" element={<LandingPage />} />
           <Route path="/auth" element={<AuthPage />} />
@@ -285,7 +288,10 @@ function AppContent() {
           />
           <Route path="/terms-and-conditions" element={<TermsAndConditions />} />
           <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+          {/* Jika route tidak ditemukan untuk user yang belum login, arahkan ke landing page */}
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
+        </PublicRoute>
       ) : (
         <ProtectedRoute>
           <DragDropContext>
@@ -322,6 +328,15 @@ function AppContent() {
                 </div>
               </div>
             </div>
+            {/* Jika route tidak ditemukan untuk user yang sudah login, arahkan ke /home
+                NOTE: render redirect only when current location isn't one of the protected pages
+                to avoid this separate catch-all Routes from always matching and overriding
+                the inner /home,/task,/activity Routes. */}
+            {!(location.pathname === '/home' || location.pathname === '/task' || location.pathname === '/activity') && (
+              <Routes>
+                <Route path="*" element={<Navigate to="/home" replace />} />
+              </Routes>
+            )}
           </DragDropContext>
         </ProtectedRoute>
       )}
