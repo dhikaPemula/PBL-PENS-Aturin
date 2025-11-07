@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
+import * as motion from "motion/react-client";
 
 export default function FAQSection() {
   const [openIndex, setOpenIndex] = useState(0);
@@ -36,7 +37,18 @@ export default function FAQSection() {
       <div className="max-w-[1400px] mx-auto">
         {/* Header */}
         <div className="text-center mb-8 sm:mb-10 md:mb-12">
-          <div className="relative inline-block mb-4 sm:mb-6">
+          <motion.div
+            className="relative inline-block mb-4 sm:mb-6"
+            initial={{ scale: 0, rotate: -180 }}
+            whileInView={{ scale: 1, rotate: 0 }}
+            transition={{ 
+              type: "spring",
+              stiffness: 260,
+              damping: 20,
+              delay: 0.1
+            }}
+            viewport={{ once: true }}
+          >
             <img
               src="/assets/landing_page/feature_section/box.svg"
               alt="Box"
@@ -45,7 +57,7 @@ export default function FAQSection() {
             <div className="relative z-5 text-base sm:text-xl md:text-2xl font-semibold text-black px-4 sm:px-6 md:px-8 py-2 sm:py-3 md:py-4">
               Ada Pertanyaan?
             </div>
-          </div>
+          </motion.div>
 
           <div className="w-full flex flex-col items-center justify-center mb-6 sm:mb-8 relative">
             <h1 className="pr-8 sm:pr-12 md:pr-20 text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold">
@@ -75,9 +87,18 @@ export default function FAQSection() {
         {/* FAQ Items */}
         <div className="space-y-4 max-w-5xl mx-auto">
           {faqs.map((faq, index) => (
-            <div
+            <motion.div
               key={index}
-              className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden transition-all duration-300 hover:shadow-md"
+              className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden transition-all duration-300"
+              whileHover={{ 
+                scale: 1.02,
+                y: -5,
+                boxShadow: "0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)"
+              }}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.3, delay: index * 0.1 }}
             >
               <button
                 onClick={() => toggleFAQ(index)}
@@ -104,7 +125,7 @@ export default function FAQSection() {
                   {faq.answer}
                 </div>
               </div>
-            </div>
+            </motion.div>
           ))}
         </div>
       </div>

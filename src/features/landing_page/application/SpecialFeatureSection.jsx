@@ -189,7 +189,18 @@ function SpecialFeatureSection() {
         }}
       >
         <div className="w-full flex flex-col items-center justify-center mb-3">
-          <div className="relative inline-block mb-4 sm:mb-6">
+          <motion.div
+            className="relative inline-block mb-4 sm:mb-6"
+            initial={{ scale: 0, rotate: -180 }}
+            whileInView={{ scale: 1, rotate: 0 }}
+            transition={{ 
+              type: "spring",
+              stiffness: 260,
+              damping: 20,
+              delay: 0.1
+            }}
+            viewport={{ once: true }}
+          >
             <img
               src="/assets/landing_page/feature_section/box.svg"
               alt="Box"
@@ -198,20 +209,39 @@ function SpecialFeatureSection() {
             <div className="relative z-5 text-base sm:text-xl md:text-2xl font-semibold text-black px-4 sm:px-6 md:px-8 py-2 sm:py-3 md:py-4">
               Nih, Fitur Untukmu !
             </div>
-          </div>
+          </motion.div>
         </div>
         <div className="w-full flex flex-col items-center justify-center mb-6 sm:mb-8">
           <div className="relative max-w-4xl mx-auto">
-            <img
+            <motion.img
               src="/assets/landing_page/special_feature/RightArrow.webp"
               alt="Right Arrow"
               className="absolute -right-18 sm:-right-16 md:-right-36 top-1/2 -translate-y-1/2 w-20 h-20 sm:w-22 sm:h-22 md:w-36 md:h-36 object-contain -rotate-90"
+              animate={{
+                y: [0, -10, 0],
+                scale: [1, 1.1, 1],
+              }}
+              transition={{
+                duration: 2,
+                repeat: Infinity,
+                ease: "easeInOut"
+              }}
             />
 
-            <img
+            <motion.img
               src="/assets/landing_page/special_feature/LeftArrow.webp"
               alt="Left Arrow"
               className="absolute -left-18 sm:-left-16 md:-left-36 top-1/2 -translate-y-1/2 w-20 h-20 sm:w-22 sm:h-22 md:w-36 md:h-36 object-contain -rotate-90"
+              animate={{
+                y: [0, -10, 0],
+                scale: [1, 1.1, 1],
+              }}
+              transition={{
+                duration: 2,
+                repeat: Infinity,
+                ease: "easeInOut",
+                delay: 1
+              }}
             />
             <h1 className="pr-8 sm:pr-12 md:pr-20 text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-center">
               <span className="text-blue-500">Buat</span> Kamu
