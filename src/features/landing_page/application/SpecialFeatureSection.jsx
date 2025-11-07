@@ -11,7 +11,6 @@ import mockupCard5 from "../../../../public/assets/landing_page/special_feature/
 import mockupCard6 from "../../../../public/assets/landing_page/special_feature/mockupKanbanBoard.webp";
 import mockupCard7 from "../../../../public/assets/landing_page/special_feature/mockupRingkasanProduktivitas.png";
 import Underline from "../../../../public/assets/landing_page/underline.svg";
-import RightArrow from "../../../../public/assets/landing_page/special_feature/rightArrow.webp";
 import MobileIcon from "../../../../public/assets/landing_page/special_feature/MobileIcon.svg";
 import WebIcon from "../../../../public/assets/landing_page/special_feature/WebAppIcon.svg";
 
