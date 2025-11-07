@@ -4,6 +4,7 @@ import {
   useLocation,
   useNavigate,
   BrowserRouter,
+  Navigate,
 } from "react-router-dom";
 import LandingPage from "./features/landing_page/ui/LandingPage.jsx";
 import AuthPage from "./features/auth/AuthPage.jsx";
@@ -285,6 +286,8 @@ function AppContent() {
           />
           <Route path="/terms-and-conditions" element={<TermsAndConditions />} />
           <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+          {/* Jika route tidak ditemukan untuk user yang belum login, arahkan ke landing page */}
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       ) : (
         <ProtectedRoute>
@@ -322,6 +325,10 @@ function AppContent() {
                 </div>
               </div>
             </div>
+            {/* Jika route tidak ditemukan untuk user yang sudah login, arahkan ke /home */}
+            <Routes>
+              <Route path="*" element={<Navigate to="/home" replace />} />
+            </Routes>
           </DragDropContext>
         </ProtectedRoute>
       )}
