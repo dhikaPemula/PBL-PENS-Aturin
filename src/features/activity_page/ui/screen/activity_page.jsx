@@ -375,7 +375,7 @@ const ActivityPage = () => {
       {/* FAB for mobile - hide when modal is open or loading */}
       <FAB
         onClick={handleAddActivity}
-        icon={plusIcon}
+        icon= '+'
         ariaLabel="Tambah Aktivitas"
         title="Tambah Aktivitas"
         hide={isModalOpen || alertConfig.isOpen}

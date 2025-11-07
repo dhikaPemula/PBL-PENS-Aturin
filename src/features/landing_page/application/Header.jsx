@@ -2,14 +2,28 @@ import {
   AturinIcon,
   Icon17,
 } from "../../../../public/assets/landing_page/icon.jsx";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 
 function Header() {
   const [isDaftarClicked, setIsDaftarClicked] = useState(false);
   const [isMasukClicked, setIsMasukClicked] = useState(false);
   const [isMobileMenu, setIsMobileMenu] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    const handleScroll = () => {
+      if (window.scrollY > 10) {
+        setIsScrolled(true);
+      } else {
+        setIsScrolled(false);
+      }
+    };
+
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
   const handleDaftarClick = () => {
     setIsDaftarClicked(true);
@@ -30,7 +44,11 @@ function Header() {
   return (
     <>
       <header
-        className={`relative font-poppins md:flex items-center justify-between px-6 py-4 lg:max-w-[1400px] my-4 mx-4 lg:mx-auto border-2 border-blue-500 rounded-4xl bg-white backdrop-blur-sm`}
+        className={`${
+          isScrolled ? "fixed top-0 left-0 right-0 z-[9999]" : "relative z-20"
+        } font-poppins md:flex items-center justify-between px-6 py-4 lg:max-w-[1400px] my-4 mx-4 lg:mx-auto rounded-4xl bg-white backdrop-blur-sm transition-all duration-300 ${
+          isScrolled ? "border-2 border-blue-500 shadow-lg" : "border-2 border-transparent"
+        }`}
       >
         <div className={`flex items-center justify-between space-x-2`}>
           <span className="flex justify-between items-center font-family-poppins text-3xl font-semibold text-blue-500">
