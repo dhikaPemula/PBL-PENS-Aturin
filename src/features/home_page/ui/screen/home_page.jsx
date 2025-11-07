@@ -32,8 +32,8 @@ function HomePage() {
     if (token) {
       // Update AuthContext
       login(token);
-      // Bersihkan query string agar URL rapi
-      navigate("/home", { replace: true });
+      // Bersihkan query string agar URL rapi: arahkan ke default protected route '/'
+      navigate("/", { replace: true });
     }
   }, [location, navigate, login]);
 

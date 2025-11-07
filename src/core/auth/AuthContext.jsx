@@ -55,6 +55,31 @@ export const AuthProvider = ({ children }) => {
     };
 
     checkAuthStatus();
+
+    // Listen to global login/logout events as a fallback when other parts
+    // of the app modify localStorage directly or dispatch events.
+    const onUserLoggedOut = () => {
+      localStorage.removeItem('token');
+      setIsAuthenticated(false);
+      setShowUserPreference(false);
+    };
+
+    const onUserLoggedIn = async (e) => {
+      // Optionally read token from event detail
+      const token = e?.detail?.token || localStorage.getItem('token');
+      if (token) {
+        setIsAuthenticated(true);
+        await checkUserPreference();
+      }
+    };
+
+    window.addEventListener('userLoggedOut', onUserLoggedOut);
+    window.addEventListener('userLoggedIn', onUserLoggedIn);
+
+    return () => {
+      window.removeEventListener('userLoggedOut', onUserLoggedOut);
+      window.removeEventListener('userLoggedIn', onUserLoggedIn);
+    };
   }, []);
 
   const login = async (token) => {

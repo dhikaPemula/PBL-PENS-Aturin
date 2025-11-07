@@ -112,9 +112,9 @@ const Login = ({ onSwitchView }) => {
         // Gunakan fungsi login dari AuthContext
         login(response.data.token);
 
-        // Redirect ke halaman yang ingin diakses sebelumnya atau ke home
-        const from = location.state?.from?.pathname || "/home";
-        navigate(from, { replace: true });
+  // Redirect ke halaman yang ingin diakses sebelumnya atau ke default '/'
+  const from = location.state?.from?.pathname || "/";
+  navigate(from, { replace: true });
       } else {
         setErrorMessage("Login gagal. Tidak ada token yang diterima.");
       }
