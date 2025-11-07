@@ -11,20 +11,13 @@ export default function ScrollTriggered() {
 }
 
 // Export Card component untuk digunakan di component lain
-export function Card({ cardImage, hueA, hueB, i, isMobile = false, isWebApp = false }) {
+export function Card({ cardImage, hueA, hueB, i, isMobile = false }) {
   const background = `linear-gradient(306deg, ${hueA}, ${hueB})`;
   
-  // Ukuran berbeda untuk mobile, desktop, dan web app
-  let cardSize;
-  if (isMobile && isWebApp) {
-    cardSize = { width: 600, height: 350 }; // Mobile view + Web App - laptop diperbesar
-  } else if (isMobile) {
-    cardSize = { width: 250, height: 350 }; // Mobile view + Mobile tab - portrait kecil
-  } else if (isWebApp) {
-    cardSize = { width: 1000, height: 600 }; // Desktop + Web App - landscape lebar
-  } else {
-    cardSize = { width: 450, height: 600 }; // Desktop + Mobile tab - portrait
-  }
+  // Ukuran card: Mobile portrait kecil (250x350) atau Desktop portrait (450x600)
+  const cardSize = isMobile 
+    ? { width: 250, height: 350 } 
+    : { width: 450, height: 600 };
   
   const splashScale = isMobile ? 1 : 1.5; // Scale splash
   const splashTop = isMobile ? 60 : 150; // Posisi splash

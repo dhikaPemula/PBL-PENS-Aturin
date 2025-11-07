@@ -1,9 +1,4 @@
-import {
-  MockupSummaryIphone,
-  MockupSummaryMac,
-  MockupSummaryMacStudio,
-  MockupSummaryIphone2,
-} from "../lib/mockup.jsx";
+import { MockupSummaryIphone } from "../lib/mockup.jsx";
 import TextType from "../lib/TextType.jsx";
 
 import { useState } from "react";

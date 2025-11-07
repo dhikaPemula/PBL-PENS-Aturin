@@ -1,6 +1,6 @@
 "use client";
 
-import { AturinIcon } from "../../../../public/assets/landing_page/icon.jsx";
+import { AturinIcon } from "../../landing_page/lib/icon.jsx";
 import { useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom"; // FIXED: Added imports
 import { resetPassword } from "../services/authService";

@@ -13,11 +13,11 @@ function FeatureSection() {
           className="relative inline-block mb-4 sm:mb-6"
           initial={{ scale: 0, rotate: -180 }}
           whileInView={{ scale: 1, rotate: 0 }}
-          transition={{ 
+          transition={{
             type: "spring",
             stiffness: 260,
             damping: 20,
-            delay: 0.1
+            delay: 0.1,
           }}
           viewport={{ once: true }}
         >
@@ -45,7 +45,7 @@ function FeatureSection() {
               transition={{
                 duration: 3,
                 repeat: Infinity,
-                ease: "easeInOut"
+                ease: "easeInOut",
               }}
             />
 
@@ -63,10 +63,10 @@ function FeatureSection() {
                 duration: 2.5,
                 repeat: Infinity,
                 ease: "easeInOut",
-                delay: 0.5
+                delay: 0.5,
               }}
             />
-            
+
             <div>
               <h1 className="pr-8 sm:pr-12 md:pr-20 text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold">
                 <span className="text-blue-500">Solusi</span> Cerdas
@@ -87,7 +87,7 @@ function FeatureSection() {
         </div>
 
         <MascotDisplay />
-        <p className="text-sm sm:text-base px-4">
+        <p className="sm:text-base px-4 text-2xl font-medium">
           <span className="text-blue-500">Aturin</span> Scheduler App yang hadir
           sebagai asisten setia yang bantu kamu mengelola tugas, menata jadwal,{" "}
           <span className="hidden sm:inline">

@@ -1,6 +1,6 @@
 "use client";
 
-import { AturinIcon } from "../../../../public/assets/landing_page/icon.jsx";
+import { AturinIcon } from "../../landing_page/lib/icon.jsx";
 import { useState } from "react";
 import { registerUser, loginWithGoogle } from "../services/authService";
 import { validatePassword } from "../application/passwordValidator";

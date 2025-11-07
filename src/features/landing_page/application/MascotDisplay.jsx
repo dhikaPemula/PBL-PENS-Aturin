@@ -38,7 +38,7 @@ export default function MascotDisplay() {
 
         {/* MascotPencil - Positioned on the left side */}
         <motion.div
-          className="absolute left-4 sm:left-6 md:left-8 lg:left-8 top-0 sm:-top-4 md:-top-8 w-20 sm:w-28 md:w-40 lg:w-40 z-0"
+          className="absolute left-4 sm:left-6 md:left-8 lg:left-12 top-0 sm:-top-4 md:-top-8 w-20 sm:w-28 md:w-40 lg:w-30 z-0"
           initial={{ opacity: 0, x: -50, rotate: 10 }}
           whileInView={{ opacity: 1, x: 0, rotate: 0 }}
           transition={{ duration: 0.8, delay: 0.5 }}

@@ -5,21 +5,6 @@ import { Card } from "./CardAnimation.jsx";
 function SpecialFeatureSection() {
   const [activeCard, setActiveCard] = useState(0);
   const sectionRefs = useRef([]);
-  const [activeTab, setActiveTab] = useState("mobile");
-  const [isTransitioning, setIsTransitioning] = useState(false);
-
-  const handleTabClick = (tab) => {
-    if (isTransitioning || tab === activeTab) return;
-    
-    setIsTransitioning(true);
-    setActiveTab(tab);
-    setActiveCard(0);
-    
-    // Reset transitioning state after animation completes
-    setTimeout(() => {
-      setIsTransitioning(false);
-    }, 500);
-  };
 
   useEffect(() => {
     const handleScroll = () => {
@@ -119,64 +104,7 @@ function SpecialFeatureSection() {
     },
   ];
 
-  // Web App Features (Different content for web with mockupCard5, 6, 7)
-  const webFeatures = [
-    {
-      subtitle: "Saran Tepat, Tanpa Mikir",
-      title: "Rekomendasi Pintar",
-      description: (
-        <>
-          Dapatkan rekomendasi aktivitas yang benar-benar relevan buat kamu.{" "}
-          <span style={{ color: "#5263F3" }}>
-            Fitur ini bantu kamu ngasih saran apa yang penting buat dilakuin
-          </span>{" "}
-          — biar produktivitas tetap maksimal dan waktu nggak terbuang sia-sia.
-        </>
-      ),
-      mockup: "/assets/landing_page/special_feature/mockupRekomendasi.png",
-      hueA: "#5263F3",
-      hueB: "#7F94FA",
-    },
-    {
-      subtitle: "Atur Tugas, Cukup Geser Saja",
-      title: "Kanban Pintar",
-      description: (
-        <>
-          Tampilan kanban Aturin bantu kamu lihat semua progres tugas dalam satu
-          pandangan{" "}
-          <span style={{ color: "#FFAB20" }}>
-            Drag & drop buat ubah status, tandai yang udah kelar,
-          </span>{" "}
-          dan jaga produktivitas tetap lancar tanpa stres.
-        </>
-      ),
-      mockup: "/assets/landing_page/special_feature/mockupKanbanBoard.webp",
-      hueA: "#FFAB20",
-      hueB: "#FFB347",
-    },
-    {
-      subtitle: "Tambah Tugas Sekejap Saja",
-      title: "Ringkasan Produktivitas",
-      description: (
-        <>
-          Nikmati tampilan ringkas yang
-          <span style={{ color: "#5263F3" }}>
-            Nunjukin seberapa produktif kamu setiap hari
-          </span>{" "}
-          Semua pencapaian tersusun rapi per kategori, lengkap dengan gambaran
-          distribusi waktu tentang apa yang sudah lalui dan bagian mana yang
-          masih bisa ditingkatkan. Biar kamu terus berkembang tanpa merasa
-          bingung.
-        </>
-      ),
-      mockup: "/assets/landing_page/special_feature/mockupRingkasanProduktivitas.png",
-      hueA: "#5263F3",
-      hueB: "#7F94FA",
-    },
-  ];
 
-  // Get current features based on active tab
-  const currentFeatures = activeTab === "mobile" ? mobileFeatures : webFeatures;
 
   return (
     <>
@@ -260,69 +188,11 @@ function SpecialFeatureSection() {
           </div>
         </div>
         <div className="max-w-[1400px] mx-auto px-6 lg:px-12">
-          {/* Tab Navigation - Lower z-index than header */}
-          <div
-            className="flex flex-col items-center justify-center mb-12 relative"
-            style={{ zIndex: 1 }}
-          >
-            <div
-              className="flex flex-row bg-gray-100 p-1 rounded-3xl relative"
-              style={{ zIndex: 1, pointerEvents: "auto" }}
-            >
-              <button
-                onClick={() => handleTabClick("mobile")}
-                style={{ pointerEvents: "auto", zIndex: 1 }}
-                className={`px-8 py-3 rounded-2xl font-semibold transition-all duration-300 cursor-pointer relative ${
-                  activeTab === "mobile"
-                    ? "bg-blue-500 text-white shadow-md"
-                    : "text-gray-600 hover:text-gray-800"
-                }`}
-              >
-                <img 
-                  src="/assets/landing_page/special_feature/MobileIcon.svg" 
-                  alt="Mobile Icon" 
-                  className={`inline-block mr-2 w-5 h-5 transition-all duration-300 ${
-                    activeTab === "mobile" 
-                      ? "brightness-0 invert" 
-                      : "brightness-0 opacity-40"
-                  }`} 
-                /> 
-                Mobile
-              </button>
-              <button
-                onClick={() => handleTabClick("webapp")}
-                style={{ pointerEvents: "auto", zIndex: 1 }}
-                className={`px-8 py-3 rounded-2xl font-semibold transition-all duration-300 cursor-pointer relative ${
-                  activeTab === "webapp"
-                    ? "bg-blue-500 text-white shadow-md"
-                    : "text-gray-600 hover:text-gray-800"
-                }`}
-              >
-                <img 
-                  src="/assets/landing_page/special_feature/WebAppIcon.svg" 
-                  alt="Web App Icon" 
-                  className={`inline-block mr-2 w-5 h-5 transition-all duration-300 ${
-                    activeTab === "webapp" 
-                      ? "brightness-0 invert" 
-                      : "brightness-0 opacity-40"
-                  }`} 
-                /> 
-                Web App
-              </button>
-            </div>
-          </div>
-
           {/* Desktop Layout - Sticky Card */}
-          <motion.div
-            key={activeTab}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="hidden lg:grid lg:grid-cols-2 lg:gap-12"
-          >
+          <div className="hidden lg:grid lg:grid-cols-2 lg:gap-12">
             {/* Left Side - Scrollable Text */}
             <div className="space-y-4">
-              {currentFeatures.map((feature, index) => (
+              {mobileFeatures.map((feature, index) => (
                 <div
                   key={index}
                   ref={(el) => (sectionRefs.current[index] = el)}
@@ -356,30 +226,23 @@ function SpecialFeatureSection() {
               <div className="sticky top-20 h-screen flex items-center justify-center overflow-visible py-16">
                 {/* Card with key prop to force re-render when activeCard changes */}
                 <div
-                  key={`${activeTab}-${activeCard}`}
+                  key={activeCard}
                   style={{ marginTop: "-150px" }}
                 >
                   <Card
-                    cardImage={currentFeatures[activeCard].mockup}
-                    hueA={currentFeatures[activeCard].hueA}
-                    hueB={currentFeatures[activeCard].hueB}
+                    cardImage={mobileFeatures[activeCard].mockup}
+                    hueA={mobileFeatures[activeCard].hueA}
+                    hueB={mobileFeatures[activeCard].hueB}
                     i={activeCard}
-                    isWebApp={activeTab === "webapp"}
                   />
                 </div>
               </div>
             </div>
-          </motion.div>
+          </div>
 
           {/* Mobile Layout - Normal Scroll */}
-          <motion.div
-            key={`mobile-${activeTab}`}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="lg:hidden space-y-8 mt-8"
-          >
-            {currentFeatures.map((feature, index) => (
+          <div className="lg:hidden space-y-8 mt-8">
+            {mobileFeatures.map((feature, index) => (
               <div key={index} className="mb-12">
                 <motion.div
                   initial={{ opacity: 0, y: 50 }}
@@ -408,13 +271,12 @@ function SpecialFeatureSection() {
                       hueB={feature.hueB}
                       i={index}
                       isMobile={true}
-                      isWebApp={activeTab === "webapp"}
                     />
                   </div>
                 </motion.div>
               </div>
             ))}
-          </motion.div>
+          </div>
         </div>
       </section>
     </>

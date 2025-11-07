@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import { AturinIcon } from '../../../../public/assets/landing_page/icon.jsx';
+import { AturinIcon } from '../../landing_page/lib/icon.jsx';
 
 const PrivacyPolicy = () => {
   const navigate = useNavigate();

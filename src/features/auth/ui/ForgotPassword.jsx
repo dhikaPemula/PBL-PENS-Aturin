@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { sendPasswordResetEmail } from "../services/authService";
-import { AturinIcon } from "../../../../public/assets/landing_page/icon.jsx";
+import { AturinIcon } from "../../landing_page/lib/icon.jsx";
 import backButton from "../../../../public/assets/auth/kembali.svg";
 
 // Heroicons components
