@@ -88,7 +88,7 @@ function HeroSection() {
             {/* Arsip sebagai background */}
             <img
               className="w-[200px] sm:w-[300px] mx-auto"
-              src="/assets/landing_page/hero_section/IconArsip.png"
+              src="/assets/landing_page/hero_section/ArsipIcon.png"
               alt="Arsip"
             />
 
