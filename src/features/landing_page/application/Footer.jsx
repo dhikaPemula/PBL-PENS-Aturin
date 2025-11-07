@@ -1,4 +1,4 @@
-import { AturinIcon } from "../../../../public/assets/landing_page/icon.jsx";
+import { AturinIcon } from "../lib/icon.jsx";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 

@@ -1,9 +1,3 @@
-import Box from "../../../../public/assets/landing_page/feature_section/box.svg";
-import Mockup from "../../../../public/assets/landing_page/feature_section/mockup.png";
-import Underline from "../../../../public/assets/landing_page/underline.svg";
-import StarIcon from "../../../../public/assets/landing_page/feature_section/Star.png";
-import Lantern from "../../../../public/assets/landing_page/feature_section/Lantern.png";
-
 function FeatureSection() {
   return (
     <section
@@ -14,7 +8,7 @@ function FeatureSection() {
       <div className="mb-8 sm:mb-10">
         <div className="relative inline-block mb-4 sm:mb-6">
           <img
-            src={Box}
+            src="/assets/landing_page/feature_section/box.svg"
             alt="Box"
             className="absolute inset-0 w-full h-full object-contain"
           />
@@ -26,14 +20,14 @@ function FeatureSection() {
           <div className="relative inline-block">
             {/* Star Icon di kanan - lebih dekat */}
             <img
-              src={StarIcon}
+              src="/assets/landing_page/feature_section/Star.png"
               alt="Star Icon"
               className="absolute -right-10 sm:-right-12 md:-right-14 lg:-right-16 top-1/2 -translate-y-1/2 w-6 h-6 sm:w-8 sm:h-8 md:w-10 md:h-10 lg:w-12 lg:h-12 object-contain"
             />
 
             {/* Lantern di kiri - lebih dekat */}
             <img
-              src={Lantern}
+              src="/assets/landing_page/feature_section/Lantern.png"
               alt="Lantern"
               className="absolute -left-10 sm:-left-12 md:-left-14 lg:-left-16 top-1/2 -translate-y-1/2 w-6 h-6 sm:w-8 sm:h-8 md:w-10 md:h-10 lg:w-12 lg:h-12 object-contain"
             />
@@ -47,7 +41,7 @@ function FeatureSection() {
                 <span className="text-yellow-500 relative">
                   Harian mu
                   <img
-                    src={Underline}
+                    src="/assets/landing_page/underline.svg"
                     alt="Underline"
                     className="absolute left-0 right-0 w-full"
                   />
@@ -58,7 +52,7 @@ function FeatureSection() {
         </div>
 
         <img
-          src={Mockup}
+          src="/assets/landing_page/feature_section/mockup.png"
           alt="Feature Mockup"
           className="mx-auto px-4 sm:px-6 md:px-8 w-full sm:w-4/5 md:w-3/4 max-w-4xl"
         />

@@ -1,18 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import * as motion from "motion/react-client";
-import Divider from "../../../../public/assets/landing_page/divider.svg";
-import Box from "../../../../public/assets/landing_page/feature_section/box.svg";
 import { Card } from "./CardAnimation.jsx";
-import mockupCard1 from "../../../../public/assets/landing_page/special_feature/mockupCard1.png";
-import mockupCard2 from "../../../../public/assets/landing_page/special_feature/mockupCard2.png";
-import mockupCard3 from "../../../../public/assets/landing_page/special_feature/mockupCard3.png";
-import mockupCard4 from "../../../../public/assets/landing_page/special_feature/mockupCard4.png";
-import mockupCard5 from "../../../../public/assets/landing_page/special_feature/mockupRekomendasi.png";
-import mockupCard6 from "../../../../public/assets/landing_page/special_feature/mockupKanbanBoard.webp";
-import mockupCard7 from "../../../../public/assets/landing_page/special_feature/mockupRingkasanProduktivitas.png";
-import Underline from "../../../../public/assets/landing_page/underline.svg";
-import MobileIcon from "../../../../public/assets/landing_page/special_feature/MobileIcon.svg";
-import WebIcon from "../../../../public/assets/landing_page/special_feature/WebAppIcon.svg";
 
 function SpecialFeatureSection() {
   const [activeCard, setActiveCard] = useState(0);
@@ -73,7 +61,7 @@ function SpecialFeatureSection() {
           — biar produktivitas tetap maksimal dan waktu nggak terbuang sia-sia.
         </>
       ),
-      mockup: mockupCard1,
+      mockup: "/assets/landing_page/special_feature/mockupCard1.png",
       hueA: "#5263F3",
       hueB: "#7F94FA",
     },
@@ -92,7 +80,7 @@ function SpecialFeatureSection() {
           bingung.
         </>
       ),
-      mockup: mockupCard2,
+      mockup: "/assets/landing_page/special_feature/mockupCard2.png",
       hueA: "#FFAB20",
       hueB: "#FFB347",
     },
@@ -109,7 +97,7 @@ function SpecialFeatureSection() {
           tenang.
         </>
       ),
-      mockup: mockupCard3,
+      mockup: "/assets/landing_page/special_feature/mockupCard3.png",
       hueA: "#5263F3",
       hueB: "#7F94FA",
     },
@@ -125,7 +113,7 @@ function SpecialFeatureSection() {
           </span>
         </>
       ),
-      mockup: mockupCard4,
+      mockup: "/assets/landing_page/special_feature/mockupCard4.png",
       hueA: "#FFAB20",
       hueB: "#FFB347",
     },
@@ -145,7 +133,7 @@ function SpecialFeatureSection() {
           — biar produktivitas tetap maksimal dan waktu nggak terbuang sia-sia.
         </>
       ),
-      mockup: mockupCard5,
+      mockup: "/assets/landing_page/special_feature/mockupRekomendasi.png",
       hueA: "#5263F3",
       hueB: "#7F94FA",
     },
@@ -162,7 +150,7 @@ function SpecialFeatureSection() {
           dan jaga produktivitas tetap lancar tanpa stres.
         </>
       ),
-      mockup: mockupCard6,
+      mockup: "/assets/landing_page/special_feature/mockupKanbanBoard.webp",
       hueA: "#FFAB20",
       hueB: "#FFB347",
     },
@@ -181,7 +169,7 @@ function SpecialFeatureSection() {
           bingung.
         </>
       ),
-      mockup: mockupCard7,
+      mockup: "/assets/landing_page/special_feature/mockupRingkasanProduktivitas.png",
       hueA: "#5263F3",
       hueB: "#7F94FA",
     },
@@ -203,7 +191,7 @@ function SpecialFeatureSection() {
         <div className="w-full flex flex-col items-center justify-center mb-3">
           <div className="relative inline-block mb-4 sm:mb-6">
             <img
-              src={Box}
+              src="/assets/landing_page/feature_section/box.svg"
               alt="Box"
               className="absolute inset-0 w-full h-full object-contain"
             />
@@ -233,7 +221,7 @@ function SpecialFeatureSection() {
               <span className="text-yellow-500 relative inline-block">
                 Teratur
                 <img
-                  src={Underline}
+                  src="/assets/landing_page/underline.svg"
                   alt="Underline"
                   className="absolute left-0 right-0 w-full"
                 />
@@ -261,7 +249,7 @@ function SpecialFeatureSection() {
                 }`}
               >
                 <img 
-                  src={MobileIcon} 
+                  src="/assets/landing_page/special_feature/MobileIcon.svg" 
                   alt="Mobile Icon" 
                   className={`inline-block mr-2 w-5 h-5 transition-all duration-300 ${
                     activeTab === "mobile" 
@@ -281,7 +269,7 @@ function SpecialFeatureSection() {
                 }`}
               >
                 <img 
-                  src={WebIcon} 
+                  src="/assets/landing_page/special_feature/WebAppIcon.svg" 
                   alt="Web App Icon" 
                   className={`inline-block mr-2 w-5 h-5 transition-all duration-300 ${
                     activeTab === "webapp" 

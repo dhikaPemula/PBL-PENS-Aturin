@@ -1,8 +1,5 @@
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
-import Box from "../../../../public/assets/landing_page/feature_section/box.svg";
-import Underline from "../../../../public/assets/landing_page/underline.svg";
-import Arrow from "../../../../public/assets/landing_page/fqa_section/Arrow.png";
 
 export default function FAQSection() {
   const [openIndex, setOpenIndex] = useState(0);
@@ -41,7 +38,7 @@ export default function FAQSection() {
         <div className="text-center mb-8 sm:mb-10 md:mb-12">
           <div className="relative inline-block mb-4 sm:mb-6">
             <img
-              src={Box}
+              src="/assets/landing_page/feature_section/box.svg"
               alt="Box"
               className="absolute inset-0 w-full h-full object-contain"
             />
@@ -56,7 +53,7 @@ export default function FAQSection() {
             </h1>
             <h1 className="pl-8 sm:pl-12 md:pl-20 text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold relative inline-block">
               <img
-                src={Arrow}
+                src="/assets/landing_page/fqa_section/Arrow.png"
                 alt="Arrow"
                 className="absolute -left-16 sm:-left-20 md:-left-24 top-1/2 -translate-y-1/2 w-12 h-12 sm:w-14 sm:h-14 md:w-16 md:h-16 object-contain -rotate-90"
               />
@@ -64,7 +61,7 @@ export default function FAQSection() {
               <span className="text-yellow-500 relative">
                 Ditanya
                 <img
-                  src={Underline}
+                  src="/assets/landing_page/underline.svg"
                   alt="Underline"
                   className="absolute left-0 right-0 w-full"
                 />

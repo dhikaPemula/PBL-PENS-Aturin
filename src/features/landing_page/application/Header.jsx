@@ -1,7 +1,7 @@
 import {
   AturinIcon,
   Icon17,
-} from "../../../../public/assets/landing_page/icon.jsx";
+} from "../lib/icon.jsx";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 

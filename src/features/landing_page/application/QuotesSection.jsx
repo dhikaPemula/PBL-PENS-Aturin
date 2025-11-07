@@ -1,7 +1,3 @@
-import Box from "../../../../public/assets/landing_page/quotes_section/Box.png";
-import QuoteIcon from "../../../../public/assets/landing_page/quotes_section/QuoteIcon.png";
-import Stephen from "../../../../public/assets/landing_page/quotes_section/Stephen.png";
-
 function QuotesSection() {
   return (
     <section
@@ -13,7 +9,7 @@ function QuotesSection() {
         <div
           className="relative rounded-2xl sm:rounded-3xl p-4 sm:p-8 md:p-12 lg:p-16 xl:p-20 min-h-[250px] sm:min-h-[300px] md:min-h-[350px] lg:min-h-[400px] flex flex-col items-center justify-center w-full"
           style={{
-            backgroundImage: `url(${Box})`,
+            backgroundImage: `url(/assets/landing_page/quotes_section/Box.png)`,
             backgroundSize: "100% 100%",
             backgroundPosition: "center",
             backgroundRepeat: "no-repeat",
@@ -21,7 +17,7 @@ function QuotesSection() {
         >
           {/* Quote Icon di atas teks */}
           <img
-            src={QuoteIcon}
+            src="/assets/landing_page/quotes_section/QuoteIcon.png"
             alt="Quote Icon"
             className="w-12 sm:w-16 md:w-20 lg:w-24 xl:w-28 mb-3 sm:mb-4 md:mb-6"
           />
@@ -34,7 +30,7 @@ function QuotesSection() {
 
           <div className="flex flex-row items-center">
             <img
-              src={Stephen}
+              src="/assets/landing_page/quotes_section/Stephen.png"
               alt="Stephen R. Covey"
               className="w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14 lg:w-16 lg:h-16 rounded-full mr-3 sm:mr-4"
             />
