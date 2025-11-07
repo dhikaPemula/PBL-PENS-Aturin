@@ -8,7 +8,7 @@ import mockupCard2 from "../../../../public/assets/landing_page/special_feature/
 import mockupCard3 from "../../../../public/assets/landing_page/special_feature/mockupCard3.png";
 import mockupCard4 from "../../../../public/assets/landing_page/special_feature/mockupCard4.png";
 import mockupCard5 from "../../../../public/assets/landing_page/special_feature/mockupRekomendasi.png";
-import mockupCard6 from "../../../../public/assets/landing_page/special_feature/mockupKanbanBoard.png";
+import mockupCard6 from "../../../../public/assets/landing_page/special_feature/mockupKanbanBoard.webp";
 import mockupCard7 from "../../../../public/assets/landing_page/special_feature/mockupRingkasanProduktivitas.png";
 import Underline from "../../../../public/assets/landing_page/underline.svg";
 import LeftArrow from "../../../../public/assets/landing_page/special_feature/leftArrow.png";
