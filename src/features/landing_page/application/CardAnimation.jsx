@@ -11,13 +11,20 @@ export default function ScrollTriggered() {
 }
 
 // Export Card component untuk digunakan di component lain
-export function Card({ cardImage, hueA, hueB, i, isMobile = false }) {
+export function Card({ cardImage, hueA, hueB, i, isMobile = false, isWebApp = false }) {
   const background = `linear-gradient(306deg, ${hueA}, ${hueB})`;
   
-  // Ukuran berbeda untuk mobile dan desktop
-  const cardSize = isMobile
-    ? { width: 250, height: 350 } // Mobile - lebih kecil
-    : { width: 450, height: 600 }; // Desktop - besar
+  // Ukuran berbeda untuk mobile, desktop, dan web app
+  let cardSize;
+  if (isMobile && isWebApp) {
+    cardSize = { width: 600, height: 350 }; // Mobile view + Web App - laptop diperbesar
+  } else if (isMobile) {
+    cardSize = { width: 250, height: 350 }; // Mobile view + Mobile tab - portrait kecil
+  } else if (isWebApp) {
+    cardSize = { width: 1000, height: 600 }; // Desktop + Web App - landscape lebar
+  } else {
+    cardSize = { width: 450, height: 600 }; // Desktop + Mobile tab - portrait
+  }
   
   const splashScale = isMobile ? 1 : 1.5; // Scale splash
   const splashTop = isMobile ? 60 : 150; // Posisi splash
@@ -32,6 +39,7 @@ export function Card({ cardImage, hueA, hueB, i, isMobile = false }) {
     marginLeft: "-150px", // Kompensasi padding kiri
     marginRight: "-150px", // Kompensasi padding kanan
     marginTop: "-120px", // Kompensasi padding atas
+    zIndex: 1, // Pastikan lebih rendah dari tab button
     // paddingBottom: 0 - Sengaja tidak ada, biar bawah terpotong
   };
 
@@ -130,5 +138,5 @@ const card = {
   background: "transparent",
   transformOrigin: "10% 60%",
   position: "relative",
-  zIndex: 2,
+  zIndex: 2, // Pastikan tidak terlalu tinggi agar tidak menutupi tab button
 };

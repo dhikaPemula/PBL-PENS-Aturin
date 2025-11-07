@@ -1,15 +1,39 @@
 import React, { useState, useEffect, useRef } from "react";
 import * as motion from "motion/react-client";
 import Divider from "../../../../public/assets/landing_page/divider.svg";
+import Box from "../../../../public/assets/landing_page/feature_section/box.svg";
 import { Card } from "./CardAnimation.jsx";
 import mockupCard1 from "../../../../public/assets/landing_page/special_feature/mockupCard1.png";
 import mockupCard2 from "../../../../public/assets/landing_page/special_feature/mockupCard2.png";
 import mockupCard3 from "../../../../public/assets/landing_page/special_feature/mockupCard3.png";
 import mockupCard4 from "../../../../public/assets/landing_page/special_feature/mockupCard4.png";
+import mockupCard5 from "../../../../public/assets/landing_page/special_feature/mockupRekomendasi.png";
+import mockupCard6 from "../../../../public/assets/landing_page/special_feature/mockupKanbanBoard.png";
+import mockupCard7 from "../../../../public/assets/landing_page/special_feature/mockupRingkasanProduktivitas.png";
+import Underline from "../../../../public/assets/landing_page/underline.svg";
+import LeftArrow from "../../../../public/assets/landing_page/special_feature/leftArrow.png";
+import RightArrow from "../../../../public/assets/landing_page/special_feature/rightArrow.png";
+import MobileIcon from "../../../../public/assets/landing_page/special_feature/MobileIcon.svg";
+import WebIcon from "../../../../public/assets/landing_page/special_feature/WebAppIcon.svg";
 
 function SpecialFeatureSection() {
   const [activeCard, setActiveCard] = useState(0);
   const sectionRefs = useRef([]);
+  const [activeTab, setActiveTab] = useState("mobile");
+  const [isTransitioning, setIsTransitioning] = useState(false);
+
+  const handleTabClick = (tab) => {
+    if (isTransitioning || tab === activeTab) return;
+    
+    setIsTransitioning(true);
+    setActiveTab(tab);
+    setActiveCard(0);
+    
+    // Reset transitioning state after animation completes
+    setTimeout(() => {
+      setIsTransitioning(false);
+    }, 500);
+  };
 
   useEffect(() => {
     const handleScroll = () => {
@@ -17,24 +41,28 @@ function SpecialFeatureSection() {
 
       sectionRefs.current.forEach((section, index) => {
         if (!section) return;
-        
+
         const rect = section.getBoundingClientRect();
         const sectionMiddle = rect.top + rect.height / 2;
-        
+
         // Section is active when it's in the middle of viewport
-        if (sectionMiddle < (windowHeight * 3/4) && sectionMiddle > windowHeight / 4) {
+        if (
+          sectionMiddle < (windowHeight * 3) / 4 &&
+          sectionMiddle > windowHeight / 4
+        ) {
           setActiveCard(index);
         }
       });
     };
 
-    window.addEventListener('scroll', handleScroll);
+    window.addEventListener("scroll", handleScroll);
     handleScroll();
 
-    return () => window.removeEventListener('scroll', handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const features = [
+  // Mobile App Features
+  const mobileFeatures = [
     {
       subtitle: "Saran Tepat, Tanpa Mikir",
       title: "Rekomendasi Pintar",
@@ -89,7 +117,7 @@ function SpecialFeatureSection() {
     },
     {
       subtitle: "Cepat Akses Tanpa Ribet",
-      title: "Pengingat Cerdas",
+      title: "Widget Pintar",
       description: (
         <>
           Widget ini bikin kamu tetap terhubung dengan hal-hal yang paling
@@ -105,18 +133,180 @@ function SpecialFeatureSection() {
     },
   ];
 
+  // Web App Features (Different content for web with mockupCard5, 6, 7)
+  const webFeatures = [
+    {
+      subtitle: "Saran Tepat, Tanpa Mikir",
+      title: "Rekomendasi Pintar",
+      description: (
+        <>
+          Dapatkan rekomendasi aktivitas yang benar-benar relevan buat kamu.{" "}
+          <span style={{ color: "#5263F3" }}>
+            Fitur ini bantu kamu ngasih saran apa yang penting buat dilakuin
+          </span>{" "}
+          — biar produktivitas tetap maksimal dan waktu nggak terbuang sia-sia.
+        </>
+      ),
+      mockup: mockupCard5,
+      hueA: "#5263F3",
+      hueB: "#7F94FA",
+    },
+    {
+      subtitle: "Atur Tugas, Cukup Geser Saja",
+      title: "Kanban Pintar",
+      description: (
+        <>
+          Tampilan kanban Aturin bantu kamu lihat semua progres tugas dalam satu
+          pandangan{" "}
+          <span style={{ color: "#FFAB20" }}>
+            Drag & drop buat ubah status, tandai yang udah kelar,
+          </span>{" "}
+          dan jaga produktivitas tetap lancar tanpa stres.
+        </>
+      ),
+      mockup: mockupCard6,
+      hueA: "#FFAB20",
+      hueB: "#FFB347",
+    },
+    {
+      subtitle: "Tambah Tugas Sekejap Saja",
+      title: "Ringkasan Produktivitas",
+      description: (
+        <>
+          Nikmati tampilan ringkas yang
+          <span style={{ color: "#5263F3" }}>
+            Nunjukin seberapa produktif kamu setiap hari
+          </span>{" "}
+          Semua pencapaian tersusun rapi per kategori, lengkap dengan gambaran
+          distribusi waktu tentang apa yang sudah lalui dan bagian mana yang
+          masih bisa ditingkatkan. Biar kamu terus berkembang tanpa merasa
+          bingung.
+        </>
+      ),
+      mockup: mockupCard7,
+      hueA: "#5263F3",
+      hueB: "#7F94FA",
+    },
+  ];
+
+  // Get current features based on active tab
+  const currentFeatures = activeTab === "mobile" ? mobileFeatures : webFeatures;
+
   return (
     <>
-      <section id="fitur" className="font-family-poppins py-16">
-        <img src={Divider} alt="divider" className="w-full" />
+      <section
+        id="fitur"
+        className="font-family-poppins py-8 sm:py-10 md:py-12 relative"
+        style={{
+          background:
+            "linear-gradient(to bottom, white 0%, #DFEAFF, white 100%)",
+        }}
+      >
+        <div className="w-full flex flex-col items-center justify-center mb-3">
+          <div className="relative inline-block mb-4 sm:mb-6">
+            <img
+              src={Box}
+              alt="Box"
+              className="absolute inset-0 w-full h-full object-contain"
+            />
+            <div className="relative z-5 text-base sm:text-xl md:text-2xl font-semibold text-black px-4 sm:px-6 md:px-8 py-2 sm:py-3 md:py-4">
+              Nih, Fitur Untukmu !
+            </div>
+          </div>
+        </div>
+        <div className="w-full flex flex-col items-center justify-center mb-6 sm:mb-8">
+          <div className="relative max-w-4xl mx-auto">
+            <img
+              src={RightArrow}
+              alt="Right Arrow"
+              className="absolute -right-18 sm:-right-16 md:-right-36 top-1/2 -translate-y-1/2 w-20 h-20 sm:w-22 sm:h-22 md:w-36 md:h-36 object-contain -rotate-90"
+            />
 
+            <img
+              src={LeftArrow}
+              alt="Left Arrow"
+              className="absolute -left-18 sm:-left-16 md:-left-36 top-1/2 -translate-y-1/2 w-20 h-20 sm:w-22 sm:h-22 md:w-36 md:h-36 object-contain -rotate-90"
+            />
+            <h1 className="pr-8 sm:pr-12 md:pr-20 text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-center">
+              <span className="text-blue-500">Buat</span> Kamu
+            </h1>
+            <h1 className="pl-8 sm:pl-12 md:pl-20 text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-center">
+              Agar{" "}
+              <span className="text-yellow-500 relative inline-block">
+                Teratur
+                <img
+                  src={Underline}
+                  alt="Underline"
+                  className="absolute left-0 right-0 w-full"
+                />
+              </span>
+            </h1>
+          </div>
+        </div>
         <div className="max-w-[1400px] mx-auto px-6 lg:px-12">
+          {/* Tab Navigation - Lower z-index than header */}
+          <div
+            className="flex flex-col items-center justify-center mb-12 relative"
+            style={{ zIndex: 1 }}
+          >
+            <div
+              className="flex flex-row bg-gray-100 p-1 rounded-3xl relative"
+              style={{ zIndex: 1, pointerEvents: "auto" }}
+            >
+              <button
+                onClick={() => handleTabClick("mobile")}
+                style={{ pointerEvents: "auto", zIndex: 1 }}
+                className={`px-8 py-3 rounded-2xl font-semibold transition-all duration-300 cursor-pointer relative ${
+                  activeTab === "mobile"
+                    ? "bg-blue-500 text-white shadow-md"
+                    : "text-gray-600 hover:text-gray-800"
+                }`}
+              >
+                <img 
+                  src={MobileIcon} 
+                  alt="Mobile Icon" 
+                  className={`inline-block mr-2 w-5 h-5 transition-all duration-300 ${
+                    activeTab === "mobile" 
+                      ? "brightness-0 invert" 
+                      : "brightness-0 opacity-40"
+                  }`} 
+                /> 
+                Mobile
+              </button>
+              <button
+                onClick={() => handleTabClick("webapp")}
+                style={{ pointerEvents: "auto", zIndex: 1 }}
+                className={`px-8 py-3 rounded-2xl font-semibold transition-all duration-300 cursor-pointer relative ${
+                  activeTab === "webapp"
+                    ? "bg-blue-500 text-white shadow-md"
+                    : "text-gray-600 hover:text-gray-800"
+                }`}
+              >
+                <img 
+                  src={WebIcon} 
+                  alt="Web App Icon" 
+                  className={`inline-block mr-2 w-5 h-5 transition-all duration-300 ${
+                    activeTab === "webapp" 
+                      ? "brightness-0 invert" 
+                      : "brightness-0 opacity-40"
+                  }`} 
+                /> 
+                Web App
+              </button>
+            </div>
+          </div>
 
           {/* Desktop Layout - Sticky Card */}
-          <div className="hidden lg:grid lg:grid-cols-2 lg:gap-12">
+          <motion.div
+            key={activeTab}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+            className="hidden lg:grid lg:grid-cols-2 lg:gap-12"
+          >
             {/* Left Side - Scrollable Text */}
             <div className="space-y-4">
-              {features.map((feature, index) => (
+              {currentFeatures.map((feature, index) => (
                 <div
                   key={index}
                   ref={(el) => (sectionRefs.current[index] = el)}
@@ -149,21 +339,31 @@ function SpecialFeatureSection() {
             <div className="relative">
               <div className="sticky top-20 h-screen flex items-center justify-center overflow-visible py-16">
                 {/* Card with key prop to force re-render when activeCard changes */}
-                <div key={activeCard} style={{ marginTop: '-150px' }}>
+                <div
+                  key={`${activeTab}-${activeCard}`}
+                  style={{ marginTop: "-150px" }}
+                >
                   <Card
-                    cardImage={features[activeCard].mockup}
-                    hueA={features[activeCard].hueA}
-                    hueB={features[activeCard].hueB}
+                    cardImage={currentFeatures[activeCard].mockup}
+                    hueA={currentFeatures[activeCard].hueA}
+                    hueB={currentFeatures[activeCard].hueB}
                     i={activeCard}
+                    isWebApp={activeTab === "webapp"}
                   />
                 </div>
               </div>
             </div>
-          </div>
+          </motion.div>
 
           {/* Mobile Layout - Normal Scroll */}
-          <div className="lg:hidden space-y-8 mt-8">
-            {features.map((feature, index) => (
+          <motion.div
+            key={`mobile-${activeTab}`}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+            className="lg:hidden space-y-8 mt-8"
+          >
+            {currentFeatures.map((feature, index) => (
               <div key={index} className="mb-12">
                 <motion.div
                   initial={{ opacity: 0, y: 50 }}
@@ -192,12 +392,13 @@ function SpecialFeatureSection() {
                       hueB={feature.hueB}
                       i={index}
                       isMobile={true}
+                      isWebApp={activeTab === "webapp"}
                     />
                   </div>
                 </motion.div>
               </div>
             ))}
-          </div>
+          </motion.div>
         </div>
       </section>
     </>
