@@ -106,18 +106,12 @@ export function useGoogleCalendarBanner() {
       // **LOGIKA UTAMA: Tampilkan banner hanya jika login dengan JWT biasa (bukan Google OAuth)**
       const isGoogleLogin = isGoogleOAuthToken(token);
       const isJWT = isJWTToken(token);
-      
-      console.log('🔍 Token analysis:', { 
-        isGoogleLogin, 
-        isJWT, 
-        tokenPrefix: token.substring(0, 20) + '...',
-        tokenType: isGoogleLogin ? 'Google OAuth' : isJWT ? 'JWT' : 'Unknown'
-      });
-      
+
+      // Logika tambahan jika diperlukan
+
       // Jika login via Google OAuth, jangan tampilkan banner
       // Karena user sudah punya akses ke Google Calendar
       if (isGoogleLogin) {
-        console.log('✅ Google OAuth detected - Banner hidden');
         setShowBanner(false);
         setIsLoading(false);
         return;
@@ -125,21 +119,18 @@ export function useGoogleCalendarBanner() {
       
       // Jika bukan JWT yang valid, jangan tampilkan banner
       if (!isJWT) {
-        console.log('❌ Invalid token type - Banner hidden');
         setShowBanner(false);
         setIsLoading(false);
         return;
       }
 
       // User menggunakan JWT biasa (bukan Google OAuth)
-      console.log('🎯 JWT token detected - Checking banner dismissal');
 
       // Cek apakah banner sudah di-dismiss untuk session ini
       const sessionKey = `google_calendar_banner_dismissed_${token.slice(-8)}`;
       const dismissed = localStorage.getItem(sessionKey);
       
       if (dismissed === 'true') {
-        console.log('🚫 Banner dismissed for this session');
         setShowBanner(false);
         setIsLoading(false);
         return;
@@ -154,10 +145,8 @@ export function useGoogleCalendarBanner() {
         const status = googleCalendarService.getSignInStatus();
         
         if (status.isSignedIn) {
-          console.log('✅ Already connected to Google Calendar - Banner hidden');
           setShowBanner(false);
         } else {
-          console.log('📅 Not connected to Google Calendar - Show banner');
           // Tampilkan banner karena:
           // 1. Login dengan JWT biasa (bukan Google OAuth)
           // 2. Belum terhubung ke Google Calendar
@@ -167,7 +156,6 @@ export function useGoogleCalendarBanner() {
       } catch (error) {
         console.error('Error checking Google Calendar status:', error);
         // Jika error checking calendar, tampilkan banner (asumsi belum terhubung)
-        console.log('⚠️ Error checking calendar - Show banner as fallback');
         setShowBanner(true);
       }
     } catch (error) {

@@ -30,7 +30,7 @@ function HeroSection() {
       className="font-family-poppins relative text-center max-w-[1400px] mx-auto overflow-hidden pb-6 sm:pb-0"
     >
       <div
-        className="border-2 border-gray-200 pt-8 sm:pt-10 md:pt-12 pb-6 sm:pb-0 rounded-2xl sm:rounded-3xl md:rounded-4xl relative mx-4 sm:mx-6 md:mx-0"
+        className="border-2 border-gray-200 pt-8 sm:pt-10 md:pt-28 pb-6 sm:pb-0 rounded-2xl sm:rounded-3xl md:rounded-4xl relative mx-4 sm:mx-6 md:mx-0 overflow-hidden"
         style={{
           backgroundImage: `url(/assets/landing_page/hero_section/background.png)`,
           backgroundSize: "cover",
@@ -68,7 +68,7 @@ function HeroSection() {
             menata jadwal, dan menjaga ritme hidup tetap seimbang.
           </p>
 
-          <div className="flex justify-center items-center mb-6">
+          <div className="flex justify-center items-center">
             <button
               className={`bg-blue-700 border-blue-700 border-1 rounded-xl ${
                 isClicked ? "pb-0 mt-1" : "pb-1 mt-0"
@@ -83,7 +83,7 @@ function HeroSection() {
           </div>
         </div>
         {/* ==== MOCKUP ICONS - Hidden on mobile, visible on desktop ==== */}
-        <div className="hidden sm:block relative w-full overflow-hidden left-6" style={{ maxHeight: '200px' }}>
+        <div className="hidden sm:block relative w-full overflow-hidden -mt-20 md:-mt-24 lg:-mt-28 left-6 z-10">
           <div className="relative w-fit">
             {/* Arsip sebagai background */}
             <img
@@ -94,14 +94,14 @@ function HeroSection() {
 
             {/* TaskCard di atas Arsip */}
             <img
-              className="absolute top-7 left-8 transform w-[250px] sm:w-[300px] transition-all duration-300 hover:scale-110 hover:z-20 hover:-translate-y-2 cursor-pointer"
-              src="/assets/landing_page/hero_section/TaskCardBadge.webp"
+              className="absolute top-14 left-8 transform w-[250px] sm:w-[300px] transition-all duration-300 hover:scale-110 hover:z-20 hover:-translate-y-2 cursor-pointer"
+              src="/assets/landing_page/hero_section/TaskCardBadge.png"
               alt="Task Card"
             />
 
             <img
-              className="absolute top-25 left-9 transform w-[250px] sm:w-[300px] transition-all duration-300 hover:scale-110 hover:z-20 hover:-translate-y-2 cursor-pointer"
-              src="/assets/landing_page/hero_section/TaskCardBadge.webp"
+              className="absolute top-32 left-9 transform w-[250px] sm:w-[300px] transition-all duration-300 hover:scale-110 hover:z-20 hover:-translate-y-2 cursor-pointer"
+              src="/assets/landing_page/hero_section/TaskCardBadge2.png"
               alt="Task Card"
             />
           </div>

@@ -350,7 +350,6 @@ function AddEditForm({
 
       // Include estimated_task_duration since it's now required
       const convertedDuration = convertToBackendTimeFormat(formData.estimated_duration);
-      console.log('Duration - Original:', formData.estimated_duration, 'Sent to backend:', convertedDuration);
       taskData.estimated_task_duration = convertedDuration;
 
       if (task) {

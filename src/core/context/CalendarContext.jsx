@@ -48,7 +48,6 @@ export const CalendarProvider = ({ children }) => {
         console.debug('Could not fetch profile for calendar context:', err.message || err);
       }
 
-      console.log('✅ Calendar initialized:', status);
     } catch (error) {
       console.error('❌ Failed to initialize calendar:', error);
       setCalendarState(prev => ({
@@ -80,7 +79,6 @@ export const CalendarProvider = ({ children }) => {
       // Save sync preference
       setSyncPreference(true);
       
-      console.log('✅ Connected to Google Calendar');
       return user;
     } catch (error) {
       console.error('❌ Failed to connect to calendar:', error);
@@ -109,8 +107,6 @@ export const CalendarProvider = ({ children }) => {
 
       // Clear sync preference
       setSyncPreference(false);
-      
-      console.log('✅ Disconnected from Google Calendar');
     } catch (error) {
       console.error('❌ Failed to disconnect from calendar:', error);
       setCalendarState(prev => ({
@@ -162,7 +158,6 @@ export const CalendarProvider = ({ children }) => {
       if (eventId) {
         await googleCalendarService.deleteEvent(eventId);
         removeEventMapping(task.id || task.slug);
-        console.log(`✅ Deleted ${type} from calendar`);
       }
     } catch (error) {
       console.error(`❌ Failed to delete ${type} from calendar:`, error);

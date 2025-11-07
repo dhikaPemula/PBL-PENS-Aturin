@@ -51,11 +51,6 @@ export async function requestPermissionAndToken() {
           }),
         });
 
-        if (response.ok) {
-          console.log("✅ Token berhasil dikirim ke backend");
-        } else {
-          console.error("❌ Gagal kirim token ke backend:", response.status);
-        }
       } catch (backendError) {
         console.error("❌ Error kirim ke backend:", backendError);
       }

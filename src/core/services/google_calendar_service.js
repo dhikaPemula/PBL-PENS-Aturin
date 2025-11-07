@@ -68,7 +68,6 @@ class GoogleCalendarService {
       });
 
       this.isInitialized = true;
-      console.log('✅ Google Calendar API initialized');
     } catch (error) {
       console.error('❌ Failed to initialize Google Calendar API:', error);
       throw error;
@@ -115,8 +114,7 @@ class GoogleCalendarService {
       
       this.isSignedIn = true;
       this.currentUser = user;
-      
-      console.log('✅ Signed in to Google Calendar');
+
       return user;
     } catch (error) {
       console.error('❌ Failed to sign in to Google Calendar:', error);
@@ -142,7 +140,6 @@ class GoogleCalendarService {
       this.isSignedIn = false;
       this.currentUser = null;
       
-      console.log('✅ Signed out from Google Calendar');
     } catch (error) {
       console.error('❌ Failed to sign out from Google Calendar:', error);
       throw error;
@@ -214,7 +211,6 @@ class GoogleCalendarService {
         'resource': event
       });
 
-      console.log('✅ Event created in Google Calendar:', response.result);
       return response.result;
     } catch (error) {
       console.error('❌ Failed to create event in Google Calendar:', error);
@@ -251,7 +247,6 @@ class GoogleCalendarService {
         'resource': event
       });
 
-      console.log('✅ Event updated in Google Calendar:', response.result);
       return response.result;
     } catch (error) {
       console.error('❌ Failed to update event in Google Calendar:', error);
@@ -273,7 +268,6 @@ class GoogleCalendarService {
         'eventId': eventId
       });
 
-      console.log('✅ Event deleted from Google Calendar');
     } catch (error) {
       console.error('❌ Failed to delete event from Google Calendar:', error);
       throw error;

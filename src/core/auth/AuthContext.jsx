@@ -20,20 +20,16 @@ export const AuthProvider = ({ children }) => {
   const checkUserPreference = async () => {
     try {
       const userPreference = await getCurrentUserPreference();
-      console.log('User preference check result:', userPreference);
       if (!userPreference) {
         // User doesn't have preference yet, show popup
-        console.log('No user preference found, showing preference modal');
         setShowUserPreference(true);
       } else {
-        console.log('User preference exists, no need to show modal');
         setShowUserPreference(false);
       }
     } catch (error) {
       console.error('Error checking user preference:', error);
       // If there's an error (like 404), assume no preference exists
       if (error.response?.status === 404) {
-        console.log('User preference not found (404), showing preference modal');
         setShowUserPreference(true);
       }
     }

@@ -174,41 +174,20 @@ function List({ currentIndex, searchQuery = "", selectedDate, refreshTrigger }) 
   const filterItemsByDate = (items, targetDate) => {
     if (!targetDate) return items;
 
-    console.log(
-      `Filtering for target date: ${targetDate.toLocaleDateString(
-        "id-ID"
-      )} (${targetDate.getFullYear()}-${
-        targetDate.getMonth() + 1
-      }-${targetDate.getDate()})`
-    );
 
     return items.filter((item) => {
       if (!item.deadline) {
-        console.log(`Item "${item.title}" has no deadline`);
         return false;
       }
 
       const itemDate = parseDeadlineDate(item.deadline);
 
       if (!itemDate) {
-        console.log(
-          `Item "${item.title}" has invalid deadline: "${item.deadline}"`
-        );
+        
         return false;
       }
 
       const matches = isSameDate(itemDate, targetDate);
-
-      console.log(
-        `Item: "${item.title}"\n` +
-        `  Original deadline: "${item.deadline}"\n` +
-        `  Parsed date: ${itemDate.toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' })} (${itemDate.getFullYear()}-${itemDate.getMonth() + 1}-${itemDate.getDate()})\n` +
-        `  Target date: ${targetDate.toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' })} (${targetDate.getFullYear()}-${targetDate.getMonth() + 1}-${targetDate.getDate()})\n` +
-        `  Item date in UTC: ${itemDate.toISOString()}\n` +
-        `  Target date in UTC: ${targetDate.toISOString()}\n` +
-        `  Timezone offset: ${itemDate.getTimezoneOffset()} minutes\n` +
-        `  Matches: ${matches}`
-      );
 
       return matches;
     });
@@ -353,37 +332,14 @@ function List({ currentIndex, searchQuery = "", selectedDate, refreshTrigger }) 
       // Filter berdasarkan tanggal yang dipilih
       if (selectedDate) {
         const beforeFilter = items.length;
-        console.log(
-          "All tasks before date filter:",
-          items.map((item) => ({
-            title: item.title,
-            deadline: item.deadline,
-            type: typeof item.deadline,
-          }))
-        );
 
         items = filterItemsByDate(items, selectedDate);
-        console.log(
-          `Date filter: ${beforeFilter} -> ${
-            items.length
-          } items for date ${selectedDate.toLocaleDateString("id-ID")}`
-        );
-        console.log(
-          "Tasks after date filter:",
-          items.map((item) => ({
-            title: item.title,
-            deadline: item.deadline,
-          }))
-        );
       }
 
       // Filter berdasarkan search query
       if (searchQuery && searchQuery.trim() !== "") {
         const beforeFilter = items.length;
         items = filterItemsBySearch(items, searchQuery);
-        console.log(
-          `Search filter: ${beforeFilter} -> ${items.length} items for query "${searchQuery}"`
-        );
       }
     }
   }
@@ -441,14 +397,11 @@ function List({ currentIndex, searchQuery = "", selectedDate, refreshTrigger }) 
 
   // Handle task click
   const handleTaskClick = (task) => {
-    console.log("Task clicked:", task);
     // TODO: Navigate to task detail or open modal
   };
 
   // Handle status toggle
   const handleToggleStatus = (task) => {
-    console.log("Toggle status for:", task);
-    // TODO: Implement status toggle functionality
   };
 
   // Get icon based on currentIndex

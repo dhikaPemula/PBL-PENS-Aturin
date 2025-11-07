@@ -131,7 +131,6 @@ const EditProfilePopup = ({ isOpen, onClose, onBack, user, statistics, onSave, o
           message: "Profil berhasil diperbarui"
         })
       } else {
-        console.log('EditProfilePopup: onShowToast is not provided')
       }
       
       // Tutup popup
@@ -141,13 +140,11 @@ const EditProfilePopup = ({ isOpen, onClose, onBack, user, statistics, onSave, o
       
       // Panggil callback untuk menampilkan toast error di parent component
       if (onShowToast) {
-        console.log('EditProfilePopup: Calling onShowToast for error')
         onShowToast({
           title: "Gagal!",
           message: "Gagal memperbarui profil. Silakan coba lagi."
         })
       } else {
-        console.log('EditProfilePopup: onShowToast is not provided')
       }
     } finally {
       setIsLoading(false)

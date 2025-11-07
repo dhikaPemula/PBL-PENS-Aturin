@@ -54,7 +54,6 @@ const ForgotPassword = ({ onSwitchView }) => {
     setIsLoading(true);
     try {
       const response = await sendPasswordResetEmail(email);
-      console.log(response);
       setIsEmailSent(true);
     } catch (error) {
       console.error("Failed to send reset email:", error);

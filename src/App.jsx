@@ -69,7 +69,6 @@ async function handleGoogleUsernameCheck(token) {
         check: () => checkGoogleUsernameStatus(token),
         token: token.substring(0, 20) + '...'
       };
-      console.log('🔧 Debug tools available: window.debugGoogleUsername');
     }
     
     // Proses username dengan delay kecil untuk memastikan token sudah tersimpan
@@ -202,11 +201,6 @@ function AppContent() {
     // Wait for the user to respond to the prompt
     const { outcome } = await deferredPrompt.userChoice;
     
-    if (outcome === 'accepted') {
-      console.log('User accepted the install prompt');
-    } else {
-      console.log('User dismissed the install prompt');
-    }
     
     setDeferredPrompt(null);
     setShowInstallPrompt(false);
@@ -219,7 +213,6 @@ function AppContent() {
   const handleUserPreferenceSave = () => {
     hideUserPreference();
     // Optionally, you can add any additional logic here after user saves preferences
-    console.log('User preferences saved successfully');
   };
 
   // Determine whether the current path should be treated as a public (auth) page.

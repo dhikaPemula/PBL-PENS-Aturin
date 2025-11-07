@@ -13,24 +13,17 @@ import { isGoogleOAuthToken } from '../hooks/useGoogleCalendarBanner.js';
  */
 export async function processGoogleUsername(token) {
   try {
-    console.log('🔍 Processing Google username for token...');
     
     // Cek apakah ini token Google OAuth
     const isGoogleLogin = isGoogleOAuthToken(token);
     
     if (!isGoogleLogin) {
-      console.log('ℹ️ Not a Google OAuth token, skipping username processing');
       return false;
     }
-    
-    console.log('✅ Detected Google OAuth token');
+
     
     // Ambil profile user dari backend
     const profile = await getProfile();
-    console.log('📋 Retrieved user profile:', { 
-      name: profile?.name, 
-      length: profile?.name?.length 
-    });
     
     if (!profile || !profile.name) {
       console.warn('⚠️ No profile name found to process');
@@ -40,23 +33,14 @@ export async function processGoogleUsername(token) {
     // Format username sesuai batasan 20 karakter
     const originalName = profile.name;
     const trimmedName = formatGoogleUsername(originalName);
-    
-    console.log('📝 Username processing:', {
-      original: originalName,
-      originalLength: originalName.length,
-      trimmed: trimmedName,
-      trimmedLength: trimmedName.length,
-      needsUpdate: originalName !== trimmedName
-    });
+
     
     // Jika nama sudah sesuai, tidak perlu update
     if (originalName === trimmedName) {
-      console.log('✅ Username already within 20 characters, no update needed');
       return true;
     }
     
     // Update profile dengan nama yang sudah di-trim
-    console.log('🔄 Updating username in database...');
     
     const updateData = {
       name: trimmedName,
@@ -65,11 +49,6 @@ export async function processGoogleUsername(token) {
     
     const response = await editProfile(updateData);
     
-    console.log('✅ Username successfully updated:', {
-      from: originalName,
-      to: trimmedName,
-      response: response?.success || 'Updated'
-    });
     
     return true;
     

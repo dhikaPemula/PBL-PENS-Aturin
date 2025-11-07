@@ -80,7 +80,6 @@ const testCases = [
 
 // Test function
 export function runGoogleUsernameTests() {
-  console.log('🧪 Running Google Username Formatting Tests...\n');
   
   let passed = 0;
   let failed = 0;
@@ -90,35 +89,11 @@ export function runGoogleUsernameTests() {
       const result = formatGoogleUsername(testCase.input);
       const success = result === testCase.expected;
       
-      if (success) {
-        console.log(`✅ Test ${index + 1}: PASSED`);
-        console.log(`   Input: "${testCase.input}"`);
-        console.log(`   Expected: "${testCase.expected}"`);
-        console.log(`   Got: "${result}"`);
-        console.log(`   Description: ${testCase.description}\n`);
-        passed++;
-      } else {
-        console.log(`❌ Test ${index + 1}: FAILED`);
-        console.log(`   Input: "${testCase.input}"`);
-        console.log(`   Expected: "${testCase.expected}"`);
-        console.log(`   Got: "${result}"`);
-        console.log(`   Description: ${testCase.description}\n`);
-        failed++;
-      }
+
     } catch (error) {
-      console.log(`💥 Test ${index + 1}: ERROR`);
-      console.log(`   Input: "${testCase.input}"`);
-      console.log(`   Error: ${error.message}`);
-      console.log(`   Description: ${testCase.description}\n`);
       failed++;
     }
   });
-  
-  console.log(`📊 Test Results:`);
-  console.log(`   ✅ Passed: ${passed}`);
-  console.log(`   ❌ Failed: ${failed}`);
-  console.log(`   📋 Total: ${testCases.length}`);
-  console.log(`   📈 Success Rate: ${Math.round((passed / testCases.length) * 100)}%`);
   
   return {
     passed,
@@ -130,7 +105,6 @@ export function runGoogleUsernameTests() {
 
 // Test smart formatting
 export function testSmartFormatting() {
-  console.log('\n🧠 Testing Smart Formatting...\n');
   
   const smartTestCases = [
     {
@@ -147,17 +121,11 @@ export function testSmartFormatting() {
   
   smartTestCases.forEach((testCase, index) => {
     const result = smartFormatGoogleUsername(testCase.input);
-    console.log(`Test ${index + 1}:`);
-    console.log(`   Input: "${testCase.input}"`);
-    console.log(`   Result: "${result}" (${result.length} chars)`);
-    console.log(`   Expected: "${testCase.expected}"`);
-    console.log(`   Match: ${result === testCase.expected ? '✅' : '❌'}\n`);
   });
 }
 
 // Test dengan email fallback
 export function testWithEmail() {
-  console.log('\n📧 Testing with Email Fallback...\n');
   
   const emailTests = [
     {
@@ -174,11 +142,6 @@ export function testWithEmail() {
   
   emailTests.forEach((test, index) => {
     const result = generateUniqueUsername(test.name, test.email);
-    console.log(`Email Test ${index + 1}:`);
-    console.log(`   Name: "${test.name}"`);
-    console.log(`   Email: "${test.email}"`);
-    console.log(`   Result: "${result}" (${result.length} chars)`);
-    console.log(`   Description: ${test.description}\n`);
   });
 }
 
@@ -195,9 +158,4 @@ if (typeof window !== 'undefined') {
     }
   };
   
-  console.log('🔧 Test functions available:');
-  console.log('   window.testGoogleUsername.run() - Run basic tests');
-  console.log('   window.testGoogleUsername.smart() - Test smart formatting');
-  console.log('   window.testGoogleUsername.email() - Test email fallback');
-  console.log('   window.testGoogleUsername.all() - Run all tests');
 }

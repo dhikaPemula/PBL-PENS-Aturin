@@ -91,8 +91,6 @@ function Summary() {
         sort: filterParams.sort,
       });
       
-      console.log('Productivity Summary API Response:', result);
-      console.log('Productivity Summary Text:', result?.data?.productivity_summary);
       setProductivityData(result);
     } catch (err) {
       setProductivityError(err.message);
@@ -114,7 +112,6 @@ function Summary() {
         sort: filterParams.sort,
       });
       
-      console.log('Activity Recommendations API Response:', result);
       setRecommendationsData(result);
     } catch (err) {
       setRecommendationsError(err.message);
@@ -183,10 +180,7 @@ function Summary() {
       waktuSelesai: recommendation.activity_complete_time || '',
       kategori: recommendation.activity_category || 'Akademik',
     };
-    
-    console.log('Formatted recommendation data for CRUD:', formattedData);
-    console.log('Original recommendation:', recommendation);
-    
+        
     setSelectedRecommendation(formattedData);
     setShowActivityCrud(true);
   };
@@ -198,12 +192,10 @@ function Summary() {
 
   const handleActivityCrudSave = async (activityData) => {
     try {
-      console.log('Saving activity data:', activityData);
       
       // Call API to create new activity
       const response = await createActivity(activityData);
       
-      console.log('Activity created successfully:', response);
       
       // Show success toast
       showToast("Berhasil", "Aktivitas berhasil ditambahkan dari rekomendasi!", "success");
@@ -248,7 +240,6 @@ function Summary() {
       return dataPoint;
     });
 
-    console.log("Prepared data for recharts:", chartData);
     return chartData;
   };
 
@@ -377,16 +368,6 @@ function Summary() {
   const chartData = prepareChartData(summaryData);
 
   // Debug: log the data to check what we're receiving
-  console.log("Summary Data received:", summaryData);
-  console.log("Processed Chart Data (for react-charts):", chartData);
-  console.log(
-    "Color mapping for chart:",
-    chartData.map((dataset, index) => ({
-      category: dataset.label,
-      color: dataset.color,
-      index,
-    }))
-  );
 
   // Data kategori - ONLY use chart data for categories mapping
   const payload = summaryData?.data || summaryData || {};
@@ -419,11 +400,6 @@ function Summary() {
     .sort((a, b) => b.duration - a.duration);
 
   // Debug: log categories after initialization
-  console.log("Categories mapping (from CHART data only):", categories);
-  console.log("Chart data totals by category:", apiDataMap);
-  if (payload.summary) {
-    console.log("Summary data (NOT USED for visualization):", payload.summary);
-  }
 
   function formatDuration(minutesRaw) {
     if (!minutesRaw && minutesRaw !== 0) return "-";
@@ -468,7 +444,6 @@ function Summary() {
 
   const dateRangeLabel = getDateRangeLabel();
 
-  console.log("Dynamic date range label:", dateRangeLabel);
 
   // Loading state
   if (loading) {
@@ -780,7 +755,6 @@ function Summary() {
               </div>
             ) : productivityData?.data?.productivity_summary ? (
               <>
-                {console.log('Rendering productivity summary:', productivityData.data.productivity_summary)}
                 <div className={styles.productivitySummaryText}>
                   {(productivityData.data.productivity_summary || '').split('\n').map((line, index) => {
                     // Skip empty lines

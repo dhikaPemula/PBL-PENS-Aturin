@@ -36,7 +36,6 @@ function AddSection({ onAddTask, onTaskAdded }) {
     try {
       // Here you would typically call an API to save the task
       // For now, we'll just log it and call the callback
-      console.log('Saving task:', taskData);
       
       // Call the callback to refresh the task list
       if (onTaskAdded) {

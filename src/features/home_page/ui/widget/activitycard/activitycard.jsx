@@ -25,8 +25,6 @@ function ActivityCard({
   rawDate, // tambahkan rawDate jika ada
 }) {
   // Log untuk debug props
-  console.log("[ActivityCard] startTime:", startTime, "endTime:", endTime, "rawDate:", rawDate);
-
   // Fungsi untuk memformat waktu dari rawDate jika startTime dan endTime kosong
   function getDisplayTime() {
     if (startTime && endTime) return `${startTime} - ${endTime}`;

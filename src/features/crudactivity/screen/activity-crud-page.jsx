@@ -201,15 +201,9 @@ const ActivityCrudPage = ({ isOpen, onClose, onSave, activity, defaultDate }) =>
   useEffect(() => {
     if (activity && isOpen) {
       // Mode edit - isi form dengan data aktivitas
-      console.log('Original activity data for edit:', activity)
-      console.log('Original start time:', activity.waktuMulai)
-      console.log('Original end time:', activity.waktuSelesai)
       
       const formattedStartTime = formatTimeToHHMM(activity.waktuMulai || "")
       const formattedEndTime = formatTimeToHHMM(activity.waktuSelesai || "")
-      
-      console.log('Formatted start time:', formattedStartTime)
-      console.log('Formatted end time:', formattedEndTime)
       
       const normalizedData = {
         judul: activity.judul || "",
@@ -218,8 +212,6 @@ const ActivityCrudPage = ({ isOpen, onClose, onSave, activity, defaultDate }) =>
         waktuSelesai: formattedEndTime,
         kategori: normalizeCategory(activity.kategori) || "Akademik", // default Akademik jika kosong
       }
-      
-      console.log('Final normalized data for edit form:', normalizedData)
       setFormData(normalizedData)
     } else if (isOpen) {
       // Mode tambah - reset form dengan waktu default
@@ -357,7 +349,6 @@ const ActivityCrudPage = ({ isOpen, onClose, onSave, activity, defaultDate }) =>
           waktuMulai: formatTimeToHHMM(formData.waktuMulai),
           waktuSelesai: formatTimeToHHMM(formData.waktuSelesai),
         }
-        console.log('Data being sent to backend:', dataForBackend)
         await onSave(dataForBackend)
       } catch (error) {
         console.error('Error saving activity:', error)

@@ -62,15 +62,11 @@ const UserPreference = ({ isOpen, onClose, onSave }) => {
       setIsLoading(true);
       
       try {
-        const existingPreference = await userPreferenceAPI.getCurrentUserPreference();
-        console.log('� Transformed Data from API Service:', existingPreference);
-        
+        const existingPreference = await userPreferenceAPI.getCurrentUserPreference();        
         if (existingPreference) {
-          console.log('✅ Setting form data:', existingPreference);
           setFormData(existingPreference);
           setExistingPreferenceId(existingPreference.id);
         } else {
-          console.log('📭 No existing preference found, using default values');
         }
       } catch (error) {
         console.error('❌ Failed to load user preferences:', error);
@@ -85,16 +81,7 @@ const UserPreference = ({ isOpen, onClose, onSave }) => {
 
   // Debug formData changes
   useEffect(() => {
-    if (Object.keys(formData.categoryPriorities).length > 0) {
-      console.log('🔍 FormData State Updated - categoryPriorities:', formData.categoryPriorities);
-    }
-    if (formData.sleepPeriods.malam || formData.sleepPeriods.siang) {
-      console.log('🔍 FormData State Updated - sleepPeriods:', formData.sleepPeriods);
-      console.log('🔍 FormData State Updated - sleepTimes:', formData.sleepTimes);
-    }
-    if (Object.values(formData.focusPeriods).some(Boolean)) {
-      console.log('🔍 FormData State Updated - focusPeriods:', formData.focusPeriods);
-    }
+   
   }, [formData.categoryPriorities, formData.sleepPeriods, formData.sleepTimes, formData.focusPeriods]);
 
   // Frequency options - removed for case 3 (no longer used)
@@ -542,9 +529,7 @@ const UserPreference = ({ isOpen, onClose, onSave }) => {
   const saveUserPreference = async () => {   
     setIsLoading(true);
     
-    try {
-      console.log('💾 Saving Form Data:', formData);
-      
+    try {      
       if (existingPreferenceId) {
         const result = await userPreferenceAPI.updateUserPreference(existingPreferenceId, formData);
       } else {
@@ -560,7 +545,6 @@ const UserPreference = ({ isOpen, onClose, onSave }) => {
       onClose();
       
       // Show success message (you can add toast here later)
-      console.log('🎉 User preference saved successfully!');
       
     } catch (error) {
       console.error('❌ Failed to save user preferences:', error);

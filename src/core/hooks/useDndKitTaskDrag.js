@@ -9,7 +9,6 @@ export const useDndKitTaskDrag = (onToastSuccess) => {
     const { active, over } = event;
     
     if (!over) {
-      console.log('No drop target');
       return;
     }
 
@@ -25,16 +24,10 @@ export const useDndKitTaskDrag = (onToastSuccess) => {
     
     // Don't do anything if dropping on the same status
     if (taskData.task_status === targetStatus) {
-      console.log('Same status, no action needed');
       return;
     }
 
     try {
-      console.log('Updating task status:', {
-        task: taskData.task_title || taskData.title,
-        from: taskData.task_status,
-        to: targetStatus
-      });
 
       // Update task status via API
       await updateTask(taskData.slug, {

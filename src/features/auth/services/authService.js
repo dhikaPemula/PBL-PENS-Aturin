@@ -93,7 +93,6 @@ export const loginWithGoogle = async () => {
       
       // Unregister semua service worker
       await Promise.all(registrations.map(reg => reg.unregister()));
-      console.log('Service worker unregistered for OAuth');
       
       // Tunggu sebentar untuk ensure SW benar-benar unregistered
       await new Promise(resolve => setTimeout(resolve, 100));
