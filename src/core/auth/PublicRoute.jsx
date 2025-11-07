@@ -14,9 +14,9 @@ const PublicRoute = ({ children }) => {
     );
   }
 
-  // If user is authenticated, redirect to /home
+  // If user is authenticated, redirect to default protected route (/)
   if (isAuthenticated) {
-    return <Navigate to="/home" replace />;
+    return <Navigate to="/" replace />;
   }
 
   // Otherwise render children (public pages)

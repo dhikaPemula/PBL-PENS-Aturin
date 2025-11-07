@@ -127,7 +127,7 @@ function AppContent() {
   const [bannerHeight, setBannerHeight] = useState(0);
 
   const routeToIndex = {
-    "/home": 0,
+    "/": 0,
     "/task": 1,
     "/activity": 2,
   };
@@ -222,9 +222,12 @@ function AppContent() {
     console.log('User preferences saved successfully');
   };
 
+  // Determine whether the current path should be treated as a public (auth) page.
+  // Root `/` is public only when the user is NOT authenticated. When authenticated,
+  // `/` should be treated as the protected default (home).
   const isAuthPage =
-    location.pathname.startsWith("/auth") || 
-    location.pathname === "/" ||
+    location.pathname.startsWith("/auth") ||
+    (!isAuthenticated && location.pathname === "/") ||
     location.pathname === "/terms-and-conditions" ||
     location.pathname === "/privacy-policy";
 
@@ -313,7 +316,7 @@ function AppContent() {
               >
                 <div style={{ width: "33.333%", flexShrink: 0 }}>
                   <Routes>
-                    <Route path="/home" element={<HomePage />} />
+                    <Route path="/" element={<HomePage />} />
                   </Routes>
                 </div>
                 <div style={{ width: "33.333%", flexShrink: 0 }}>
@@ -332,9 +335,9 @@ function AppContent() {
                 NOTE: render redirect only when current location isn't one of the protected pages
                 to avoid this separate catch-all Routes from always matching and overriding
                 the inner /home,/task,/activity Routes. */}
-            {!(location.pathname === '/home' || location.pathname === '/task' || location.pathname === '/activity') && (
+            {!(location.pathname === '/' || location.pathname === '/task' || location.pathname === '/activity') && (
               <Routes>
-                <Route path="*" element={<Navigate to="/home" replace />} />
+                <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
             )}
           </DragDropContext>

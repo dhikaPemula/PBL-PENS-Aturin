@@ -370,7 +370,7 @@ function Header({ currentIndex: propCurrentIndex, setCurrentIndex: propSetCurren
                   setCurrentIndex(newIndex)
                   propSetCurrentIndex && propSetCurrentIndex(newIndex)
                   setShowMobileNav(false)
-                  navigate("/home")
+                  navigate("/")
                 }}
               >
                 <img
@@ -482,7 +482,7 @@ function Header({ currentIndex: propCurrentIndex, setCurrentIndex: propSetCurren
               const newIndex = 0
               setCurrentIndex(newIndex)
               propSetCurrentIndex && propSetCurrentIndex(newIndex)
-              navigate("/home")
+                  navigate("/")
             }}
           >
             <img
