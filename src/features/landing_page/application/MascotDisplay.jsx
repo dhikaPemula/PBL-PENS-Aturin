@@ -2,7 +2,7 @@ import * as motion from "motion/react-client";
 
 export default function MascotDisplay() {
   return (
-    <div className="relative w-full flex items-center justify-center py-8 sm:py-12 md:py-16">
+    <div className="relative w-full flex items-center justify-center py-8 sm:py-12 md:py-16 z-0">
       {/* Container for positioning mascots */}
       <div className="relative w-full max-w-4xl h-64 sm:h-80 md:h-96 lg:h-[450px]">
         {/* MascotTime - Positioned on the right side */}
