@@ -11,7 +11,6 @@ import mockupCard5 from "../../../../public/assets/landing_page/special_feature/
 import mockupCard6 from "../../../../public/assets/landing_page/special_feature/mockupKanbanBoard.webp";
 import mockupCard7 from "../../../../public/assets/landing_page/special_feature/mockupRingkasanProduktivitas.png";
 import Underline from "../../../../public/assets/landing_page/underline.svg";
-import LeftArrow from "../../../../public/assets/landing_page/special_feature/leftArrow.webp";
 import RightArrow from "../../../../public/assets/landing_page/special_feature/rightArrow.webp";
 import MobileIcon from "../../../../public/assets/landing_page/special_feature/MobileIcon.svg";
 import WebIcon from "../../../../public/assets/landing_page/special_feature/WebAppIcon.svg";
@@ -217,13 +216,13 @@ function SpecialFeatureSection() {
         <div className="w-full flex flex-col items-center justify-center mb-6 sm:mb-8">
           <div className="relative max-w-4xl mx-auto">
             <img
-              src={RightArrow}
+              src="/assets/landing_page/special_feature/rightArrow.png"
               alt="Right Arrow"
               className="absolute -right-18 sm:-right-16 md:-right-36 top-1/2 -translate-y-1/2 w-20 h-20 sm:w-22 sm:h-22 md:w-36 md:h-36 object-contain -rotate-90"
             />
 
             <img
-              src={LeftArrow}
+              src="/assets/landing_page/special_feature/leftArrow.png"
               alt="Left Arrow"
               className="absolute -left-18 sm:-left-16 md:-left-36 top-1/2 -translate-y-1/2 w-20 h-20 sm:w-22 sm:h-22 md:w-36 md:h-36 object-contain -rotate-90"
             />
