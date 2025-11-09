@@ -1,5 +1,6 @@
 import { MockupSummaryIphone } from "../lib/mockup.jsx";
 import TextType from "../lib/TextType.jsx";
+import * as motion from "motion/react-client";
 
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -36,26 +37,114 @@ function HeroSection() {
         {" "}
         {/* ==== TEXT CONTENT ==== */}
         <div className="relative z-10 px-4">
+          {/* Background Kanban
+          <img
+            className="hidden sm:block absolute -top-8 -right-10 w-[170px] sm:w-[210px] md:w-[250px] transition-all duration-300 hover:scale-105 cursor-pointer z-5"
+            src="/assets/landing_page/hero_section/Ic_background_kanban.png"
+            alt="Background Kanban"
+            style={{
+              animation: 'float3 5s ease-in-out infinite 2s'
+            }}
+          />
+          
+          {/* Board Kanban - On top of background */}
+          {/* <img
+            className="hidden sm:block absolute top-2 -right-4 w-[120px] sm:w-[140px] md:w-[160px] transition-all duration-300 hover:scale-105 cursor-pointer z-20 transform rotate-12"
+            src="/assets/landing_page/hero_section/ic_board_kanban.png"
+            alt="Board Kanban"
+            style={{
+              animation: 'float4 4s ease-in-out infinite 1.5s'
+            }}
+          /> */}
+          
           <div className="font-bold text-2xl sm:text-3xl md:text-4xl lg:text-5xl xl:text-6xl flex-col mb-6 sm:mb-8 text-center">
-            <div className="flex items-end justify-center gap-2">
-              <span className="text-blue-500">Waktumu</span>
-              <img
+            <div className="flex items-end justify-center gap-2 relative overflow-visible py-4">
+              {/* Mobile version - simple fade in */}
+              <motion.span 
+                className="text-blue-500 sm:hidden"
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, ease: "easeOut" }}
+              >
+                Waktumu
+              </motion.span>
+              
+              {/* Desktop version - with movement animation */}
+              <motion.span 
+                className="text-blue-500 hidden sm:inline"
+                initial={{ x: 0 }}
+                animate={{ x: [0, -80, 0] }}
+                transition={{
+                  duration: 1.5,
+                  times: [0, 0.6, 1],
+                  ease: "easeInOut"
+                }}
+              >
+                Waktumu
+              </motion.span>
+              
+              <motion.img
                 src="/assets/landing_page/hero_section/mascot.png"
                 alt="Mascot"
                 className="hidden sm:block w-10 sm:w-12 md:w-16 lg:w-20 xl:w-24"
+                initial={{ scale: 0, y: 0 }}
+                animate={{ 
+                  scale: [0, 0, 1.15, 1],
+                  y: [0, 0, 8, 0]
+                }}
+                transition={{
+                  duration: 1.5,
+                  times: [0, 0.4, 0.7, 1],
+                  ease: "easeOut"
+                }}
               />
-              <span>Diaturin</span>
+              
+              {/* Mobile version - simple fade in */}
+              <motion.span
+                className="sm:hidden"
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, ease: "easeOut", delay: 0.2 }}
+              >
+                Diaturin
+              </motion.span>
+              
+              {/* Desktop version - with movement animation */}
+              <motion.span
+                className="hidden sm:inline"
+                initial={{ x: 0 }}
+                animate={{ x: [0, 80, 0] }}
+                transition={{
+                  duration: 1.5,
+                  times: [0, 0.6, 1],
+                  ease: "easeInOut"
+                }}
+              >
+                Diaturin
+              </motion.span>
             </div>
-            <div className="mt-2 relative inline-block">
+            <motion.div 
+              className="mt-2 relative inline-block"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 1.6 }}
+            >
               Hidupmu <span className="text-yellow-500 relative">
                 Dibalikin
-                <img
+                <motion.img
                   src="/assets/landing_page/underline.svg"
                   alt="Underline"
                   className="absolute left-0 right-0 w-full"
+                  initial={{ scaleX: 0, originX: 0 }}
+                  animate={{ scaleX: 1 }}
+                  transition={{ 
+                    duration: 0.8, 
+                    delay: 2.2,
+                    ease: "easeInOut" 
+                  }}
                 />
               </span>
-            </div>
+            </motion.div>
           </div>
 
           <p className="text-gray-600 text-sm sm:text-base md:text-lg mb-6 sm:mb-8 max-w-2xl mx-auto px-4 text-center">
@@ -78,29 +167,74 @@ function HeroSection() {
           </div>
         </div>
         {/* ==== MOCKUP ICONS - Hidden on mobile, visible on desktop ==== */}
-        <div className="hidden sm:block relative w-full overflow-hidden -mt-20 md:-mt-24 lg:-mt-28 left-6 z-10">
-          <div className="relative w-fit">
+        <div className="hidden sm:block relative w-full h-40 sm:h-48 md:h-56 overflow-hidden -mt-20 md:-mt-24 lg:-mt-28 left-6 z-10">
+          <div className="absolute bottom-0 left-0 w-fit">
             {/* Arsip sebagai background */}
             <img
-              className="w-[200px] sm:w-[300px] mx-auto"
+              className="w-[200px] sm:w-[300px] relative top-8 sm:top-12 animate-pulse"
               src="/assets/landing_page/hero_section/ArsipIcon.png"
               alt="Arsip"
             />
 
-            {/* TaskCard di atas Arsip */}
+            {/* TaskCard di atas Arsip - positioned from bottom */}
             <img
-              className="absolute top-14 left-8 transform w-[250px] sm:w-[300px] transition-all duration-300 hover:scale-110 hover:z-20 hover:-translate-y-2 cursor-pointer"
+              className="absolute bottom-20 left-8 transform w-[250px] sm:w-[300px] transition-all duration-300 hover:scale-110 hover:z-20 hover:-translate-y-2 cursor-pointer animate-bounce"
               src="/assets/landing_page/hero_section/TaskCardBadge.png"
               alt="Task Card"
+              style={{
+                animation: 'float1 3s ease-in-out infinite'
+              }}
             />
 
             <img
-              className="absolute top-32 left-9 transform w-[250px] sm:w-[300px] transition-all duration-300 hover:scale-110 hover:z-20 hover:-translate-y-2 cursor-pointer"
+              className="absolute bottom-1 left-9 transform w-[250px] sm:w-[300px] transition-all duration-300 hover:scale-110 hover:z-20 hover:-translate-y-2 cursor-pointer"
               src="/assets/landing_page/hero_section/TaskCardBadge2.png"
               alt="Task Card"
+              style={{
+                animation: 'float2 4s ease-in-out infinite 1s'
+              }}
             />
           </div>
         </div>
+
+        {/* Custom CSS for floating animation */}
+        <style jsx>{`
+          @keyframes float1 {
+            0%, 100% {
+              transform: translateY(0px);
+            }
+            50% {
+              transform: translateY(-8px);
+            }
+          }
+
+          @keyframes float2 {
+            0%, 100% {
+              transform: translateY(0px);
+            }
+            50% {
+              transform: translateY(-12px);
+            }
+          }
+
+          @keyframes float3 {
+            0%, 100% {
+              transform: translateY(0px) rotate(12deg);
+            }
+            50% {
+              transform: translateY(-10px) rotate(12deg);
+            }
+          }
+
+          @keyframes float4 {
+            0%, 100% {
+              transform: translateY(0px) rotate(12deg);
+            }
+            50% {
+              transform: translateY(-8px) rotate(12deg);
+            }
+          }
+        `}</style>
       </div>
     </section>
   );

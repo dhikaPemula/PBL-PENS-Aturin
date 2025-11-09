@@ -39,13 +39,13 @@ export default function FAQSection() {
         <div className="text-center mb-8 sm:mb-10 md:mb-12">
           <motion.div
             className="relative inline-block mb-4 sm:mb-6"
-            initial={{ scale: 0, rotate: -180 }}
-            whileInView={{ scale: 1, rotate: 0 }}
-            transition={{ 
+            initial={{ opacity: 0, y: 50, scale: 0.8 }}
+            whileInView={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{
               type: "spring",
-              stiffness: 260,
-              damping: 20,
-              delay: 0.1
+              stiffness: 200,
+              damping: 25,
+              delay: 0.1,
             }}
             viewport={{ once: true }}
           >

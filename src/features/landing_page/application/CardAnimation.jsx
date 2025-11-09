@@ -25,6 +25,45 @@ export function Card({ cardImage, hueA, hueB, i, isMobile = false, isWebApp = fa
   // Scale mockup untuk webapp (lebih besar tanpa mengubah card size)
   const mockupScale = isWebApp ? 1.3 : 1;
 
+  // Variants yang berbeda untuk mobile dan web app
+  const getCardVariants = () => {
+    if (isWebApp) {
+      return {
+        offscreen: {
+          y: 200,
+          x: 0,
+        },
+        onscreen: {
+          y: 50,
+          x: 15, // Geser ke kanan untuk web app
+          rotate: 0, // Web app tidak rotate
+          transition: {
+            type: "spring",
+            bounce: 0.4,
+            duration: 0.8,
+          },
+        },
+      };
+    } else {
+      return {
+        offscreen: {
+          y: 200,
+          x: 0,
+        },
+        onscreen: {
+          y: 50,
+          x: 20, // Geser sedikit ke kanan untuk mobile app
+          rotate: -10, // Mobile app tetap rotate
+          transition: {
+            type: "spring",
+            bounce: 0.4,
+            duration: 0.8,
+          },
+        },
+      };
+    }
+  };
+
   // Wrapper untuk clip bottom saja
   const clipWrapperStyle = {
     position: "relative",
@@ -62,7 +101,7 @@ export function Card({ cardImage, hueA, hueB, i, isMobile = false, isWebApp = fa
             width: cardSize.width,
             height: cardSize.height,
           }} 
-          variants={cardVariants} 
+          variants={getCardVariants()} 
           className="card"
         >
           <img
@@ -82,20 +121,7 @@ export function Card({ cardImage, hueA, hueB, i, isMobile = false, isWebApp = fa
   );
 }
 
-const cardVariants = {
-  offscreen: {
-    y: 200,
-  },
-  onscreen: {
-    y: 50,
-    rotate: -10,
-    transition: {
-      type: "spring",
-      bounce: 0.4,
-      duration: 0.8,
-    },
-  },
-};
+
 
 // =================== Styles ===================
 
