@@ -4,6 +4,7 @@ import { Card } from "./CardAnimation.jsx";
 
 function SpecialFeatureSection() {
   const [activeCard, setActiveCard] = useState(0);
+  const [activeTab, setActiveTab] = useState("mobile");
   const sectionRefs = useRef([]);
 
   useEffect(() => {
@@ -31,6 +32,11 @@ function SpecialFeatureSection() {
 
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
+
+
+  useEffect(() => {
+    setActiveCard(0);
+  }, [activeTab]);
 
   // Mobile App Features
   const mobileFeatures = [
@@ -104,7 +110,63 @@ function SpecialFeatureSection() {
     },
   ];
 
+  const webFeatures = [
+    {
+      subtitle: "Saran Tepat, Tanpa Mikir",
+      title: "Rekomendasi Pintar",
+      description: (
+        <>
+          Dapatkan rekomendasi aktivitas yang benar-benar relevan buat kamu.{" "}
+          <span style={{ color: "#5263F3" }}>
+            Fitur ini bantu kamu ngasih saran apa yang penting buat dilakuin
+          </span>{" "}
+          — biar produktivitas tetap maksimal dan waktu nggak terbuang sia-sia.
+        </>
+      ),
+      mockup: "/assets/landing_page/special_feature/web_mockup_recomendation.png",
+      hueA: "#5263F3",
+      hueB: "#7F94FA",
+    },
+    {
+      subtitle: "Atur Tugas, Cukup Geser Saja",
+      title: "Kanban Pintar",
+      description: (
+        <>
+          Tampilan kanban Aturin bantu kamu lihat semua progres tugas dalam satu pandangan.{" "}
+          <span style={{ color: "#FFAB20" }}>
+            Drag & drop buat ubah status, tandai yang udah kelar,
+          </span>{" "}
+          dan jaga produktivitas tetap lancar tanpa stres.
+        </>
+      ),
+      mockup: "/assets/landing_page/special_feature/web_mockup_kanban.png",
+      hueA: "#FFAB20",
+      hueB: "#FFB347",
+    },
+    {
+      subtitle: "Tambah Tugas Sekejap Saja",
+      title: "Ringkasan Produktivitas",
+      description: (
+        <>
+          Nikmati tampilan ringkas yang{" "}
+          <span style={{ color: "#5263F3" }}>
+            nunjukin seberapa produktif kamu setiap hari.
+          </span>{" "}
+          Semua pencapaian tersusun rapi per kategori, lengkap dengan gambaran distribusi waktu tentang apa yang sudah lalui dan bagian mana yang masih bisa ditingkatkan. Biar kamu terus berkembang tanpa merasa bingung.
+        </>
+      ),
+      mockup: "/assets/landing_page/special_feature/web_mockup_summary_productivity.png",
+      hueA: "#5263F3",
+      hueB: "#7F94FA",
+    },
+  ];
 
+  // Get current features based on active tab
+  const currentFeatures = activeTab === "mobile" ? mobileFeatures : webFeatures;
+
+  // Debug logging
+  console.log("Current activeTab:", activeTab);
+  console.log("Current features length:", currentFeatures.length);
 
   return (
     <>
@@ -121,7 +183,7 @@ function SpecialFeatureSection() {
             className="relative inline-block mb-4 sm:mb-6"
             initial={{ scale: 0, rotate: -180 }}
             whileInView={{ scale: 1, rotate: 0 }}
-            transition={{ 
+            transition={{
               type: "spring",
               stiffness: 260,
               damping: 20,
@@ -187,14 +249,95 @@ function SpecialFeatureSection() {
             </h1>
           </div>
         </div>
+
+        {/* Filter Tabs */}
+        <div className="w-fit max-w-md sm:max-w-lg mx-auto mb-8 sm:mb-12 relative z-5">
+          <div className="flex rounded-full  " style={{ backgroundColor: '#F1F5F9', borderColor: '#7C758A' }}>
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab("mobile");
+                console.log("Mobile tab clicked - activeTab:", "mobile");
+              }}
+              className={`px-3 sm:px-6 py-2 sm:py-3 rounded-full text-sm sm:text-base font-semibold transition-all duration-300 flex items-center justify-center gap-1.5 sm:gap-2 focus:outline-none focus:ring-0 whitespace-nowrap ${activeTab === "mobile"
+                  ? "bg-blue-500 text-white"
+                  : "hover:bg-gray-50"
+                }`}
+              style={{
+                color: activeTab === "mobile" ? "white" : "#7C758A",
+                outline: "none",
+                boxShadow: "none",
+                border: "none"
+              }}
+            >
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                style={{ outline: "none" }}
+              >
+                <path
+                  d="M7 2C6.44772 2 6 2.44772 6 3V21C6 21.5523 6.44772 22 7 22H17C17.5523 22 18 21.5523 18 21V3C18 2.44772 17.5523 2 17 2H7ZM8 4H16V18H8V4ZM10 19.5C10 19.2239 10.2239 19 10.5 19H13.5C13.7761 19 14 19.2239 14 19.5C14 19.7761 13.7761 20 13.5 20H10.5C10.2239 20 10 19.7761 10 19.5Z"
+                  fill={activeTab === "mobile" ? "white" : "#7C758A"}
+                  stroke="none"
+                />
+              </svg>
+              <span className="hidden sm:inline">Mobile App</span>
+              <span className="sm:hidden">Mobile</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab("web");
+                console.log("Web tab clicked - activeTab:", "web");
+              }}
+              className={`px-3 sm:px-6 py-2 sm:py-3 rounded-full text-sm sm:text-base font-semibold transition-all duration-300 flex items-center justify-center gap-1.5 sm:gap-2 focus:outline-none focus:ring-0 whitespace-nowrap ${activeTab === "web"
+                  ? "bg-blue-500 text-white"
+                  : "hover:bg-gray-50"
+                }`}
+              style={{
+                color: activeTab === "web" ? "white" : "#7C758A",
+                outline: "none",
+                boxShadow: "none",
+                border: "none"
+              }}
+            >
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                style={{ outline: "none" }}
+              >
+                <path
+                  d="M4 6C4 4.89543 4.89543 4 6 4H18C19.1046 4 20 4.89543 20 6V16C20 17.1046 19.1046 18 18 18H14V19H16C16.5523 19 17 19.4477 17 20C17 20.5523 16.5523 21 16 21H8C7.44772 21 7 20.5523 7 20C7 19.4477 7.44772 19 8 19H10V18H6C4.89543 18 4 17.1046 4 16V6ZM6 6V16H18V6H6Z"
+                  fill={activeTab === "web" ? "white" : "#7C758A"}
+                  stroke="none"
+                />
+              </svg>
+              <span className="hidden sm:inline">Web App</span>
+              <span className="sm:hidden">Web</span>
+            </button>
+          </div>
+        </div>
+
         <div className="max-w-[1400px] mx-auto px-6 lg:px-12">
           {/* Desktop Layout - Sticky Card */}
           <div className="hidden lg:grid lg:grid-cols-2 lg:gap-12">
             {/* Left Side - Scrollable Text */}
-            <div className="space-y-4">
-              {mobileFeatures.map((feature, index) => (
+            <motion.div
+              key={activeTab}
+              className="space-y-4"
+              initial={{ opacity: 0, x: -50 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.5 }}
+            >
+              {currentFeatures.map((feature, index) => (
                 <div
-                  key={index}
+                  key={`${activeTab}-${index}`}
                   ref={(el) => (sectionRefs.current[index] = el)}
                   className="min-h-screen flex flex-col justify-center py-4"
                 >
@@ -219,31 +362,41 @@ function SpecialFeatureSection() {
                   </motion.div>
                 </div>
               ))}
-            </div>
+            </motion.div>
 
             {/* Right Side - Sticky Card */}
             <div className="relative">
               <div className="sticky top-20 h-screen flex items-center justify-center overflow-visible py-16">
-                {/* Card with key prop to force re-render when activeCard changes */}
-                <div
-                  key={activeCard}
+                {/* Card with key prop to force re-render when activeCard or activeTab changes */}
+                <motion.div
+                  key={`${activeTab}-${activeCard}`}
                   style={{ marginTop: "-150px" }}
+                  initial={{ opacity: 0, scale: 0.8 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ duration: 0.5 }}
                 >
                   <Card
-                    cardImage={mobileFeatures[activeCard].mockup}
-                    hueA={mobileFeatures[activeCard].hueA}
-                    hueB={mobileFeatures[activeCard].hueB}
+                    cardImage={currentFeatures[activeCard].mockup}
+                    hueA={currentFeatures[activeCard].hueA}
+                    hueB={currentFeatures[activeCard].hueB}
                     i={activeCard}
+                    isWebApp={activeTab === "web"}
                   />
-                </div>
+                </motion.div>
               </div>
             </div>
           </div>
 
           {/* Mobile Layout - Normal Scroll */}
-          <div className="lg:hidden space-y-8 mt-8">
-            {mobileFeatures.map((feature, index) => (
-              <div key={index} className="mb-12">
+          <motion.div
+            key={activeTab}
+            className="lg:hidden space-y-8 mt-8"
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+          >
+            {currentFeatures.map((feature, index) => (
+              <div key={`${activeTab}-mobile-${index}`} className="mb-12">
                 <motion.div
                   initial={{ opacity: 0, y: 50 }}
                   whileInView={{ opacity: 1, y: 0 }}
@@ -271,12 +424,13 @@ function SpecialFeatureSection() {
                       hueB={feature.hueB}
                       i={index}
                       isMobile={true}
+                      isWebApp={activeTab === "web"}
                     />
                   </div>
                 </motion.div>
               </div>
             ))}
-          </div>
+          </motion.div>
         </div>
       </section>
     </>

@@ -11,7 +11,7 @@ export default function ScrollTriggered() {
 }
 
 // Export Card component untuk digunakan di component lain
-export function Card({ cardImage, hueA, hueB, i, isMobile = false }) {
+export function Card({ cardImage, hueA, hueB, i, isMobile = false, isWebApp = false }) {
   const background = `linear-gradient(306deg, ${hueA}, ${hueB})`;
   
   // Ukuran card: Mobile portrait kecil (250x350) atau Desktop portrait (450x600)
@@ -21,6 +21,9 @@ export function Card({ cardImage, hueA, hueB, i, isMobile = false }) {
   
   const splashScale = isMobile ? 1 : 1.5; // Scale splash
   const splashTop = isMobile ? 60 : 150; // Posisi splash
+
+  // Scale mockup untuk webapp (lebih besar tanpa mengubah card size)
+  const mockupScale = isWebApp ? 1.3 : 1;
 
   // Wrapper untuk clip bottom saja
   const clipWrapperStyle = {
@@ -69,6 +72,8 @@ export function Card({ cardImage, hueA, hueB, i, isMobile = false }) {
               width: "100%",
               height: "100%",
               objectFit: "contain",
+              transform: `scale(${mockupScale})`,
+              transformOrigin: "center center",
             }}
           />
         </motion.div>
