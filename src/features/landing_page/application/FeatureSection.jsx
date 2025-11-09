@@ -87,7 +87,7 @@ function FeatureSection() {
         </div>
 
         <MascotDisplay />
-        <p className="sm:text-base px-4 text-2xl font-medium">
+        <p className="sm:text-base px-4 text-sm md:text-xl font-medium">
           <span className="text-blue-500">Aturin</span> Scheduler App yang hadir
           sebagai asisten setia yang bantu kamu mengelola tugas, menata jadwal,{" "}
           <span className="hidden sm:inline">

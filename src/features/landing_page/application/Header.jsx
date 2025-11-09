@@ -46,9 +46,12 @@ function Header() {
       <header
         className={`${
           isScrolled ? "fixed top-0 left-0 right-0 z-[9999]" : "relative z-20"
-        } font-poppins md:flex items-center justify-between px-6 py-4 lg:max-w-[1400px] my-4 mx-4 lg:mx-auto rounded-4xl bg-white backdrop-blur-sm transition-all duration-300 ${
-          isScrolled ? "border-2 border-blue-500 shadow-lg" : "border-2 border-transparent"
+        } font-poppins md:flex items-center justify-between px-6 py-4 lg:max-w-[1400px] my-4 mx-4 lg:mx-auto rounded-4xl bg-white backdrop-blur-sm border-2 ${
+          isScrolled ? "border-blue-500 shadow-lg" : "border-transparent"
         }`}
+        style={{
+          transition: 'all 0.3s ease-in-out, border-color 0.3s ease-in-out'
+        }}
       >
         <div className={`flex items-center justify-between space-x-2`}>
           <span className="flex justify-between items-center font-family-poppins text-3xl font-semibold text-blue-500">

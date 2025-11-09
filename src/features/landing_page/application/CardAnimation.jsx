@@ -51,7 +51,7 @@ export function Card({ cardImage, hueA, hueB, i, isMobile = false, isWebApp = fa
           x: 0,
         },
         onscreen: {
-          y: 50,
+          y: 90,
           x: 20, // Geser sedikit ke kanan untuk mobile app
           rotate: -10, // Mobile app tetap rotate
           transition: {

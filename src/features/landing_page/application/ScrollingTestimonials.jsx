@@ -1,6 +1,6 @@
 import React from "react";
 
-const TestimonialCard = ({ text, name, position, company, direction }) => (
+const TestimonialCard = ({ text, name, position, company, avatar }) => (
   <div className="bg-blue-500 text-white p-6 rounded-2xl mb-4">
     <div className="flex items-center mb-4">
       {[...Array(5)].map((_, i) => (
@@ -15,11 +15,11 @@ const TestimonialCard = ({ text, name, position, company, direction }) => (
     </div>
     <p className="text-sm mb-4 leading-relaxed">{text}</p>
     <div className="flex items-center">
-      <div className="w-10 h-10 bg-white bg-opacity-20 rounded-full flex items-center justify-center mr-3">
-        <span className="text-white font-semibold text-sm">
-          {name.charAt(0)}
-        </span>
-      </div>
+      <img 
+        src={avatar} 
+        alt={`${name} profile`}
+        className="w-10 h-10 rounded-full object-cover mr-3 border-2 border-white shadow-md"
+      />
       <div>
         <p className="font-semibold text-sm">{name}</p>
         <p className="text-xs opacity-80">
@@ -37,24 +37,28 @@ const ScrollingTestimonials = () => {
       name: "Rani",
       position: "Mahasiswa",
       company: "Teknik Informatika",
+      avatar: "/assets/avatars/profile1.jpg",
     },
     {
       text: "Tampilan Aturin rapi dan gampang dipahami. Cocok banget buat orang yang sibuk tapi pengin tetap produktif.",
       name: "Saif",
       position: "Mahasiswa",
       company: "Teknik Informatika",
+      avatar: "/assets/avatars/profile2.jpg",
     },
     {
       text: "Fitur alarm custom-nya keren banget! Aku bisa pilih lagu favorit buat pengingat, jadi semangat tiap kali waktunya mulai belajar.",
       name: "Rara",
       position: "Mahasiswa",
       company: "Teknik Informatika",
+      avatar: "/assets/avatars/profile3.jpg",
     },
     {
       text: "Widget-nya super praktis! Aku bisa lihat jadwal hari ini langsung dari home screen tanpa buka aplikasi.",
       name: "Indah",
       position: "Mahasiswa",
       company: "Teknik Informatika",
+      avatar: "/assets/avatars/profile4.jpg",
     },
   ];
 
@@ -75,6 +79,7 @@ const ScrollingTestimonials = () => {
                   name={testimonial.name}
                   position={testimonial.position}
                   company={testimonial.company}
+                  avatar={testimonial.avatar}
                 />
               ))}
             </div>
@@ -90,6 +95,7 @@ const ScrollingTestimonials = () => {
                   name={testimonial.name}
                   position={testimonial.position}
                   company={testimonial.company}
+                  avatar={testimonial.avatar}
                 />
               ))}
             </div>

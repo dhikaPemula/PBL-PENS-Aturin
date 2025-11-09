@@ -9,7 +9,7 @@
   z-index: 50;
   background: #fff;
   box-sizing: border-box;
-  transition: top 0.3s ease-in-out;
+  transition: top 0.3s ease-in-out, border 0.3s ease-in-out, box-shadow 0.3s ease-in-out, border-radius 0.3s ease-in-out;
 }
 
 .leftSection {

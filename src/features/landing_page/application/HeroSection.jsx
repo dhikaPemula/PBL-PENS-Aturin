@@ -152,9 +152,9 @@ function HeroSection() {
             menata jadwal, dan menjaga ritme hidup tetap seimbang.
           </p>
 
-          <div className="flex justify-center items-center">
+          <div className="flex justify-center items-center relative z-20 pointer-events-none lg:mb-20">
             <button
-              className={`bg-blue-700 border-blue-700 border-1 rounded-xl ${
+              className={`bg-blue-700 border-blue-700 border-1 rounded-xl pointer-events-auto ${
                 isClicked ? "pb-0 mt-1" : "pb-1 mt-0"
               }`}
               onClick={handleClick}
@@ -167,18 +167,18 @@ function HeroSection() {
           </div>
         </div>
         {/* ==== MOCKUP ICONS - Hidden on mobile, visible on desktop ==== */}
-        <div className="hidden sm:block relative w-full h-40 sm:h-48 md:h-56 overflow-hidden -mt-20 md:-mt-24 lg:-mt-28 left-6 z-10">
-          <div className="absolute bottom-0 left-0 w-fit">
+        <div className="hidden sm:block absolute bottom-0 left-0 w-full h-40 sm:h-48 md:h-56 overflow-visible pointer-events-none z-30">
+          <div className="absolute bottom-0 left-6 w-fit pointer-events-none">
             {/* Arsip sebagai background */}
             <img
-              className="w-[200px] sm:w-[300px] relative top-8 sm:top-12 animate-pulse"
+              className="w-[200px] sm:w-[300px] relative top-8 sm:top-12 animate-pulse pointer-events-none"
               src="/assets/landing_page/hero_section/ArsipIcon.png"
               alt="Arsip"
             />
 
             {/* TaskCard di atas Arsip - positioned from bottom */}
             <img
-              className="absolute bottom-20 left-8 transform w-[250px] sm:w-[300px] transition-all duration-300 hover:scale-110 hover:z-20 hover:-translate-y-2 cursor-pointer animate-bounce"
+              className="absolute bottom-20 left-8 transform w-[250px] sm:w-[300px] transition-all duration-300 hover:scale-110 hover:-translate-y-2 cursor-pointer pointer-events-auto"
               src="/assets/landing_page/hero_section/TaskCardBadge.png"
               alt="Task Card"
               style={{
@@ -187,7 +187,7 @@ function HeroSection() {
             />
 
             <img
-              className="absolute bottom-1 left-9 transform w-[250px] sm:w-[300px] transition-all duration-300 hover:scale-110 hover:z-20 hover:-translate-y-2 cursor-pointer"
+              className="absolute bottom-1 left-9 transform w-[250px] sm:w-[300px] transition-all duration-300 hover:scale-110 hover:-translate-y-2 cursor-pointer pointer-events-auto"
               src="/assets/landing_page/hero_section/TaskCardBadge2.png"
               alt="Task Card"
               style={{
