@@ -155,7 +155,7 @@ function SpecialFeatureSection() {
           Semua pencapaian tersusun rapi per kategori, lengkap dengan gambaran distribusi waktu tentang apa yang sudah lalui dan bagian mana yang masih bisa ditingkatkan. Biar kamu terus berkembang tanpa merasa bingung.
         </>
       ),
-      mockup: "/assets/landing_page/special_feature/web_mockup_summary_productivity.svg==",
+      mockup: "/assets/landing_page/special_feature/web_mockup_summary_productivity.svg",
       hueA: "#5263F3",
       hueB: "#7F94FA",
     },
