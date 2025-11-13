@@ -178,7 +178,7 @@ function HeroSection() {
 
             {/* TaskCard di atas Arsip - positioned from bottom */}
             <img
-              className="absolute bottom-16 sm:bottom-20 md:bottom-20 lg:bottom-20 left-6 sm:left-8 transform w-[200px] sm:w-[250px] md:w-[260px] lg:w-[300px] transition-all duration-300 hover:scale-110 hover:-translate-y-2 cursor-pointer pointer-events-auto"
+              className="absolute bottom-12 sm:bottom-20 md:bottom-14 lg:bottom-20 left-6 sm:left-8 transform w-[200px] sm:w-[250px] md:w-[260px] lg:w-[300px] transition-all duration-300 hover:scale-110 hover:-translate-y-2 cursor-pointer pointer-events-auto"
               src="/assets/landing_page/hero_section/TaskCardBadge.png"
               alt="Task Card"
               loading="eager"
