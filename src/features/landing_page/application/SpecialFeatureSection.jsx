@@ -123,7 +123,7 @@ function SpecialFeatureSection() {
           — biar produktivitas tetap maksimal dan waktu nggak terbuang sia-sia.
         </>
       ),
-      mockup: "/assets/landing_page/special_feature/web_mockup_recomendation.png",
+      mockup: "/assets/landing_page/special_feature/web_mockup_recomendation.svg",
       hueA: "#5263F3",
       hueB: "#7F94FA",
     },
@@ -139,7 +139,7 @@ function SpecialFeatureSection() {
           dan jaga produktivitas tetap lancar tanpa stres.
         </>
       ),
-      mockup: "/assets/landing_page/special_feature/web_mockup_kanban.png",
+      mockup: "/assets/landing_page/special_feature/web_mockup_kanban.svg",
       hueA: "#FFAB20",
       hueB: "#FFB347",
     },
@@ -155,7 +155,7 @@ function SpecialFeatureSection() {
           Semua pencapaian tersusun rapi per kategori, lengkap dengan gambaran distribusi waktu tentang apa yang sudah lalui dan bagian mana yang masih bisa ditingkatkan. Biar kamu terus berkembang tanpa merasa bingung.
         </>
       ),
-      mockup: "/assets/landing_page/special_feature/web_mockup_summary_productivity.png",
+      mockup: "/assets/landing_page/special_feature/web_mockup_summary_productivity.svg==",
       hueA: "#5263F3",
       hueB: "#7F94FA",
     },

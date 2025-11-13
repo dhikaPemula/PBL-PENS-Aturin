@@ -113,58 +113,70 @@ function Header() {
         </nav>
 
         {/* Mobile Menu */}
-        {isMobileMenu && (
-          <div className=" left-0 top-full w-full flex flex-col z-50 py-4 text-center space-y-2 md:hidden">
-            <a
-              href="#beranda"
-              className="px-6 py-2 font-family-poppins hover:text-gray-600"
-            >
-              Beranda
-            </a>
-            <a
-              href="#tentang"
-              className="px-6 py-2 font-family-poppins hover:text-gray-600"
-            >
-              Tentang
-            </a>
-            <a
-              href="#fitur"
-              className="px-6 py-2 font-family-poppins hover:text-gray-600"
-            >
-              Fitur
-            </a>
-            <a
-              href="#ulasan"
-              className="px-6 py-2 font-family-poppins hover:text-gray-600"
-            >
-              Ulasan
-            </a>
+        <div 
+          className={`left-0 top-full w-full flex flex-col z-50 text-center md:hidden overflow-hidden transition-all duration-500 ease-in-out ${
+            isMobileMenu 
+              ? 'max-h-[500px] opacity-100 py-4 space-y-2' 
+              : 'max-h-0 opacity-0 py-0 space-y-0'
+          }`}
+          style={{
+            transform: isMobileMenu ? 'translateY(0)' : 'translateY(-20px)',
+            transition: 'max-height 0.5s ease-in-out, opacity 0.5s ease-in-out, transform 0.5s ease-in-out, padding 0.5s ease-in-out'
+          }}
+        >
+          <a
+            href="#beranda"
+            className="px-6 py-2 font-family-poppins hover:text-gray-600 transition-colors duration-200"
+            onClick={() => setIsMobileMenu(false)}
+          >
+            Beranda
+          </a>
+          <a
+            href="#tentang"
+            className="px-6 py-2 font-family-poppins hover:text-gray-600 transition-colors duration-200"
+            onClick={() => setIsMobileMenu(false)}
+          >
+            Tentang
+          </a>
+          <a
+            href="#fitur"
+            className="px-6 py-2 font-family-poppins hover:text-gray-600 transition-colors duration-200"
+            onClick={() => setIsMobileMenu(false)}
+          >
+            Fitur
+          </a>
+          <a
+            href="#ulasan"
+            className="px-6 py-2 font-family-poppins hover:text-gray-600 transition-colors duration-200"
+            onClick={() => setIsMobileMenu(false)}
+          >
+            Ulasan
+          </a>
 
-            <button
-              className={`bg-gray-300 border border-gray-300 rounded-xl ${
-                isDaftarClicked ? "pb-0 mt-1" : "mt-0 pb-1"
-              }`}
-              onClick={handleDaftarClick}
+          <button
+            className={`bg-gray-300 border border-gray-300 rounded-xl transition-all duration-100 ${
+              isDaftarClicked ? "pb-0 mt-1" : "mt-0 pb-1"
+            }`}
+            onClick={handleDaftarClick}
+          >
+            <div
+              className={`font-family-poppins bg-white rounded-xl px-4 py-1`}
             >
-              <div
-                className={`font-family-poppins bg-white rounded-xl  px-4 py-1`}
-              >
-                Daftar
-              </div>
-            </button>
+              Daftar
+            </div>
+          </button>
 
-            <button
-              className={`bg-blue-700 border border-blue-700 rounded-xl ${
-                isMasukClicked ? "pb-0 mt-1" : "pb-1 mt-0"
-              }`}
-              onClick={handleMasukClick}
-            >
-              <div className="font-family-poppins bg-blue-500 text-white border border-blue-500 rounded-xl px-4 py-1">
-                Masuk
-              </div>
-            </button>
-          </div>
-        )}
+          <button
+            className={`bg-blue-700 border border-blue-700 rounded-xl transition-all duration-100 ${
+              isMasukClicked ? "pb-0 mt-1" : "pb-1 mt-0"
+            }`}
+            onClick={handleMasukClick}
+          >
+            <div className="font-family-poppins bg-blue-500 text-white border border-blue-500 rounded-xl px-4 py-1">
+              Masuk
+            </div>
+          </button>
+        </div>
       </header>
     </>
   );

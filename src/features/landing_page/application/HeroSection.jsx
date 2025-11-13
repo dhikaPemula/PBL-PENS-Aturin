@@ -26,7 +26,7 @@ function HeroSection() {
       className="font-family-poppins relative text-center max-w-[1400px] mx-auto overflow-hidden pb-6 sm:pb-0"
     >
       <div
-        className="border-2 border-gray-200 pt-8 sm:pt-10 md:pt-28 pb-6 sm:pb-0 rounded-2xl sm:rounded-3xl md:rounded-4xl relative mx-4 sm:mx-6 md:mx-0 overflow-hidden"
+        className="border-2 border-gray-200 pt-8 sm:pt-10 md:pt-16 lg:pt-28 pb-6 sm:pb-8 md:pb-10 lg:pb-0 rounded-2xl sm:rounded-3xl md:rounded-4xl relative mx-4 sm:mx-6 md:mx-0 overflow-hidden"
         style={{
           backgroundImage: `url(/assets/landing_page/hero_section/background.png)`,
           backgroundSize: "cover",
@@ -57,8 +57,8 @@ function HeroSection() {
             }}
           /> */}
           
-          <div className="font-bold text-2xl sm:text-3xl md:text-4xl lg:text-5xl xl:text-6xl flex-col mb-6 sm:mb-8 text-center">
-            <div className="flex items-end justify-center gap-2 relative overflow-visible py-4">
+          <div className="font-bold text-2xl sm:text-3xl md:text-4xl lg:text-5xl xl:text-6xl flex-col mb-4 sm:mb-6 md:mb-6 lg:mb-8 text-center">
+            <div className="flex items-end justify-center gap-2 relative overflow-visible py-2 sm:py-3 md:py-3 lg:py-4">
               {/* Mobile version - simple fade in */}
               <motion.span 
                 className="text-blue-500 sm:hidden"
@@ -86,7 +86,7 @@ function HeroSection() {
               <motion.img
                 src="/assets/landing_page/hero_section/mascot.png"
                 alt="Mascot"
-                className="hidden sm:block w-10 sm:w-12 md:w-16 lg:w-20 xl:w-24"
+                className="hidden sm:block w-8 sm:w-10 md:w-12 lg:w-16 xl:w-20"
                 initial={{ scale: 0, y: 0 }}
                 animate={{ 
                   scale: [0, 0, 1.15, 1],
@@ -147,51 +147,63 @@ function HeroSection() {
             </motion.div>
           </div>
 
-          <p className="text-gray-600 text-sm sm:text-base md:text-lg mb-6 sm:mb-8 max-w-2xl mx-auto px-4 text-center">
+          <p className="text-gray-600 text-sm sm:text-base md:text-base lg:text-lg mb-4 sm:mb-6 md:mb-6 lg:mb-8 max-w-xl md:max-w-2xl mx-auto px-4 text-center">
             Aturin hadir sebagai teman setia untuk bantu kamu mengelola tugas,
             menata jadwal, dan menjaga ritme hidup tetap seimbang.
           </p>
 
-          <div className="flex justify-center items-center relative z-20 pointer-events-none lg:mb-20">
+          <div className="flex justify-center items-center relative z-20 pointer-events-none mb-6 md:mb-8 lg:mb-20">
             <button
               className={`bg-blue-700 border-blue-700 border-1 rounded-xl pointer-events-auto ${
                 isClicked ? "pb-0 mt-1" : "pb-1 mt-0"
               }`}
               onClick={handleClick}
             >
-              <div className="bg-white rounded-xl px-6 py-3 text-black font-semibold flex items-center justify-center">
-                <img src="/assets/landing_page/hero_section/googlePlay.svg" className="inline w-5 sm:w-6 mr-2" alt="Google Play" />
-                <span className="text-sm sm:text-base">Google Play</span>
+              <div className="bg-white rounded-xl px-5 py-2.5 md:px-6 md:py-3 text-black font-semibold flex items-center justify-center">
+                <img src="/assets/landing_page/hero_section/googlePlay.svg" className="inline w-4 sm:w-5 md:w-5 lg:w-6 mr-2" alt="Google Play" />
+                <span className="text-sm md:text-base">Google Play</span>
               </div>
             </button>
           </div>
         </div>
         {/* ==== MOCKUP ICONS - Hidden on mobile, visible on desktop ==== */}
-        <div className="hidden sm:block absolute bottom-0 left-0 w-full h-40 sm:h-48 md:h-56 overflow-visible pointer-events-none z-30">
-          <div className="absolute bottom-0 left-6 w-fit pointer-events-none">
+        <div className="hidden sm:block absolute bottom-0 left-0 w-full h-32 sm:h-40 md:h-44 lg:h-56 overflow-visible pointer-events-none z-30">
+          <div className="absolute bottom-0 left-4 sm:left-6 w-fit pointer-events-none">
             {/* Arsip sebagai background */}
             <img
-              className="w-[200px] sm:w-[300px] relative top-8 sm:top-12 animate-pulse pointer-events-none"
+              className="w-[160px] sm:w-[200px] md:w-[220px] lg:w-[300px] relative top-6 sm:top-8 md:top-9 lg:top-12 animate-pulse pointer-events-none"
               src="/assets/landing_page/hero_section/ArsipIcon.png"
               alt="Arsip"
             />
 
             {/* TaskCard di atas Arsip - positioned from bottom */}
             <img
-              className="absolute bottom-20 left-8 transform w-[250px] sm:w-[300px] transition-all duration-300 hover:scale-110 hover:-translate-y-2 cursor-pointer pointer-events-auto"
+              className="absolute bottom-16 sm:bottom-20 md:bottom-20 lg:bottom-20 left-6 sm:left-8 transform w-[200px] sm:w-[250px] md:w-[260px] lg:w-[300px] transition-all duration-300 hover:scale-110 hover:-translate-y-2 cursor-pointer pointer-events-auto"
               src="/assets/landing_page/hero_section/TaskCardBadge.png"
               alt="Task Card"
+              loading="eager"
               style={{
-                animation: 'float1 3s ease-in-out infinite'
+                animation: 'float1 3s ease-in-out infinite',
+                imageRendering: 'crisp-edges',
+                WebkitBackfaceVisibility: 'hidden',
+                backfaceVisibility: 'hidden',
+                transform: 'translateZ(0)',
+                willChange: 'transform'
               }}
             />
 
             <img
-              className="absolute bottom-1 left-9 transform w-[250px] sm:w-[300px] transition-all duration-300 hover:scale-110 hover:-translate-y-2 cursor-pointer pointer-events-auto"
+              className="absolute bottom-0 sm:bottom-1 left-7 sm:left-9 transform w-[200px] sm:w-[250px] md:w-[260px] lg:w-[300px] transition-all duration-300 hover:scale-110 hover:-translate-y-2 cursor-pointer pointer-events-auto"
               src="/assets/landing_page/hero_section/TaskCardBadge2.png"
               alt="Task Card"
+              loading="eager"
               style={{
-                animation: 'float2 4s ease-in-out infinite 1s'
+                animation: 'float2 4s ease-in-out infinite 1s',
+                imageRendering: 'crisp-edges',
+                WebkitBackfaceVisibility: 'hidden',
+                backfaceVisibility: 'hidden',
+                transform: 'translateZ(0)',
+                willChange: 'transform'
               }}
             />
           </div>
