@@ -30,7 +30,7 @@ function TestimonialSection() {
                 dalam aktivitas harian mereka.
               </p>
               <button
-                className={`bg-blue-700 border border-blue-700 rounded-xl ${
+                className={`bg-blue-700 border border-blue-700 rounded-xl cursor-pointer ${
                   isClicked ? "pb-0 mt-1" : "pb-1 mt-0"
                 } mx-auto lg:ml-4 w-full sm:w-auto`}
                 onClick={handleClick}

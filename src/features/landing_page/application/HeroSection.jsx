@@ -154,7 +154,7 @@ function HeroSection() {
 
           <div className="flex justify-center items-center relative z-20 pointer-events-none mb-6 md:mb-8 lg:mb-20">
             <button
-              className={`bg-blue-700 border-blue-700 border-1 rounded-xl pointer-events-auto ${
+              className={`bg-blue-700 border-blue-700 border-1 rounded-xl pointer-events-auto cursor-pointer ${
                 isClicked ? "pb-0 mt-1" : "pb-1 mt-0"
               }`}
               onClick={handleClick}

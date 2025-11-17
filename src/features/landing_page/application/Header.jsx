@@ -10,6 +10,7 @@ function Header() {
   const [isMasukClicked, setIsMasukClicked] = useState(false);
   const [isMobileMenu, setIsMobileMenu] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [activeSection, setActiveSection] = useState("beranda");
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -23,6 +24,42 @@ function Header() {
 
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  useEffect(() => {
+    const sections = ["beranda", "tentang", "fitur", "ulasan"];
+    
+    const observerOptions = {
+      root: null,
+      rootMargin: "-50% 0px -50% 0px",
+      threshold: 0
+    };
+
+    const observerCallback = (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          setActiveSection(entry.target.id);
+        }
+      });
+    };
+
+    const observer = new IntersectionObserver(observerCallback, observerOptions);
+
+    sections.forEach((sectionId) => {
+      const element = document.getElementById(sectionId);
+      if (element) {
+        observer.observe(element);
+      }
+    });
+
+    return () => {
+      sections.forEach((sectionId) => {
+        const element = document.getElementById(sectionId);
+        if (element) {
+          observer.unobserve(element);
+        }
+      });
+    };
   }, []);
 
   const handleDaftarClick = () => {
@@ -72,25 +109,47 @@ function Header() {
         <nav className="hidden md:flex items-center space-x-8">
           <a
             href="#beranda"
-            className="font-family-poppins hover:text-gray-600"
+            className={`font-family-poppins hover:text-gray-600 transition-all duration-300 ${
+              activeSection === "beranda" 
+                ? "border-b-2 border-blue-500 text-blue-500" 
+                : "border-b-2 border-transparent"
+            }`}
           >
             Beranda
           </a>
           <a
             href="#tentang"
-            className="font-family-poppins hover:text-gray-600"
+            className={`font-family-poppins hover:text-gray-600 transition-all duration-300 ${
+              activeSection === "tentang" 
+                ? "border-b-2 border-blue-500 text-blue-500" 
+                : "border-b-2 border-transparent"
+            }`}
           >
             Tentang
           </a>
-          <a href="#fitur" className="font-family-poppins hover:text-gray-600">
+          <a 
+            href="#fitur" 
+            className={`font-family-poppins hover:text-gray-600 transition-all duration-300 ${
+              activeSection === "fitur" 
+                ? "border-b-2 border-blue-500 text-blue-500" 
+                : "border-b-2 border-transparent"
+            }`}
+          >
             Fitur
           </a>
-          <a href="#ulasan" className="font-family-poppins hover:text-gray-600">
+          <a 
+            href="#ulasan" 
+            className={`font-family-poppins hover:text-gray-600 transition-all duration-300 ${
+              activeSection === "ulasan" 
+                ? "border-b-2 border-blue-500 text-blue-500" 
+                : "border-b-2 border-transparent"
+            }`}
+          >
             Ulasan
           </a>
           <div className="hidden md:flex items-center space-x-4">
             <button
-              className={`bg-gray-300 border border-gray-300 rounded-xl ${
+              className={`bg-gray-300 border border-gray-300 rounded-xl cursor-pointer ${
                 isDaftarClicked ? "pb-0" : "pb-1"
               }`}
               onClick={handleDaftarClick}
@@ -100,7 +159,7 @@ function Header() {
               </div>
             </button>
             <button
-              className={`bg-blue-700 border border-blue-700 rounded-xl ${
+              className={`bg-blue-700 border border-blue-700 rounded-xl cursor-pointer ${
                 isMasukClicked ? "pb-0" : "pb-1"
               }`}
               onClick={handleMasukClick}
@@ -129,32 +188,56 @@ function Header() {
             className="px-6 py-2 font-family-poppins hover:text-gray-600 transition-colors duration-200"
             onClick={() => setIsMobileMenu(false)}
           >
-            Beranda
+            <span className={`transition-all duration-300 ${
+              activeSection === "beranda" 
+                ? "border-b-2 border-blue-500 text-blue-500" 
+                : ""
+            }`}>
+              Beranda
+            </span>
           </a>
           <a
             href="#tentang"
             className="px-6 py-2 font-family-poppins hover:text-gray-600 transition-colors duration-200"
             onClick={() => setIsMobileMenu(false)}
           >
-            Tentang
+            <span className={`transition-all duration-300 ${
+              activeSection === "tentang" 
+                ? "border-b-2 border-blue-500 text-blue-500" 
+                : ""
+            }`}>
+              Tentang
+            </span>
           </a>
           <a
             href="#fitur"
             className="px-6 py-2 font-family-poppins hover:text-gray-600 transition-colors duration-200"
             onClick={() => setIsMobileMenu(false)}
           >
-            Fitur
+            <span className={`transition-all duration-300 ${
+              activeSection === "fitur" 
+                ? "border-b-2 border-blue-500 text-blue-500" 
+                : ""
+            }`}>
+              Fitur
+            </span>
           </a>
           <a
             href="#ulasan"
             className="px-6 py-2 font-family-poppins hover:text-gray-600 transition-colors duration-200"
             onClick={() => setIsMobileMenu(false)}
           >
-            Ulasan
+            <span className={`transition-all duration-300 ${
+              activeSection === "ulasan" 
+                ? "border-b-2 border-blue-500 text-blue-500" 
+                : ""
+            }`}>
+              Ulasan
+            </span>
           </a>
 
           <button
-            className={`bg-gray-300 border border-gray-300 rounded-xl transition-all duration-100 ${
+            className={`bg-gray-300 border border-gray-300 rounded-xl transition-all duration-100 cursor-pointer ${
               isDaftarClicked ? "pb-0 mt-1" : "mt-0 pb-1"
             }`}
             onClick={handleDaftarClick}
@@ -167,7 +250,7 @@ function Header() {
           </button>
 
           <button
-            className={`bg-blue-700 border border-blue-700 rounded-xl transition-all duration-100 ${
+            className={`bg-blue-700 border border-blue-700 rounded-xl transition-all duration-100 cursor-pointer ${
               isMasukClicked ? "pb-0 mt-1" : "pb-1 mt-0"
             }`}
             onClick={handleMasukClick}
